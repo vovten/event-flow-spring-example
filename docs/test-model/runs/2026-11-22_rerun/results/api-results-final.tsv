@@ -1,0 +1,20 @@
+API-01	PASS	http=200 row=['c8377ab2-cc0c-43c3-ab7b-e9af3829c9e5', 'ExternalOrderCreatedEvent', 'U', '0']
+API-02	PASS	http=200 row=['3cf869d6-ac96-4cfb-8a6f-dac3042abe9f', 'ExternalOrderCreatedEvent', 'U', '0']
+API-03	PASS	http=200 row=['0bb82d22-155b-4eda-854e-d74b400ad81f', 'ExternalOrderCreatedEvent', 'U', '0']
+API-04	PASS	http=200 row=['318b2f04-7834-4f14-bd42-18d08b2a306e', 'DomainOrderEvent', 'U', '0']
+API-05	PASS	http=200 row=['5f6be2d1-3acc-4509-83d0-74a936b89773', 'DomainOrderEvent', 'U', '0'] no_processed=True
+API-06	PASS	isolated topic: per_partition=[1,1,1] listener_processed=1
+API-07	PASS	http=200 row=['e5b6cf8b-488b-41bd-853a-daafc784a71a', 'InternalOrderCreatedEvent', 'H', '0']
+API-08	PASS	http=200 row=['4fabb6c2-e6d1-401c-8ff9-c6163e082e17', 'InternalOrderCreatedEvent', 'H', '0']
+API-09	PASS	http=200 row=['70382db2-0fbc-450f-bc35-06cb14fb4b26', 'EnvelopeDomainOrderEvent', 'U', '0']
+API-10	PASS	http=500 generic body; server log has Unknown scenario; rows_delta=0
+API-11	PASS	http=400
+API-12	PASS	http=400
+API-13	PASS	http=500 generic body; server log has metadata error; rows_delta=0
+API-14	PASS	http=200 row=['f7a020b2-f606-4b8f-bb3a-5871499f0ad9', 'ExternalOrderCreatedEvent', 'U', '0']
+API-17	PASS	http=415
+API-18	PASS	http=200
+API-16	PASS	api01 totalAmount present
+API-15	PASS	PASS by code inspection: Order.getTotalAmount = quantity * price
+API-19	PASS	codes=[200] unique_ids=20
+API-22	PASS	http=415

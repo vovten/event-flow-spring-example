@@ -351,12 +351,14 @@ grep -n 'RetryDelayScheduler\|Thread.sleep\|delayedExecutor' /tmp/local-retry-js
 
 **Expectation**
 
-- after attempts 1 and 2 — only `FailureAck`;
+Local retries are internal to `UnifiedEventDispatcher`; only the final result is acknowledged.
+
 - `SuccessAck` appears only after `invocation=3 succeeded`;
+- no `SuccessAck` is published after attempt 1 or 2;
 - successful listeners do not mask the failure;
 - result `HANDLED` after 3 calls.
 
-Duplicates `LIF-02` at the dispatcher level. If `SuccessAck` is present after attempt 1 — FAIL.
+Duplicates `LIF-02` at the dispatcher level. If `SuccessAck` is present before `invocation=3 succeeded` — FAIL.
 
 ---
 

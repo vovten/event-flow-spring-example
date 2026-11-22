@@ -1,0 +1,2 @@
+API-06/KAF-05	PASS	http=200 per_partition=[1, 1, 1] listener_processed=1
+KAF-09	PASS	key custom-2 found in partition 2 (per-partition drain)

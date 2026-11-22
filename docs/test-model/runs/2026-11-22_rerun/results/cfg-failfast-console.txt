@@ -1,0 +1,5 @@
+CFG-04	PASS	failed=True needle_present=True
+CFG-09	FAIL	failed=False needle_present=True
+CFG-18	PASS	failed=True needle_present=True
+
+TOTAL=3 PASS=2 FAIL=1

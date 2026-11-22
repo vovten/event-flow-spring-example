@@ -1,0 +1,14 @@
+SER-05	PASS	unknown_code_log=True alive=True
+SER-06	PASS	unsafe_type_rejected=True
+SER-07	PASS	domain:200/U domain-legacy:200/U envelope-domain:200/U raw-external:200/U
+SER-08	PASS	http=200 payload_ok=True
+SER-09	PASS	http=200 bounded_error=True
+SER-10	PASS	http=200 unicode_ok=True
+SER-12	PASS	http=200
+SER-13	PASS	two envelope events persisted as U
+STO-05	PASS	types=text|timestamp without time zone
+STO-06	PASS	http=400
+STO-07	PASS	http=500 delta=0
+STO-09	PASS	min=0 max=0
+
+TOTAL=12 PASS=12 FAIL=0

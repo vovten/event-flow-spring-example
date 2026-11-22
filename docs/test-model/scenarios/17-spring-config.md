@@ -12,12 +12,12 @@
 | `event-flow.service-name` | `my-microservice` | same |
 | `event-flow.store.type` | `db` | `db` |
 | `event-flow.dispatcher.transports[0].capacity` | `1000` | `1000` |
-| `event-flow.dispatcher.retry.total-retries` | `3` | `4` |
-| `event-flow.dispatcher.retry.local-max-retries` | `3` | `0` |
-| `event-flow.dispatcher.retry.initial-delay` | `1s` | `1s` |
-| `event-flow.dispatcher.retry.multiplier` | `2.0` | `2.0` |
-| `event-flow.dispatcher.retry.max-delay` | `10s` | `10s` |
-| `event-flow.dispatcher.retry.jitter` | `0.2` | `0.2` |
+| `event-flow.dispatcher.lifecycle.retry.total-retries` | `3` | `4` |
+| `event-flow.dispatcher.lifecycle.retry.local-max-retries` | `3` | `0` |
+| `event-flow.dispatcher.lifecycle.retry.initial-delay` | `1s` | `1s` |
+| `event-flow.dispatcher.lifecycle.retry.multiplier` | `2.0` | `2.0` |
+| `event-flow.dispatcher.lifecycle.retry.max-delay` | `10s` | `10s` |
+| `event-flow.dispatcher.lifecycle.retry.jitter` | `0.2` | `0.2` |
 | `event-flow.publisher.lifecycle.retry.delivery.enabled` | `false` (default) / `true` (durable) | `true` |
 | `...delivery.max-retries` | `3` | `3` |
 | `...delivery.retry-delay` | `2s` | `2s` |
@@ -109,9 +109,9 @@ java -jar target/event-flow-spring-example-0.0.1.jar \
 
 ```bash
 java -jar target/event-flow-spring-example-0.0.1.jar \
-  --event-flow.dispatcher.retry.total-retries=7 \
-  --event-flow.dispatcher.retry.local-max-retries=1 \
-  --event-flow.dispatcher.retry.initial-delay=100ms
+  --event-flow.dispatcher.lifecycle.retry.total-retries=7 \
+  --event-flow.dispatcher.lifecycle.retry.local-max-retries=1 \
+  --event-flow.dispatcher.lifecycle.retry.initial-delay=100ms
 ```
 
 ```bash
@@ -132,8 +132,8 @@ curl -s -X POST 'http://localhost:8080/api/retry-tests?failures=2&policy=default
 
 ```bash
 java -jar target/event-flow-spring-example-0.0.1.jar \
-  --event-flow.dispatcher.retry.total-retries=2 \
-  --event-flow.dispatcher.retry.local-max-retries=5
+  --event-flow.dispatcher.lifecycle.retry.total-retries=2 \
+  --event-flow.dispatcher.lifecycle.retry.local-max-retries=5
 ```
 
 **Expectation**
@@ -181,6 +181,10 @@ Check one by one:
 --event-flow.dispatcher.transports[1].consumer-group=
 ```
 
+> List-element overrides must be supplied through a full additional YAML
+> (`--spring.config.additional-location=...`); a partial indexed CLI override
+> is left unbound by Spring Boot.
+
 **Expectation**
 
 - fail-fast: `consumer-group must not be blank`;
@@ -206,7 +210,7 @@ Record the actual behavior.
 ### CFG-09. Unknown store.type
 
 ```bash
---event-flow.store.type=unknown
+--event-flow.publisher.lifecycle.store.type=unknown
 ```
 
 **Expectation**

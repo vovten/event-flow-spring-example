@@ -1,0 +1,4 @@
+KAF-01	PASS	started=True backlog_processed=True
+KAF-08	PASS	shutdown_seconds=0.46
+
+TOTAL=2 PASS=2 FAIL=0

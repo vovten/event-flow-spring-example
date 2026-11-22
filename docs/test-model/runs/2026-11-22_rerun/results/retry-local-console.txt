@@ -1,0 +1,8 @@
+RT-L-01	PASS	http=200 status_row=H|0 calls=1 retry_rows=0
+RT-L-02	PASS	http=200 status_row=H|0 calls=3 retry_rows=0
+RT-L-03	PASS	http=200 status_row=F|0 calls=4 retry_rows=0
+RT-L-04	PASS	http=200 status_row=H|0 calls=3 retry_rows=0
+RT-L-05	PASS	http=200 status_row=H|0 calls=3 retry_rows=0
+RT-L-06	PASS	http=200 status_row=H|0 calls=3 retry_rows=0
+
+TOTAL=6 PASS=6 FAIL=0

@@ -1,0 +1,3 @@
+CFG-04	PASS	failed=True needle='local'
+CFG-09	FAIL	failed=False needle='store'
+CFG-18	PASS	failed=True needle='EventPublisher'

@@ -1,0 +1,4 @@
+KAF-03	PASS	deserialize_error=True after_poison_processed=True http=200
+KAF-10	PASS	first_byte=0x7b orderId=3 eventId=8aa10aa7-c3b6-47bb-b811-ecbd748a316d
+
+TOTAL=2 PASS=2 FAIL=0

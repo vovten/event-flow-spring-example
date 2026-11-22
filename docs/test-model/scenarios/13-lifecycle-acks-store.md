@@ -64,12 +64,13 @@ curl -s -X POST 'http://localhost:8080/api/retry-tests?failures=2&policy=default
 
 **Expectation**
 
-- After the first attempt: `FailureAck`, not `SuccessAck`.
-- Status `FAILED` (or retry immediately if it had time).
-- Result after the 3rd attempt: `HANDLED`.
-- There must be no `SuccessAck` in the logs before `invocation=3 succeeded`.
+Local retries run inside `UnifiedEventDispatcher`; `EventLifecycleDispatcher` publishes only the final ack after the retry chain completes.
 
-**Regression:** if after a partial failure there is immediately `HANDLED` without a 3rd call — FAIL (F-0007/old partial defect).
+- There must be no `SuccessAck` in the logs before `invocation=3 succeeded`.
+- Result after the 3rd attempt: `HANDLED`.
+- No intermediate `FailureAck` is expected for a local retry: failed attempts are internal to the dispatcher and never reach the ack layer.
+
+**Regression:** if `SuccessAck` appears before `invocation=3 succeeded`, or if the event becomes `HANDLED` without the 3rd call — FAIL (F-0007/old partial defect).
 
 ---
 

@@ -1,0 +1,4 @@
+API-06/KAF-05	PASS	http=200 per_partition=[1, 1, 1] listener_processed=1
+KAF-09	FAIL	http=200 keys=[]
+
+TOTAL=2 PASS=1 FAIL=1
