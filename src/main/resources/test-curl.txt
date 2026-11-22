@@ -1,3 +1,58 @@
+# ---------------------------------------------------------------------------
+# Retry testing
+# ---------------------------------------------------------------------------
+
+# Publish a retry-demo event that fails twice and then succeeds.
+# Default profile: local processing retries (no event_retry rows).
+# Retry policy source: default | method | type
+curl -X POST 'http://localhost:8080/api/retry-tests?failures=2&policy=default&message=default-policy-demo'
+
+# Example with a method-level @RetryPolicy (see MethodPolicyRetryDemoListener).
+curl -X POST 'http://localhost:8080/api/retry-tests?failures=2&policy=method&message=method-policy-demo'
+
+# Example with a type-level @RetryPolicy referenced via @EventListener(retryPolicy = ...)
+# (see TypePolicyRetryDemoListener).
+curl -X POST 'http://localhost:8080/api/retry-tests?failures=2&policy=type&message=type-policy-demo'
+
+# Custom reusable policy declared in CustomRetryPolicyDeclaration and referenced
+# by @EventListener(retryPolicy = "custom-order-policy"). The effective values
+# come from application.yaml (total-retries=5, local-max-retries=2, 500ms).
+curl -X POST 'http://localhost:8080/api/retry-tests?failures=2&policy=custom&message=custom-policy-demo'
+
+# Read the lifecycle status and durable retry rows of an event.
+curl http://localhost:8080/api/retry-tests/<eventId>
+
+# Always-failing event: verifies exhaustion of the local retry budget.
+curl -X POST 'http://localhost:8080/api/retry-tests?failures=-1&policy=default&message=local-exhaust-demo'
+
+# ---------------------------------------------------------------------------
+# Durable retries
+# ---------------------------------------------------------------------------
+
+# Start the application with the durable profile:
+#   java -jar target/event-flow-spring-example-0.0.1.jar --spring.profiles.active=durable
+
+# Fails twice, succeeds on the third attempt via ProcessingRetryScheduler.
+curl -X POST 'http://localhost:8080/api/retry-tests?failures=2&policy=default&message=durable-retry-demo'
+
+# Type-level @RetryPolicy example with durable handoff:
+# localMaxRetries=2, so after the third failure the event is handed off
+# to ProcessingRetryScheduler and the next invocation succeeds.
+curl -X POST 'http://localhost:8080/api/retry-tests?failures=3&policy=type&message=durable-type-policy-demo'
+
+# Custom reusable policy with local+durable split:
+# two local retries, then the third failure is handed off durably.
+curl -X POST 'http://localhost:8080/api/retry-tests?failures=3&policy=custom&message=durable-custom-policy-demo'
+
+# Always-failing event: after the durable budget is exhausted the event is dead-lettered.
+curl -X POST 'http://localhost:8080/api/retry-tests?failures=-1&policy=default&message=durable-dead-letter-demo'
+
+# Manually resurrect an event (only available with durable retries enabled).
+curl -X POST http://localhost:8080/api/retry-tests/<eventId>/retry
+
+# ---------------------------------------------------------------------------
+# Orders API
+# ---------------------------------------------------------------------------
 curl -X POST http://localhost:8080/api/orders/createOrder \
 -H "Content-Type: application/json" \
 -d '{

@@ -3,6 +3,7 @@ event-flow:
   publisher:
     enabled: true
     transactional: true
+    # In-memory transport retry (not the processing retry policy).
     retry:
       enabled: true
       max-attempts: 3
@@ -22,6 +23,23 @@ event-flow:
         enabled: true
         max-age: 1d
         interval: 30s
+      # Publisher-side durable retry execution.
+      # Disabled by default; the "durable" profile enables both domains.
+      retry:
+        interval: 5s
+        ack-timeout: 30s
+        batch-size: 100
+        table-name: event_retry
+        delivery:
+          enabled: false
+          max-retries: 3
+          retry-delay: 2s
+          require-accepted-ack: true
+        processing:
+          enabled: false
+          max-attempts: 10
+          default-delay: 2s
+          max-delay: 10s
     channels:
       - name: internal
         transports:
@@ -35,7 +53,7 @@ event-flow:
             key: bean:customKafkaKeyResolver
       - name: broadcast
         transports:
-          - name: kafka
+          - name: broadcast-kafka
             servers: localhost:9092
             topics: test2
   dispatcher:
@@ -53,9 +71,29 @@ event-flow:
         DomainOrderEvent: ERROR
     lifecycle:
       enabled: true
+      # Dispatcher-side processing retry policy.
+      # Default profile: all retries are local (total-retries == local-max-retries).
+      retry:
+        enabled: true
+        local-retry-cap: 10
+        local-max-retries: 3
+        total-retries: 3
+        initial-delay: 1s
+        multiplier: 2.0
+        max-delay: 10s
+        jitter: 0.2
+        # Custom named policy declared with @RetryPolicy and referenced through
+        # @EventListener(retryPolicy = "custom-order-policy").
+        policies:
+          custom-order-policy:
+            total-retries: 5
+            local-max-retries: 2
+            initial-delay: 500ms
+            multiplier: 1.5
+            max-delay: 4s
+            jitter: 0.0
     transports:
       - name: local-queue
       - name: kafka
         topics: test2
         servers: localhost:9092
-
