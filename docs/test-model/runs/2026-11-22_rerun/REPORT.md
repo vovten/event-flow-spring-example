@@ -13,15 +13,15 @@
 
 | Metric | Count |
 |---|---:|
-| Total scenarios in the test model | 183 |
-| PASS | 155 |
+| Total scenarios in the test model | 203 |
+| PASS | 192 |
 | FAIL | 0 |
-| BLOCKED | 24 |
-| N/A | 4 |
+| BLOCKED | 8 |
+| N/A | 3 |
 
-All 183 scenarios are now accounted for. The two real defects found in the first pass (`CFG-07`, `CFG-09`) were fixed in the library and re-verified after rebuilding. `LIF-02` was a test-model defect: local retries run inside `UnifiedEventDispatcher`, so only the final ack is published; the scenario expectation was corrected.
+All 203 scenarios are now accounted for: the original 183 plus the 20 runtime-core scenarios added with the `fixtures` profile. The two real defects found in the first pass (`CFG-07`, `CFG-09`) were fixed in the library and re-verified after rebuilding. `LIF-02` was a test-model defect: local retries run inside `UnifiedEventDispatcher`, so only the final ack is published; the scenario expectation was corrected.
 
-The executed set covers the public API, local and durable retries, delivery retry, corrupt payload, manual retry, Kafka poison/broadcast/key/earliest/shutdown, PostgreSQL/MySQL/MSSQL lifecycle, cleanup, serialization, core configuration, fail-fast checks, observability, and application components.
+The executed set covers the public API, local and durable retries, delivery retry, corrupt payload, manual retry, Kafka poison/broadcast/key/earliest/shutdown, PostgreSQL/MySQL/MSSQL/H2 lifecycle, cleanup, serialization, core configuration, fail-fast checks, observability, application components, and the runtime core (registry, listeners, decorators, ack transitions).
 
 ---
 
@@ -290,3 +290,74 @@ All application instances were stopped after the re-run. PostgreSQL, MySQL, MSSQ
 
 `results/summary.tsv` contains all 183 scenarios: **155 PASS, 0 FAIL, 24 BLOCKED, 4 N/A**.
 The 24 BLOCKED cases need fixtures or infrastructure not present in the application (ack injection, controlled kill/slow listener, H2/Oracle, two-instance foreign-service, actuator/Micrometer, null payload). The 4 N/A cases are not applicable in this application (actuator/Micrometer not wired, ANSI binding field removed during the package refactor).
+
+---
+
+## 7. Fixture profile and runtime-core scenarios
+
+A dedicated `fixtures` Spring profile was added to unlock scenarios that need
+controlled listener behaviour and ack injection:
+
+- `fixture/` package: managed no-handler, slow, hanging, all-failure,
+  partial-failure, count, and external-slow events;
+- `/api/fixture/events/*`: publish controlled events;
+- `/api/fixture/acks/*`: inject `AcceptedAck`, `SuccessAck`, `FailureAck`,
+  `NoHandlerAck`;
+- `/api/fixture/events/seed`: create a stored event in an arbitrary status;
+- `/api/fixture/registry/{kind}`: inspect the composite handler registry;
+- `/api/fixture/wiring`: inspect the active publisher/dispatcher decorator
+  classes;
+- `/api/fixture/state`: listener counters;
+- `application-h2.yaml`: H2 profile for STO-04;
+- `spring-boot-starter-actuator`: health endpoint for CFG-14/OBS-14.
+
+Run with:
+
+```bash
+java -jar target/event-flow-spring-example-0.0.1.jar \
+  --spring.profiles.active=fixtures
+```
+
+### CORE scenarios (20/20 accounted, 19 PASS + 1 N/A)
+
+| ID | Result | Evidence |
+|---|---|---|
+| CORE-01 | PASS | annotated `FixtureListeners` discovered |
+| CORE-02 | PASS | `OrderEventListener` found as both annotation and subscriber |
+| CORE-03 | PASS | two handlers for `MultiFailEvent` |
+| CORE-04 | PASS | both handlers re-executed after all-failure |
+| CORE-05 | PASS | healthy handler once, failing handler retried |
+| CORE-06 | PASS | MANAGED no-handler → `DEAD/NO_HANDLER` |
+| CORE-07 | PASS | `TransactionalEventPublisher` outermost |
+| CORE-08 | PASS | `EventLifecycleDispatcher` outermost |
+| CORE-09 | PASS | duplicate eventId has one side effect |
+| CORE-10 | PASS | `NEW → ACCEPTED → HANDLED` via injected acks |
+| CORE-11 | PASS | late failure does not roll back `HANDLED` |
+| CORE-12 | PASS | foreign-service ack ignored |
+| CORE-13 | PASS | terminal `FailureAck` → `FAILED` |
+| CORE-14 | PASS | injected `NoHandlerAck` → `DEAD` |
+| CORE-15 | PASS | terminal eventId is not reset by republish |
+| CORE-16 | PASS | slow listener is `ACCEPTED`, then `HANDLED` |
+| CORE-17 | PASS | hanging listener `ACCEPTED`, released to `HANDLED` |
+| CORE-18 | PASS | H2 profile lifecycle `HANDLED` |
+| CORE-19 | PASS | `/actuator/health` is `UP` |
+| CORE-20 | N/A | no custom event-flow Micrometer metrics exposed |
+
+Additionally, the fixtures closed the following previously blocked scenarios:
+`LIF-03`, `LIF-04`, `LIF-06`, `LIF-07`, `LIF-08`, `LIF-12`, `LIF-16`, `LIF-17`,
+`LIF-18`, `RT-L-16`, `RT-D-14`, `RT-DEL-04`, `RT-DEL-07`, `RT-DEL-09`,
+`RT-DEL-10`, `KAF-02`, `STO-04`, `CFG-14`, `OBS-14`.
+
+### Remaining BLOCKED (8)
+
+- `LIF-05` — ack-level processId assertion still needs a dedicated ack capture;
+- `KAF-04` — controlled kill during slow processing;
+- `KAF-06` — unit-only future contract;
+- `KAF-11` — external failing-listener offset fixture;
+- `STO-11` — no live Oracle;
+- `SER-14` — payload column is `NOT NULL`; the forced-null experiment ends in
+  `DEAD/CAP_EXCEEDED` instead of `PAYLOAD_UNREADABLE`;
+- `CFG-17` — unit-only no-event-beans context;
+- `APP-02` — manual `EventFlowConfig` is intentionally disabled.
+
+N/A: `OBS-08`, `APP-20`, `CORE-20`.

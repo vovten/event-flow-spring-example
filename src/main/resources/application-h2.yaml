@@ -1,0 +1,7 @@
+# In-memory H2 profile for store/dialect scenarios (STO-04).
+spring:
+  datasource:
+    url: jdbc:h2:mem:eventflow;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver

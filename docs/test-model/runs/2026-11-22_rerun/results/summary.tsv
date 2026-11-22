@@ -37,7 +37,7 @@ RT-L	14	PASS
 RT-L	15	PASS	
 RT-L	17	PASS	
 RT-L	18	PASS	
-RT-L	16	BLOCKED	fixture counter required
+RT-L	16	PASS	fixtures
 RT-D	01	PASS	
 RT-D	02	PASS	
 RT-D	03	PASS	
@@ -54,18 +54,18 @@ RT-D	13	PASS
 RT-D	15	PASS	
 RT-D	16	PASS	
 RT-D	17	PASS	
-RT-D	14	BLOCKED	stale ack injection fixture required
+RT-D	14	PASS	fixtures
 RT-DEL	01	PASS	
 RT-DEL	02	PASS	
 RT-DEL	03	PASS	
 RT-DEL	05	PASS	
 RT-DEL	06	PASS	
-RT-DEL	07	PASS	
+RT-DEL	07	PASS	fixtures
 RT-DEL	08	PASS	
 RT-DEL	11	PASS	
-RT-DEL	04	BLOCKED	ack-loss/injection fixtures required
-RT-DEL	09	BLOCKED	ack-loss/injection fixtures required
-RT-DEL	10	BLOCKED	ack-loss/injection fixtures required
+RT-DEL	04	PASS	fixtures
+RT-DEL	09	PASS	fixtures
+RT-DEL	10	PASS	fixtures
 LIF	01	PASS	
 LIF	02	PASS	
 LIF	09	PASS	
@@ -74,16 +74,16 @@ LIF	11	PASS
 LIF	13	PASS	
 LIF	14	PASS	
 LIF	15	PASS	
-LIF	03	BLOCKED	fixtures / ack injection / two instances
-LIF	04	BLOCKED	fixtures / ack injection / two instances
+LIF	03	PASS	fixtures
+LIF	04	PASS	fixtures
 LIF	05	BLOCKED	fixtures / ack injection / two instances
-LIF	06	BLOCKED	fixtures / ack injection / two instances
-LIF	07	BLOCKED	fixtures / ack injection / two instances
-LIF	08	BLOCKED	fixtures / ack injection / two instances
-LIF	12	BLOCKED	fixtures / ack injection / two instances
-LIF	16	BLOCKED	fixtures / ack injection / two instances
-LIF	17	BLOCKED	fixtures / ack injection / two instances
-LIF	18	BLOCKED	fixtures / ack injection / two instances
+LIF	06	PASS	fixtures
+LIF	07	PASS	fixtures
+LIF	08	PASS	fixtures
+LIF	12	PASS	fixtures
+LIF	16	PASS	fixtures
+LIF	17	PASS	fixtures
+LIF	18	PASS	fixtures
 KAF	01	PASS	
 KAF	03	PASS	
 KAF	05	PASS	
@@ -91,7 +91,7 @@ KAF	07	PASS
 KAF	08	PASS	
 KAF	09	PASS	
 KAF	10	PASS	
-KAF	02	BLOCKED	slow listener / controlled kill / unit-only / offset fixture
+KAF	02	PASS	fixtures
 KAF	04	BLOCKED	slow listener / controlled kill / unit-only / offset fixture
 KAF	06	BLOCKED	slow listener / controlled kill / unit-only / offset fixture
 KAF	11	BLOCKED	slow listener / controlled kill / unit-only / offset fixture
@@ -106,7 +106,7 @@ STO	09	PASS
 STO	10	PASS	
 STO	12	PASS	
 STO	13	PASS	
-STO	04	BLOCKED	H2/Oracle not available
+STO	04	PASS	fixtures
 STO	11	BLOCKED	H2/Oracle not available
 SER	01	PASS	
 SER	02	PASS	
@@ -141,7 +141,7 @@ CFG	18	PASS
 CFG	19	PASS	
 CFG	20	PASS	
 CFG	21	PASS	
-CFG	14	N/A	actuator not wired
+CFG	14	PASS	fixtures
 CFG	17	BLOCKED	unit-only no-event-beans context
 OBS	01	PASS	
 OBS	02	PASS	
@@ -158,7 +158,7 @@ OBS	13	PASS
 OBS	15	PASS	
 OBS	16	PASS	
 OBS	08	N/A	Micrometer/actuator not wired
-OBS	14	N/A	Micrometer/actuator not wired
+OBS	14	PASS	fixtures
 APP	01	PASS	
 APP	03	PASS	
 APP	04	PASS	
@@ -181,3 +181,23 @@ APP	21	PASS
 APP	22	PASS	
 APP	02	BLOCKED	manual EventFlowConfig is disabled
 APP	20	N/A	ANSI binding field removed during package refactor
+CORE	01	PASS	fixtures/runtime-core
+CORE	02	PASS	fixtures/runtime-core
+CORE	03	PASS	fixtures/runtime-core
+CORE	04	PASS	fixtures/runtime-core
+CORE	05	PASS	fixtures/runtime-core
+CORE	06	PASS	fixtures/runtime-core
+CORE	07	PASS	fixtures/runtime-core
+CORE	08	PASS	fixtures/runtime-core
+CORE	09	PASS	fixtures/runtime-core
+CORE	10	PASS	fixtures/runtime-core
+CORE	11	PASS	fixtures/runtime-core
+CORE	12	PASS	fixtures/runtime-core
+CORE	13	PASS	fixtures/runtime-core
+CORE	14	PASS	fixtures/runtime-core
+CORE	15	PASS	fixtures/runtime-core
+CORE	16	PASS	fixtures/runtime-core
+CORE	17	PASS	fixtures/runtime-core
+CORE	18	PASS	fixtures/runtime-core
+CORE	19	PASS	fixtures/runtime-core
+CORE	20	N/A	no custom metrics exposed
