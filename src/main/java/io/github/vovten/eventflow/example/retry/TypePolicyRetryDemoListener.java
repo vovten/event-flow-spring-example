@@ -1,4 +1,4 @@
-package io.github.vovten.eventflow.example;
+package io.github.vovten.eventflow.example.retry;
 
 import io.github.vovten.eventflow.EventListener;
 import io.github.vovten.eventflow.example.event.RetryDemoEvent;

@@ -1,4 +1,4 @@
-package io.github.vovten.eventflow.example;
+package io.github.vovten.eventflow.example.infrastructure.kafka;
 
 import io.github.vovten.eventflow.event.Envelope;
 import io.github.vovten.eventflow.event.Event;

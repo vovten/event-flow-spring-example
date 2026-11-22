@@ -1,4 +1,4 @@
-package io.github.vovten.eventflow.example;
+package io.github.vovten.eventflow.example.infrastructure.store;
 
 import io.github.vovten.eventflow.lifecycle.store.EventStatus;
 import io.github.vovten.eventflow.lifecycle.store.EventStore;

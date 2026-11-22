@@ -1,13 +1,13 @@
-package io.github.vovten.eventflow.example;
+package io.github.vovten.eventflow.example.web;
 
 import com.custom.BroadCastOrderCreatedEvent;
-import io.github.vovten.eventflow.event.Envelope;
-import io.github.vovten.eventflow.event.Event;
+import io.github.vovten.eventflow.example.domain.Order;
 import io.github.vovten.eventflow.example.event.DomainOrderEvent;
+import io.github.vovten.eventflow.example.event.EnvelopeDomainOrderEvent;
 import io.github.vovten.eventflow.example.event.ExternalOrderCreatedEvent;
 import io.github.vovten.eventflow.example.event.InternalOrderCreatedEvent;
+import io.github.vovten.eventflow.example.web.dto.OrderRequest;
 import io.github.vovten.eventflow.publisher.EventPublisher;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -27,10 +27,12 @@ import java.util.concurrent.atomic.AtomicLong;
 @RequestMapping("/api/orders")
 public class OrderController {
 
-    @Autowired
-    private EventPublisher eventPublisher;
-
+    private final EventPublisher eventPublisher;
     private final AtomicLong orderCounter = new AtomicLong(1);
+
+    public OrderController(EventPublisher eventPublisher) {
+        this.eventPublisher = eventPublisher;
+    }
 
     /**
      * Creates a new order and publishes an event.
@@ -69,52 +71,9 @@ public class OrderController {
             case "broadcast" -> eventPublisher.publish(new BroadCastOrderCreatedEvent(order.getId()));
             case "internal" -> eventPublisher.publish(new InternalOrderCreatedEvent(order.getId()));
             case "internal-prepare" -> eventPublisher.prepare(new InternalOrderCreatedEvent(order.getId())).publish();
-            case "envelope-domain" -> eventPublisher.publish(new io.github.vovten.eventflow.example.event.EnvelopeDomainOrderEvent(order.getId()));
+            case "envelope-domain" -> eventPublisher.publish(new EnvelopeDomainOrderEvent(order.getId()));
             default -> throw new IllegalArgumentException("Unknown scenario: " + scenario);
         }
         return ResponseEntity.ok(order);
-    }
-
-    /**
-     * Request DTO for creating an order.
-     * Contains customer name, product, quantity, and price information.
-     */
-    public static class OrderRequest {
-        private String customerName;
-        private String product;
-        private int quantity;
-        private double price;
-
-        public String getCustomerName() {
-            return customerName;
-        }
-
-        public void setCustomerName(String customerName) {
-            this.customerName = customerName;
-        }
-
-        public String getProduct() {
-            return product;
-        }
-
-        public void setProduct(String product) {
-            this.product = product;
-        }
-
-        public int getQuantity() {
-            return quantity;
-        }
-
-        public void setQuantity(int quantity) {
-            this.quantity = quantity;
-        }
-
-        public double getPrice() {
-            return price;
-        }
-
-        public void setPrice(double price) {
-            this.price = price;
-        }
     }
 }

@@ -1,4 +1,4 @@
-package io.github.vovten.eventflow.example;
+package io.github.vovten.eventflow.example.serialization;
 
 import io.github.vovten.eventflow.event.Event;
 import io.github.vovten.eventflow.serialization.EventSerializer;

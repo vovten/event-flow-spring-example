@@ -1,4 +1,4 @@
-package io.github.vovten.eventflow.example;
+package io.github.vovten.eventflow.example.config;
 
 import io.github.vovten.eventflow.channel.BroadcastEventChannel;
 import io.github.vovten.eventflow.channel.ExternalEventChannel;
@@ -6,6 +6,7 @@ import io.github.vovten.eventflow.channel.InternalEventChannel;
 import io.github.vovten.eventflow.dispatcher.EventDispatcher;
 import io.github.vovten.eventflow.dispatcher.EventDispatcherBuilder;
 import io.github.vovten.eventflow.event.Event;
+import io.github.vovten.eventflow.example.serialization.MyJsonSerializer;
 import io.github.vovten.eventflow.publisher.EventPublisher;
 import io.github.vovten.eventflow.publisher.SpringEventPublisherBuilder;
 import io.github.vovten.eventflow.registry.EventHandlerRegistry;

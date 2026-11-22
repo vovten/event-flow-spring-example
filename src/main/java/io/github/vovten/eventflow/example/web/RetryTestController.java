@@ -1,9 +1,12 @@
-package io.github.vovten.eventflow.example;
+package io.github.vovten.eventflow.example.web;
 
 import io.github.vovten.eventflow.example.event.RetryDemoEvent;
+import io.github.vovten.eventflow.example.web.dto.ManualRetryResponse;
+import io.github.vovten.eventflow.example.web.dto.RetryTaskView;
+import io.github.vovten.eventflow.example.web.dto.RetryTestResponse;
+import io.github.vovten.eventflow.example.web.dto.RetryTestStatus;
 import io.github.vovten.eventflow.lifecycle.LifecycleRepository;
 import io.github.vovten.eventflow.lifecycle.retry.EventRetryStore;
-import io.github.vovten.eventflow.lifecycle.retry.RetryTask;
 import io.github.vovten.eventflow.lifecycle.store.EventStore;
 import io.github.vovten.eventflow.lifecycle.store.StoredEvent;
 import io.github.vovten.eventflow.publisher.EventPublisher;
@@ -19,7 +22,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -34,7 +36,7 @@ import java.util.UUID;
 @RequestMapping("/api/retry-tests")
 public class RetryTestController {
 
-    private static final int DEFAULT_FAILURES = 2;
+    private static final String DEFAULT_FAILURES = "2";
 
     private final EventPublisher eventPublisher;
     private final EventStore eventStore;
@@ -60,13 +62,13 @@ public class RetryTestController {
      *
      * @param failures number of handler invocations that must fail before success;
      *                 a negative value makes the listener fail forever
-     * @param policy   retry-policy source: {@code default}, {@code method} or {@code type}
+     * @param policy   retry-policy source: {@code default}, {@code method}, {@code type} or {@code custom}
      * @param message  free-form payload for log correlation
      * @return identifiers of the published event and its test run
      */
     @PostMapping
     public RetryTestResponse start(
-            @RequestParam(defaultValue = "2") int failures,
+            @RequestParam(defaultValue = DEFAULT_FAILURES) int failures,
             @RequestParam(defaultValue = RetryDemoEvent.MODE_DEFAULT) String policy,
             @RequestParam(defaultValue = "retry demo") String message) {
         String testId = UUID.randomUUID().toString();
@@ -79,7 +81,7 @@ public class RetryTestController {
     /**
      * Returns the current lifecycle status and durable retry rows of an event.
      *
-     * @param eventId event identifier returned by {@link #start(int, String)}
+     * @param eventId event identifier returned by {@link #start(int, String, String)}
      * @return event and retry state, or 404 when the event is unknown
      */
     @GetMapping("/{eventId}")
@@ -137,58 +139,5 @@ public class RetryTestController {
             return null;
         }
         return retryStore.find(eventId, retryKind).map(RetryTaskView::from).orElse(null);
-    }
-
-    /**
-     * Response of a retry-test start request.
-     */
-    public record RetryTestResponse(String testId, UUID eventId, int failuresBeforeSuccess,
-                                    String retryPolicy) {
-    }
-
-    /**
-     * Lifecycle and retry state of a retry-test event.
-     */
-    public record RetryTestStatus(UUID eventId,
-                                  String eventType,
-                                  String status,
-                                  int retryCount,
-                                  Instant createdAt,
-                                  Instant updatedAt,
-                                  String errorDetails,
-                                  RetryTaskView processingRetry,
-                                  RetryTaskView deliveryRetry) {
-    }
-
-    /**
-     * Durable retry row view.
-     */
-    public record RetryTaskView(String kind,
-                                int attempt,
-                                String state,
-                                String reason,
-                                String policyName,
-                                Instant nextAttemptAt,
-                                String lastErrorType,
-                                String lastError) {
-
-        static RetryTaskView from(RetryTask task) {
-            return new RetryTaskView(
-                    task.retryKind().name(),
-                    task.attempt(),
-                    task.state().name(),
-                    task.reason().name(),
-                    task.policyName(),
-                    task.nextAttemptAt(),
-                    task.lastErrorType(),
-                    task.lastError()
-            );
-        }
-    }
-
-    /**
-     * Response of a manual-retry request.
-     */
-    public record ManualRetryResponse(UUID eventId, String message) {
     }
 }

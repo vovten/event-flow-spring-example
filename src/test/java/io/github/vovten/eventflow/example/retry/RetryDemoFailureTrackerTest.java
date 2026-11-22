@@ -1,4 +1,4 @@
-package io.github.vovten.eventflow.example;
+package io.github.vovten.eventflow.example.retry;
 
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;

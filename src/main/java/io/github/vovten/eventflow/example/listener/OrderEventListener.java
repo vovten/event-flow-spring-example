@@ -1,4 +1,4 @@
-package io.github.vovten.eventflow.example;
+package io.github.vovten.eventflow.example.listener;
 
 import com.custom.BroadCastOrderCreatedEvent;
 import io.github.vovten.eventflow.EventListener;
@@ -11,8 +11,6 @@ import io.github.vovten.eventflow.example.event.ExternalOrderCreatedEvent;
 import io.github.vovten.eventflow.example.event.InternalOrderCreatedEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.ansi.AnsiOutput;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -26,9 +24,6 @@ import java.util.List;
 public class OrderEventListener implements EventSubscriber {
 
     private static final Logger logger = LoggerFactory.getLogger(OrderEventListener.class);
-
-    @Value("${spring.output.ansi.enabled:detect}")
-    private AnsiOutput.Enabled springOutputAnsiEnabled;
 
     @EventListener
     public void onEvent(InternalOrderCreatedEvent event) {

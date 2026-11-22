@@ -1,34 +1,14 @@
-package io.github.vovten.eventflow.example;
+package io.github.vovten.eventflow.example.web.dto;
 
 /**
- * Represents an order in the system.
- * Contains order details including customer information, product, quantity, and pricing.
+ * Request body for creating an order.
  */
-public class Order {
-    private Long id;
+public class OrderRequest {
+
     private String customerName;
     private String product;
     private int quantity;
     private double price;
-
-    public Order() {
-    }
-
-    public Order(Long id, String customerName, String product, int quantity, double price) {
-        this.id = id;
-        this.customerName = customerName;
-        this.product = product;
-        this.quantity = quantity;
-        this.price = price;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
 
     public String getCustomerName() {
         return customerName;
@@ -60,9 +40,5 @@ public class Order {
 
     public void setPrice(double price) {
         this.price = price;
-    }
-
-    public double getTotalAmount() {
-        return quantity * price;
     }
 }
