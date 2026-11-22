@@ -38,8 +38,8 @@ public class FixtureListeners {
     }
 
     @EventListener(CountEvent.class)
-    public void onCount(Envelope<CountEvent> envelope) {
-        state.increment("count:" + envelope.payload().marker());
+    public void onCount(CountEvent event) {
+        state.increment("count:" + event.marker());
     }
 
     @EventListener(MultiFailEvent.class)

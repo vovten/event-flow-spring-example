@@ -13,13 +13,18 @@
 
 | Metric | Count |
 |---|---:|
-| Total scenarios in the test model | 203 |
-| PASS | 192 |
+| Total scenarios in the test model | 238 |
+| PASS | 227 |
 | FAIL | 0 |
 | BLOCKED | 8 |
 | N/A | 3 |
 
-All 203 scenarios are now accounted for: the original 183 plus the 20 runtime-core scenarios added with the `fixtures` profile. The two real defects found in the first pass (`CFG-07`, `CFG-09`) were fixed in the library and re-verified after rebuilding. `LIF-02` was a test-model defect: local retries run inside `UnifiedEventDispatcher`, so only the final ack is published; the scenario expectation was corrected.
+All 238 scenarios are now accounted for: the original 183, the 20 runtime-core
+scenarios, and 35 publication/Envelope/serialization/key-resolver scenarios added
+with the `fixtures` profile. The two real defects found in the first pass
+(`CFG-07`, `CFG-09`) were fixed in the library and re-verified after rebuilding.
+`LIF-02` was a test-model defect: local retries run inside `UnifiedEventDispatcher`,
+so only the final ack is published; the scenario expectation was corrected.
 
 The executed set covers the public API, local and durable retries, delivery retry, corrupt payload, manual retry, Kafka poison/broadcast/key/earliest/shutdown, PostgreSQL/MySQL/MSSQL/H2 lifecycle, cleanup, serialization, core configuration, fail-fast checks, observability, application components, and the runtime core (registry, listeners, decorators, ack transitions).
 
@@ -361,3 +366,49 @@ Additionally, the fixtures closed the following previously blocked scenarios:
 - `APP-02` — manual `EventFlowConfig` is intentionally disabled.
 
 N/A: `OBS-08`, `APP-20`, `CORE-20`.
+
+---
+
+## 8. Publication, Envelope, serialization and Kafka keys
+
+New scenario file: `scenarios/23-publication-envelope-serialization.md`.
+All 35 scenarios PASS (15 PUB + 10 ENV + 4 SER2 + 6 KEY).
+
+### Publication — 15/15 PASS
+
+| ID group | Result | Evidence |
+|---|---|---|
+| PUB-01..06 | PASS | `publish(Event)`, `publish(POJO)`, processId, `prepare` metadata, explicit eventId, `Envelope` |
+| PUB-07 | PASS | `@Event` POJO routes internal+external, 1 Kafka copy |
+| PUB-08 | PASS | deprecated `TraceableEvent` path |
+| PUB-09/10/11 | PASS | internal 0, external 1, broadcast 3 Kafka copies |
+| PUB-12 | PASS | all channels: 1 external + 3 broadcast = 4 Kafka copies |
+| PUB-13 | PASS | explicit `occurredAt` preserved |
+| PUB-14 | PASS | direct `dispatcher.dispatch` invokes listeners, persists nothing |
+| PUB-15 | PASS | duplicate eventId has one side effect |
+
+### Envelope — 10/10 PASS
+
+ENV-01..10 cover every `Envelope.of(...)` factory, explicit metadata, POJO and
+annotated payloads, and explicit internal/external/broadcast channels.
+
+### Serialization — 4/4 PASS
+
+SER2-01 myJson round-trip preserves eventId, processId, metadata and payload type;
+first byte is `0x7b`, `getByData` detects legacy `json`. SER2-02 preserves a POJO
+payload. SER2-03 restores annotation channels. SER2-04 confirms explicit channels
+are transient and are not serialized; after deserialization channels come from
+the payload.
+
+### Kafka key resolver — 6/6 PASS
+
+KEY-01 `custom-42`; KEY-02..04 `null` for null orderId/non-external/annotated
+events; KEY-05 the real Kafka record key is `custom-4242`; KEY-06 two events with
+the same orderId land in the same partition.
+
+### Fixture correction
+
+The first run exposed a fixture-only issue: listeners for `CountEvent` and
+`TraceableCountEvent` declared an `Envelope<T>` parameter while direct
+`publish(Event)`/`dispatch(Event)` delivers the payload object. The listeners now
+accept the payload type; no library change was needed.

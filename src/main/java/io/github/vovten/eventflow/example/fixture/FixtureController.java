@@ -1,12 +1,16 @@
 package io.github.vovten.eventflow.example.fixture;
 
 import io.github.vovten.eventflow.EventHandler;
+import io.github.vovten.eventflow.channel.BroadcastEventChannel;
 import io.github.vovten.eventflow.channel.EventChannel;
+import io.github.vovten.eventflow.channel.ExternalEventChannel;
 import io.github.vovten.eventflow.channel.InternalEventChannel;
 import io.github.vovten.eventflow.dispatcher.EventDispatcher;
 import io.github.vovten.eventflow.event.Envelope;
 import io.github.vovten.eventflow.event.Event;
 import io.github.vovten.eventflow.example.event.DomainOrderEvent;
+import io.github.vovten.eventflow.example.event.ExternalOrderCreatedEvent;
+import io.github.vovten.eventflow.example.infrastructure.kafka.CustomKafkaKeyResolver;
 import io.github.vovten.eventflow.lifecycle.AcceptedAck;
 import io.github.vovten.eventflow.lifecycle.FailureAck;
 import io.github.vovten.eventflow.lifecycle.NoHandlerAck;
@@ -17,6 +21,8 @@ import io.github.vovten.eventflow.lifecycle.store.StoredEvent;
 import io.github.vovten.eventflow.publisher.EventPublisher;
 import io.github.vovten.eventflow.registry.EventHandlerRegistry;
 import io.github.vovten.eventflow.retry.RetryKind;
+import io.github.vovten.eventflow.serialization.EventSerializer;
+import io.github.vovten.eventflow.serialization.EventSerializerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
@@ -28,6 +34,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -49,6 +57,8 @@ public class FixtureController {
     private final EventStore eventStore;
     private final EventHandlerRegistry registry;
     private final FixtureRuntimeState state;
+    private final EventSerializerFactory serializerFactory;
+    private final CustomKafkaKeyResolver keyResolver;
     private final String serviceName;
 
     public FixtureController(EventPublisher publisher,
@@ -56,6 +66,8 @@ public class FixtureController {
                              EventStore eventStore,
                              @Qualifier("eventHandlerRegistry") EventHandlerRegistry registry,
                              FixtureRuntimeState state,
+                             EventSerializerFactory serializerFactory,
+                             CustomKafkaKeyResolver keyResolver,
                              @Value("${event-flow.publisher.lifecycle.service-name:my-microservice}")
                              String serviceName) {
         this.publisher = publisher;
@@ -63,6 +75,8 @@ public class FixtureController {
         this.eventStore = eventStore;
         this.registry = registry;
         this.state = state;
+        this.serializerFactory = serializerFactory;
+        this.keyResolver = keyResolver;
         this.serviceName = serviceName;
     }
 
@@ -100,6 +114,231 @@ public class FixtureController {
     public EventRef count(@RequestParam String marker,
                           @RequestParam(required = false) UUID processId) {
         return new EventRef(publish(new CountEvent(marker), processId));
+    }
+
+    @PostMapping("/serialization/roundtrip")
+    public Map<String, Object> serializationRoundtrip(
+            @RequestParam(defaultValue = "myJson") String serializerName,
+            @RequestParam String marker,
+            @RequestParam(required = false) UUID processId,
+            @RequestParam(required = false) String metadata,
+            @RequestParam(required = false) String channels) {
+        Map<String, String> meta = metadata == null ? Map.of() : Map.of("fixture", metadata);
+        List<Class<? extends EventChannel>> channelList =
+                channels == null ? null : channelClasses(channels);
+        Envelope<CountEvent> envelope = new Envelope<>(UUID.randomUUID(), processId, Instant.now(),
+                new CountEvent(marker), meta, channelList);
+        EventSerializer serializer = serializerFactory.getByName(serializerName);
+        byte[] data = serializer.serialize(envelope);
+        Envelope<?> restored = serializer.deserialize(data, Envelope.class);
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("serializer", serializer.getName());
+        result.put("detected", serializerFactory.getByData(data).getName());
+        result.put("code", serializer.getCode() & 0xFF);
+        result.put("firstByte", String.format("0x%02x", data[0] & 0xFF));
+        result.put("length", data.length);
+        result.put("eventId", restored.eventId().toString());
+        result.put("processId", restored.processId() == null ? null : restored.processId().toString());
+        result.put("metadata", restored.metadata());
+        result.put("payloadClass", restored.payload().getClass().getName());
+        result.put("payload", restored.payload().toString());
+        result.put("channels", restored.channels().stream().map(Class::getSimpleName).toList());
+        return result;
+    }
+
+    @PostMapping("/serialization/roundtrip-pojo")
+    public Map<String, Object> serializationRoundtripPojo(
+            @RequestParam(defaultValue = "myJson") String serializerName,
+            @RequestParam String marker) {
+        EventSerializer serializer = serializerFactory.getByName(serializerName);
+        Envelope<PojoCountPayload> envelope = Envelope.of(new PojoCountPayload(marker));
+        byte[] data = serializer.serialize(envelope);
+        Envelope<?> restored = serializer.deserialize(data, Envelope.class);
+        return Map.of(
+                "firstByte", String.format("0x%02x", data[0] & 0xFF),
+                "payloadClass", restored.payload().getClass().getName(),
+                "payload", restored.payload().toString()
+        );
+    }
+
+    @PostMapping("/serialization/roundtrip-annotated")
+    public Map<String, Object> serializationRoundtripAnnotated(
+            @RequestParam(defaultValue = "myJson") String serializerName,
+            @RequestParam String marker) {
+        EventSerializer serializer = serializerFactory.getByName(serializerName);
+        Envelope<AnnotatedCountEvent> envelope = Envelope.of(new AnnotatedCountEvent(marker));
+        byte[] data = serializer.serialize(envelope);
+        Envelope<?> restored = serializer.deserialize(data, Envelope.class);
+        return Map.of(
+                "firstByte", String.format("0x%02x", data[0] & 0xFF),
+                "payloadClass", restored.payload().getClass().getName(),
+                "channels", restored.channels().stream().map(Class::getSimpleName).toList()
+        );
+    }
+
+    @PostMapping("/publish/external")
+    public Map<String, Object> publishExternal(@RequestParam Long orderId,
+                                               @RequestParam String marker) {
+        publisher.prepare(new io.github.vovten.eventflow.example.event.ExternalOrderCreatedEvent(orderId))
+                .withMetadata("fixture", marker)
+                .publish()
+                .join();
+        return Map.of("orderId", orderId, "marker", marker);
+    }
+
+    @GetMapping("/key")
+    public Map<String, Object> key(@RequestParam String type,
+                                   @RequestParam(required = false) Long orderId) {
+        Event event = switch (type) {
+            case "external" -> Envelope.of(new ExternalOrderCreatedEvent(orderId));
+            case "external-null" -> Envelope.of(new ExternalOrderCreatedEvent(null));
+            case "count" -> Envelope.of(new CountEvent("key"));
+            case "annotated" -> Envelope.of(new AnnotatedCountEvent("key"));
+            default -> throw new IllegalArgumentException("Unknown key type: " + type);
+        };
+        return Map.of("type", type, "key", String.valueOf(keyResolver.resolveKey(event)));
+    }
+
+    @PostMapping("/publish/direct")
+    public Map<String, Object> publishDirect(@RequestParam String marker) {
+        publisher.publish(new CountEvent(marker)).join();
+        return Map.of("marker", marker, "mode", "publish(Event)");
+    }
+
+    @PostMapping("/publish/pojo")
+    public Map<String, Object> publishPojo(@RequestParam String marker) {
+        publisher.publish(new PojoCountPayload(marker)).join();
+        return Map.of("marker", marker, "mode", "publish(T)");
+    }
+
+    @PostMapping("/publish/pojo-process")
+    public Map<String, Object> publishPojoProcess(@RequestParam String marker,
+                                                  @RequestParam UUID processId) {
+        publisher.publish(processId, new PojoCountPayload(marker)).join();
+        return Map.of("marker", marker, "mode", "publish(processId, T)");
+    }
+
+    @PostMapping("/publish/prepare")
+    public Map<String, Object> publishPrepare(@RequestParam String marker,
+                                              @RequestParam UUID processId,
+                                              @RequestParam String metadata) {
+        publisher.prepare(new PojoCountPayload(marker))
+                .withProcessId(processId)
+                .withMetadata("fixture", metadata)
+                .publish()
+                .join();
+        return Map.of("marker", marker, "mode", "prepare().withMetadata()");
+    }
+
+    @PostMapping("/publish/envelope")
+    public Map<String, Object> publishEnvelope(@RequestParam String marker) {
+        publisher.publish(Envelope.of(new CountEvent(marker))).join();
+        return Map.of("marker", marker, "mode", "publish(Envelope)");
+    }
+
+    @PostMapping("/publish/envelope/event-id")
+    public EventRef publishEnvelopeWithEventId(@RequestParam UUID eventId,
+                                               @RequestParam String marker) {
+        publisher.publish(Envelope.of(eventId, new CountEvent(marker))).join();
+        return new EventRef(eventId);
+    }
+
+    @PostMapping("/publish/envelope/process")
+    public Map<String, Object> publishEnvelopeWithProcess(@RequestParam UUID processId,
+                                                          @RequestParam String marker) {
+        publisher.publish(Envelope.of(new CountEvent(marker), processId)).join();
+        return Map.of("marker", marker, "processId", processId);
+    }
+
+    @PostMapping("/publish/envelope/event-process")
+    public EventRef publishEnvelopeWithEventAndProcess(@RequestParam UUID eventId,
+                                                       @RequestParam UUID processId,
+                                                       @RequestParam String marker) {
+        publisher.publish(Envelope.of(eventId, processId, new CountEvent(marker))).join();
+        return new EventRef(eventId);
+    }
+
+    @PostMapping("/publish/envelope/channels")
+    public Map<String, Object> publishEnvelopeWithChannels(@RequestParam String marker,
+                                                           @RequestParam String channels) {
+        List<Class<? extends EventChannel>> list = channelClasses(channels);
+        @SuppressWarnings("unchecked")
+        Class<? extends EventChannel>[] array = list.toArray(new Class[0]);
+        publisher.publish(Envelope.of(new CountEvent(marker), array)).join();
+        return Map.of("marker", marker, "channels", channels);
+    }
+
+    @PostMapping("/publish/envelope/metadata")
+    public Map<String, Object> publishEnvelopeWithMetadata(@RequestParam String marker,
+                                                           @RequestParam UUID processId,
+                                                           @RequestParam String metadata) {
+        Envelope<CountEvent> envelope = new Envelope<>(
+                UUID.randomUUID(), processId, Instant.now(), new CountEvent(marker),
+                Map.of("fixture", metadata));
+        publisher.publish(envelope).join();
+        return Map.of("marker", marker, "processId", processId);
+    }
+
+    @PostMapping("/publish/envelope/pojo")
+    public Map<String, Object> publishEnvelopePojo(@RequestParam String marker) {
+        publisher.publish(Envelope.of(new PojoCountPayload(marker))).join();
+        return Map.of("marker", marker, "mode", "Envelope.of(pojo)");
+    }
+
+    @PostMapping("/publish/envelope/annotated")
+    public Map<String, Object> publishEnvelopeAnnotated(@RequestParam String marker) {
+        publisher.publish(Envelope.of(new AnnotatedCountEvent(marker))).join();
+        return Map.of("marker", marker, "mode", "Envelope.of(annotated)");
+    }
+
+    @PostMapping("/publish/annotated")
+    public Map<String, Object> publishAnnotated(@RequestParam String marker) {
+        publisher.publish(new AnnotatedCountEvent(marker)).join();
+        return Map.of("marker", marker, "mode", "@Event annotation");
+    }
+
+    @PostMapping("/publish/traceable")
+    public Map<String, Object> publishTraceable(@RequestParam String marker) {
+        publisher.publish(new TraceableCountEvent(marker)).join();
+        return Map.of("marker", marker, "mode", "TraceableEvent");
+    }
+
+    @PostMapping("/publish/all-channels")
+    public Map<String, Object> publishAllChannels(@RequestParam String marker) {
+        publisher.publish(new AllChannelsEvent(marker)).join();
+        return Map.of("marker", marker, "mode", "all channels");
+    }
+
+    @PostMapping("/publish/with-channels")
+    public Map<String, Object> publishWithChannels(@RequestParam String marker,
+                                                   @RequestParam String channels) {
+        publisher.prepare(new CountEvent(marker))
+                .withChannels(channelClasses(channels))
+                .publish()
+                .join();
+        return Map.of("marker", marker, "mode", "withChannels");
+    }
+
+    @PostMapping("/publish/with-event-id")
+    public EventRef publishWithEventId(@RequestParam UUID eventId, @RequestParam String marker) {
+        publisher.prepare(new CountEvent(marker)).withEventId(eventId).publish().join();
+        return new EventRef(eventId);
+    }
+
+    @PostMapping("/publish/with-occurred-at")
+    public Map<String, Object> publishWithOccurredAt(@RequestParam String marker,
+                                                     @RequestParam String occurredAt) {
+        publisher.prepare(new CountEvent(marker))
+                .withOccurredAt(Instant.parse(occurredAt))
+                .publish()
+                .join();
+        return Map.of("marker", marker, "occurredAt", occurredAt);
+    }
+
+    @PostMapping("/dispatch")
+    public Map<String, Object> dispatchDirect(@RequestParam String marker) {
+        dispatcher.dispatch(new CountEvent(marker)).join();
+        return Map.of("marker", marker, "mode", "dispatcher.dispatch");
     }
 
     @PostMapping("/events/seed")
@@ -211,6 +450,19 @@ public class FixtureController {
         }
         builder.publish().join();
         return eventId;
+    }
+
+    private static List<Class<? extends EventChannel>> channelClasses(String names) {
+        List<Class<? extends EventChannel>> channels = new ArrayList<>();
+        for (String name : names.split(",")) {
+            switch (name.trim()) {
+                case "internal" -> channels.add(InternalEventChannel.class);
+                case "external" -> channels.add(ExternalEventChannel.class);
+                case "broadcast" -> channels.add(BroadcastEventChannel.class);
+                default -> throw new IllegalArgumentException("Unknown channel: " + name);
+            }
+        }
+        return channels;
     }
 
     private static Event eventFor(String kind) {
