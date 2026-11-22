@@ -1,0 +1,3 @@
+status=HANDLED commentWarnings=0
+2026-11-22T17:43:55.362+06:00  INFO 225064 --- [event-flow-spring-example] [main] i.g.v.e.l.store.db.SchemaInitializer     : Event store schema initialized for table 'event_store_hunt8' with UUID strategy BINARY
+2026-11-22T17:43:55.394+06:00  INFO 225064 --- [event-flow-spring-example] [main] i.g.v.e.l.s.db.RetrySchemaInitializer    : Retry schema initialized for table 'event_retry_hunt8' with UUID strategy BINARY

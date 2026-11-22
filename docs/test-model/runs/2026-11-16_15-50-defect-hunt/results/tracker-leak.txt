@@ -1,0 +1,2 @@
+baseline AtomicInteger=731
+after AtomicInteger=1052 delta=321

@@ -1,0 +1,10 @@
+ status |            left            
+--------+----------------------------
+ D      | no AcceptedAck within PT2S
+(1 row)
+
+ retry_kind | attempt | state |    reason    
+------------+---------+-------+--------------
+ DELIVERY   |       2 | DEAD  | CAP_EXCEEDED
+(1 row)
+

@@ -1,0 +1,10 @@
+ status | retry_count 
+--------+-------------
+ N      |           0
+(1 row)
+
+ delivery_rows 
+---------------
+             0
+(1 row)
+

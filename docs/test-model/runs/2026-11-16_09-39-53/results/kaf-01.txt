@@ -1,0 +1,4 @@
+2026-11-16T10:05:04.184+06:00  INFO 136424 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-earliest-run-1794801893-1, groupId=earliest-run-1794801893] Resetting offset for partition test2-kaf-run-0 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=0}}.
+2026-11-16T10:05:04.806+06:00  INFO 136424 --- [event-flow-spring-example] [] i.g.v.e.example.OrderEventListener       : ExternalOrderCreatedEvent with ID=1 processed
+2026-11-16T10:05:04.811+06:00  INFO 136424 --- [event-flow-spring-example] [] i.g.v.e.example.OrderEventListener       : ExternalOrderCreatedEvent with ID=2 processed
+2026-11-16T10:05:04.812+06:00  INFO 136424 --- [event-flow-spring-example] [] i.g.v.e.example.OrderEventListener       : ExternalOrderCreatedEvent with ID=3 processed

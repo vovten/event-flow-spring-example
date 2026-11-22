@@ -1,32 +1,32 @@
-# Сценарии: сериализация и API
+# Scenarios: serialization and API
 
-**Область:** `EventSerializer`, `MyJsonSerializer`, legacy JSON, полиморфизм, `SerializationException`, REST DTO, graceful degradation.
-**Покрывает:** F-0013, F-0016, F-0018, F-0025, D-4.
+**Scope:** `EventSerializer`, `MyJsonSerializer`, legacy JSON, polymorphism, `SerializationException`, REST DTO, graceful degradation.
+**Covers:** F-0013, F-0016, F-0018, F-0025, D-4.
 
 ---
 
-## 1. Матрица сценариев
+## 1. Scenario matrix
 
-| ID | P | Проверка | Вход | Ожидание |
+| ID | P | Check | Input | Expectation |
 |---|---|---|---|---|
-| SER-01 | P0 | default JSON roundtrip | `RetryDemoEvent` | поля сохранены |
-| SER-02 | P0 | null/empty поля | `product=null` | без NPE, осмысленная ошибка/значение |
-| SER-03 | P0 | `myJson` code=3 | `DomainOrderEvent` | JSON без magic byte |
-| SER-04 | P0 | legacy JSON 0x7b | сырой `{...}` | десериализуется |
-| SER-05 | P1 | unknown type code | bytes `0x09...` | `SerializationException`, не NPE |
-| SER-06 | P1 | небезопасный тип | payload с `@class` | отклонён |
-| SER-07 | P1 | domain/legacy/envelope | 3 orders scenario | исходы по таблице; legacy → `UNDEFINED` |
-| SER-08 | P1 | raw external JSON | `raw-external` | без потери полей |
-| SER-09 | P1 | 2MB payload | большой JSON | bounded ошибка |
-| SER-10 | P2 | unicode/escape | `ё`, `"`, `\n` | без искажений |
-| SER-11 | P2 | даты/числа | ISO/дробные | точность сохранена |
-| SER-12 | P2 | unknown field | лишнее поле | forward-compatible или явная ошибка |
-| SER-13 | P1 | `envelope-domain` | 2 payload'а | оба валидны |
-| SER-14 | P2 | null payload | SQL null | `PAYLOAD_UNREADABLE`, не NPE |
+| SER-01 | P0 | default JSON roundtrip | `RetryDemoEvent` | fields preserved |
+| SER-02 | P0 | null/empty fields | `product=null` | no NPE, meaningful error/value |
+| SER-03 | P0 | `myJson` code=3 | `DomainOrderEvent` | JSON without magic byte |
+| SER-04 | P0 | legacy JSON 0x7b | raw `{...}` | deserialized |
+| SER-05 | P1 | unknown type code | bytes `0x09...` | `SerializationException`, not NPE |
+| SER-06 | P1 | unsafe type | payload with `@class` | rejected |
+| SER-07 | P1 | domain/legacy/envelope | 3 orders scenario | outcomes per table; legacy → `UNDEFINED` |
+| SER-08 | P1 | raw external JSON | `raw-external` | no field loss |
+| SER-09 | P1 | 2MB payload | large JSON | bounded error |
+| SER-10 | P2 | unicode/escape | `ё`, `"`, `\n` | without distortion |
+| SER-11 | P2 | dates/numbers | ISO/fractional | precision preserved |
+| SER-12 | P2 | unknown field | extra field | forward-compatible or explicit error |
+| SER-13 | P1 | `envelope-domain` | 2 payloads | both valid |
+| SER-14 | P2 | null payload | SQL null | `PAYLOAD_UNREADABLE`, not NPE |
 
 ---
 
-## 2. Детальные процедуры P0
+## 2. Detailed P0 procedures
 
 ### SER-01. Default roundtrip
 
@@ -34,12 +34,12 @@
 curl -s -X POST 'http://localhost:8080/api/retry-tests?failures=0&policy=default&message=roundtrip'
 ```
 
-**Ожидание**
+**Expectation**
 
-- `message=roundtrip` виден в логе listener'а;
+- `message=roundtrip` is visible in the listener log;
 - `policyName=default`;
 - `failures=0`;
-- после `HANDLED` payload в БД содержит все поля.
+- after `HANDLED` the payload in the DB contains all fields.
 
 ```sql
 SELECT payload FROM event_store WHERE event_id = :id;
@@ -56,17 +56,17 @@ curl -s -o /tmp/null-field.json -w '%{http_code}\n' \
   -d '{"customerName":"n","product":null,"quantity":1,"price":1.0}'
 ```
 
-**Ожидание**
+**Expectation**
 
 - metadata validation: `metadata value for key 'product-id' must not be null`;
-- транзакция откатывается;
-- нет `NullPointerException` в стеке;
-- нет события в БД.
+- transaction is rolled back;
+- no `NullPointerException` in the stack;
+- no event in the DB.
 
-> **Контракт metadata (HUNT-09, вариант A):** `null` запрещён, а пустые и
-> пробельные значения **разрешены**. `product=""` и `product=" "` дают HTTP 200
-> и сохраняются в metadata; это не дефект библиотеки. Строгая проверка
-> бизнес-поля `product` — ответственность приложения, а не `DefaultEventBuilder`.
+> **Metadata contract (HUNT-09, variant A):** `null` is forbidden, while empty and
+> blank values are **allowed**. `product=""` and `product=" "` yield HTTP 200
+> and are stored in metadata; this is not a library defect. Strict validation
+> of the business field `product` is the application's responsibility, not `DefaultEventBuilder`'s.
 
 ---
 
@@ -80,73 +80,73 @@ curl -s -X POST 'http://localhost:8080/api/orders/createOrder?scenario=domain' \
   -d '{"customerName":"ser","product":"p","quantity":1,"price":1.0}'
 ```
 
-Проверить payload:
+Check the payload:
 
 ```bash
 docker exec my-postgres psql -U vova -d eventflow -tAc \
   "select encode(convert_to(payload,'UTF8'),'hex') from event_store where event_id='$EVENT_ID';"
 ```
 
-**Ожидание**
+**Expectation**
 
-- первый байт `7b` (`{`), **не** `03`;
-- `MyJsonSerializer` code=3 — это идентификатор сериализатора в конфиге, а не magic byte;
-- повторное чтение тем же сериализатором успешно.
+- first byte `7b` (`{`), **not** `03`;
+- `MyJsonSerializer` code=3 is the serializer identifier in the config, not a magic byte;
+- repeated reading with the same serializer succeeds.
 
-**Регрессия:** payload начинается с `0x03` и ломает legacy fallback — FAIL.
+**Regression:** the payload starts with `0x03` and breaks legacy fallback — FAIL.
 
 ---
 
 ### SER-04. Legacy JSON 0x7b
 
-1. Взять валидную запись `domain` из Kafka/БД.
-2. Убедиться, что первый байт `7b`.
-3. Отправить в topic/БД.
-4. Обработать.
+1. Take a valid `domain` record from Kafka/DB.
+2. Make sure the first byte is `7b`.
+3. Send to topic/DB.
+4. Process.
 
-**Ожидание**
+**Expectation**
 
-- `KafkaRecordDelivery`: `getByData(data[0])` не находит serializer с code `0x7b`;
-- legacy fallback определяет JSON по `0x7b`;
-- событие десериализуется как `DomainOrderEvent`;
-- нет `Unknown serializer code 123`.
+- `KafkaRecordDelivery`: `getByData(data[0])` does not find a serializer with code `0x7b`;
+- legacy fallback detects JSON by `0x7b`;
+- the event is deserialized as `DomainOrderEvent`;
+- no `Unknown serializer code 123`.
 
 ---
 
-## 3. Детальные процедуры P1/P2
+## 3. Detailed P1/P2 procedures
 
 ### SER-05. Unknown type code
 
-**Unit/contract** или Kafka-инъекция:
+**Unit/contract** or Kafka injection:
 
 ```bash
 printf '\x09\x7b\x7d' | kcat -b localhost:9092 -t test2 -P
 ```
 
-**Ожидание**
+**Expectation**
 
 - `SerializationException: Unknown serializer code: 9`;
-- сообщение skip/commit, приложение живо;
-- нет `ArrayIndexOutOfBoundsException`, `NullPointerException`.
+- message skip/commit, the application is alive;
+- no `ArrayIndexOutOfBoundsException`, `NullPointerException`.
 
 ---
 
-### SER-06. Небезопасный тип
+### SER-06. Unsafe type
 
-Отправить JSON с полиморфным полем:
+Send JSON with a polymorphic field:
 
 ```json
 {"@class":"java.lang.Runtime","exec":"..."}
 ```
 
-**Ожидание**
+**Expectation**
 
-- `PolymorphicTypeValidator` отклоняет тип;
+- `PolymorphicTypeValidator` rejects the type;
 - `SerializationException` / `InvalidTypeIdException`;
-- нет инстанцирования произвольного класса;
-- в логе нет stacktrace с выполненным кодом.
+- no instantiation of an arbitrary class;
+- no stacktrace with executed code in the log.
 
-**Проверка:** allowlist содержит только `io.github.vovten.eventflow.*` и разрешённые DTO.
+**Check:** the allowlist contains only `io.github.vovten.eventflow.*` and allowed DTOs.
 
 ---
 
@@ -161,47 +161,47 @@ for s in domain domain-legacy envelope-domain raw-external; do
 done
 ```
 
-**Ожидание**
+**Expectation**
 
-| scenario | event type | результат |
+| scenario | event type | result |
 |---|---|---|
-| `domain` | inner `event.DomainOrderEvent` | `UNDEFINED` (`PERSISTED`), listener выполняется |
-| `domain-legacy` | outer `example.DomainOrderEvent` | `UNDEFINED`, без listener'а и без ack |
-| `envelope-domain` | `EnvelopeDomainOrderEvent` | `UNDEFINED` (`PERSISTED`), listener выполняется |
-| `raw-external` | `ExternalOrderCreatedEvent` | `UNDEFINED` (`PERSISTED`), listener выполняется |
+| `domain` | inner `event.DomainOrderEvent` | `UNDEFINED` (`PERSISTED`), listener executes |
+| `domain-legacy` | outer `example.DomainOrderEvent` | `UNDEFINED`, without a listener and without ack |
+| `envelope-domain` | `EnvelopeDomainOrderEvent` | `UNDEFINED` (`PERSISTED`), listener executes |
+| `raw-external` | `ExternalOrderCreatedEvent` | `UNDEFINED` (`PERSISTED`), listener executes |
 
-**Важно:** все перечисленные события имеют lifecycle `PERSISTED`. Они сохраняются
-один раз и не получают lifecycle-ack'ов, поэтому терминальный статус — `UNDEFINED`,
-а не `HANDLED` и не `DEAD`. Для `domain-legacy` listener'а нет: событие остаётся
-`UNDEFINED` без `NoHandlerAck` (только DEBUG `No handlers found`).
-Детали — `API-04`, `API-05`, `API-09`, `APP-07..APP-09`.
+**Important:** all listed events have lifecycle `PERSISTED`. They are persisted
+once and do not receive lifecycle acks, so the terminal status is `UNDEFINED`,
+not `HANDLED` and not `DEAD`. For `domain-legacy` there is no listener: the event remains
+`UNDEFINED` without `NoHandlerAck` (only DEBUG `No handlers found`).
+Details — `API-04`, `API-05`, `API-09`, `APP-07..APP-09`.
 
-Нет `ClassCastException`, `SerializationException`.
+No `ClassCastException`, `SerializationException`.
 
 ---
 
 ### SER-08. Raw external JSON
 
-`raw-external` отправляет «сырой» JSON без обёртки.
+`raw-external` sends "raw" JSON without a wrapper.
 
-**Ожидание**
+**Expectation**
 
-- все поля (`orderId`, `customerName`, `product`, `quantity`, `price`) сохранены;
-- нет потери `price` из-за `double`/`BigDecimal`;
-- listener получает заполненный объект.
+- all fields (`orderId`, `customerName`, `product`, `quantity`, `price`) are preserved;
+- no loss of `price` due to `double`/`BigDecimal`;
+- the listener receives a populated object.
 
 ---
 
 ### SER-09. 2MB payload
 
-См. `KAF-07`.
+See `KAF-07`.
 
-**Ожидание**
+**Expectation**
 
-- bounded ошибка (`max.request.size`), не OOM;
-- HTTP не висит;
-- приложение остаётся живым;
-- событие `UNDEFINED`.
+- bounded error (`max.request.size`), not OOM;
+- HTTP does not hang;
+- the application stays alive;
+- event `UNDEFINED`.
 
 ---
 
@@ -213,79 +213,79 @@ curl -s -X POST 'http://localhost:8080/api/retry-tests?failures=0&policy=default
 newline'
 ```
 
-**Ожидание**
+**Expectation**
 
-- сообщение в логе идентично;
-- нет `MalformedInputException`;
-- JSON escaping корректный;
-- БД хранит UTF-8.
+- the message in the log is identical;
+- no `MalformedInputException`;
+- JSON escaping is correct;
+- the DB stores UTF-8.
 
 ---
 
-### SER-11. Даты/числа
+### SER-11. Dates/numbers
 
 **Unit/contract:**
 
-- `Instant`/`OffsetDateTime` с наносекундами;
-- `BigDecimal("1.10")` не превращается в `1.1` с потерей;
-- `long` > 2^53 не теряет точность;
-- null даты допустимы.
+- `Instant`/`OffsetDateTime` with nanoseconds;
+- `BigDecimal("1.10")` does not turn into `1.1` with loss;
+- `long` > 2^53 does not lose precision;
+- null dates are allowed.
 
-**Ожидание**
+**Expectation**
 
-- roundtrip без искажений;
-- сравнение `equals` истинно;
-- формат ISO-8601.
+- roundtrip without distortion;
+- `equals` comparison is true;
+- ISO-8601 format.
 
 ---
 
 ### SER-12. Unknown field
 
-Отправить JSON с `"unexpected":"x"`.
+Send JSON with `"unexpected":"x"`.
 
-**Ожидание**
+**Expectation**
 
-- зависит от `FAIL_ON_UNKNOWN_PROPERTIES`;
-- если `false` — поле игнорируется, событие обрабатывается;
-- если `true` — `SerializationException` с понятным сообщением;
-- поведение одинаково для Kafka и REST.
+- depends on `FAIL_ON_UNKNOWN_PROPERTIES`;
+- if `false` — the field is ignored, the event is processed;
+- if `true` — `SerializationException` with a clear message;
+- the behavior is the same for Kafka and REST.
 
-Зафиксировать фактическое значение в отчёте.
+Record the actual value in the report.
 
 ---
 
 ### SER-13. `envelope-domain`
 
-`EnvelopeDomainOrderEvent` содержит `payload` + `metadata`.
+`EnvelopeDomainOrderEvent` contains `payload` + `metadata`.
 
-**Ожидание**
+**Expectation**
 
-- envelope и вложенный domain десериализуются;
-- metadata не теряется;
-- `eventType` соответствует `EnvelopeDomainOrderEvent`;
-- listener получает оба уровня;
-- статус `UNDEFINED` (`PERSISTED`, без lifecycle-ack'ов).
+- the envelope and the nested domain are deserialized;
+- metadata is not lost;
+- `eventType` matches `EnvelopeDomainOrderEvent`;
+- the listener receives both levels;
+- status `UNDEFINED` (`PERSISTED`, without lifecycle acks).
 
 ---
 
 ### SER-14. Null payload
 
-**Статус: `BLOCKED (payload NOT NULL)`.**
+**Status: `BLOCKED (payload NOT NULL)`.**
 
-Колонка `event_store.payload` объявлена `NOT NULL`, поэтому SQL-фикстура
-`UPDATE event_store SET payload = NULL` невозможна. Для проверки нечитаемого
-payload используется `RT-D-09`/`RT-DEL-06` (повреждённый JSON): ожидается
-`PAYLOAD_UNREADABLE`/`SerializationException` и `DEAD`, без `NullPointerException`
-и вечного retry.
+The `event_store.payload` column is declared `NOT NULL`, so the SQL fixture
+`UPDATE event_store SET payload = NULL` is impossible. To check an unreadable
+payload, `RT-D-09`/`RT-DEL-06` (corrupted JSON) is used: expect
+`PAYLOAD_UNREADABLE`/`SerializationException` and `DEAD`, without `NullPointerException`
+and endless retry.
 
 ---
 
-## 4. Критерии PASS
+## 4. PASS criteria
 
-- [ ] `myJson` не пишет magic byte `0x03`.
-- [ ] Legacy `0x7b` читается.
-- [ ] Unknown code → `SerializationException`, не NPE.
-- [ ] Полиморфизм ограничен allowlist.
-- [ ] 2MB не приводит к OOM/hang.
-- [ ] Unicode и числа без искажений.
+- [ ] `myJson` does not write magic byte `0x03`.
+- [ ] Legacy `0x7b` is read.
+- [ ] Unknown code → `SerializationException`, not NPE.
+- [ ] Polymorphism is limited by the allowlist.
+- [ ] 2MB does not lead to OOM/hang.
+- [ ] Unicode and numbers without distortion.
 - [ ] Corrupt payload → `PAYLOAD_UNREADABLE`; NULL payload — `BLOCKED (payload NOT NULL)`.

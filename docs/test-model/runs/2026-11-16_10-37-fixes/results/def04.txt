@@ -1,0 +1,5 @@
+--- DEF-04 unknown ack evidence
+2026-11-16T10:49:42.452+06:00 DEBUG 158724 --- [event-flow-spring-example] [] i.g.v.e.l.store.db.JdbcEventStore        : Rejected status transition for event aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee: current status is not in [NEW, PUBLISHED, ACCEPTED, FAILED]
+2026-11-16T10:49:42.454+06:00  INFO 158724 --- [event-flow-spring-example] [] i.g.v.eventflow.lifecycle.AckHandler     : Ignoring ack for unknown event: aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee
+H|2
+0

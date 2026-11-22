@@ -1,0 +1,3 @@
+2026-11-22T17:35:35.352+06:00 DEBUG 217148 --- [event-flow-spring-example] [] i.g.v.eventflow.lifecycle.AckHandler     : Event 72715dbf-64b6-426a-8ae2-f5a2d93e1edc handled on PROCESSING attempt 1 (io.github.vovten.eventflow.example.event.RetryDemoEvent)
+2026-11-22T17:35:35.727+06:00 DEBUG 217148 --- [event-flow-spring-example] [] i.g.v.e.l.store.db.JdbcEventStore        : Rejected status transition for event 72715dbf-64b6-426a-8ae2-f5a2d93e1edc: current status is not in [NEW, PUBLISHED, ACCEPTED, FAILED]
+2026-11-22T17:35:35.728+06:00  INFO 217148 --- [event-flow-spring-example] [] i.g.v.eventflow.lifecycle.AckHandler     : Ignoring ack for unknown or terminal event: 72715dbf-64b6-426a-8ae2-f5a2d93e1edc

@@ -1,0 +1,12 @@
+RT-L-18a	P2	failures=0 -> HANDLED, no row	status=HANDLED row=0	PASS
+RT-L-18b	P2	failures=1 -> FAILED, no retry	status=DEAD row=0	FAIL
+RT-L-13	P1	jitter=0 -> intervals 1s,2s,4s	status=DEAD intervals=1.0,2.0,4.0	FAIL
+RT-L-08	P1	custom local=5: 6 invocations, FAILED, no row	status=TIMEOUT:HANDLED invocations=6 row=0	FAIL
+RT-L-09	P1	cap=2: 2 invocations, FAILED	status=FAILED invocations=2	PARTIAL
+RT-L-10	P1	noRetryOn: 1 invocation, FAILED	status=DEAD invocations=1	FAIL
+RT-L-11	P1	retryOn mismatch: 1 invocation, FAILED	status=DEAD invocations=1	FAIL
+RT-L-12	P1	retryOn match: 3 invocations, HANDLED	status=HANDLED row=0	PASS
+CFG-19	P1	lifecycle off: HTTP 200, 0 store rows	http=200 rows 3214->3214	PASS
+CFG-20	P1	dispatcher lifecycle off: listener runs, status stays PUBLISHED	row=P|0 listenerLogs=1	PASS
+LIF-10	P0	start		FAIL
+LIF-10 | http200=10 elapsedMs=194 poolTimeouts=0

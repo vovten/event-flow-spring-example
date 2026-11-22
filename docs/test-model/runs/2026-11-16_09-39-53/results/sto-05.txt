@@ -1,0 +1,10 @@
+ payload_type |        created_type         | retry_count_type 
+--------------+-----------------------------+------------------
+ text         | timestamp without time zone | integer
+(1 row)
+
+ attempt_type |          next_type          |        claimed_type         
+--------------+-----------------------------+-----------------------------
+ integer      | timestamp without time zone | timestamp without time zone
+(1 row)
+

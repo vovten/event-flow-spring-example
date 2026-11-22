@@ -1,18 +1,18 @@
-# Defect hunt: новый функционал event-flow 1.3.1
+# Defect hunt: new functionality of event-flow 1.3.1
 
-**Дата:** 2026-11-16, 15:50–15:56 (UTC+06)
-**Библиотека:** `event-flow` 1.3.1 (`bugfix/fix-defects` + фиксы DEF-01/02/04/05/06)
-**Приложение:** `event-flow-spring-example` 0.0.1
-**Профили:** `default`, `durable`
-**Метод:** exploratory/E2E-проверки сверх тестовой модели, инъекция ack'ов через Kafka, SQL-фикстуры, конфигурационные отрицательные проверки, `jcmd GC.class_histogram`.
+**Date:** 2026-11-16, 15:50–15:56 (UTC+06)
+**Library:** `event-flow` 1.3.1 (`bugfix/fix-defects` + fixes DEF-01/02/04/05/06)
+**Application:** `event-flow-spring-example` 0.0.1
+**Profiles:** `default`, `durable`
+**Method:** exploratory/E2E checks beyond the test model, ack injection via Kafka, SQL fixtures, negative configuration checks, `jcmd GC.class_histogram`.
 
 ---
 
-## 0. Статус исправлений
+## 0. Status of fixes
 
-| ID | Статус | Коммит |
+| ID | Status | Commit |
 |---|---|---|
-| HUNT-01 | FIXED | `8c703ac` (library); controller 409 — в рабочем дереве example-app |
+| HUNT-01 | FIXED | `8c703ac` (library); controller 409 — in the working tree of example-app |
 | HUNT-02 | FIXED | `9838a5b` |
 | HUNT-03 | FIXED | `9838a5b` |
 | HUNT-04 | FIXED | `8c703ac` |
@@ -20,169 +20,169 @@
 | HUNT-06 | FIXED | `d9c2c15` |
 | HUNT-07 | FIXED | `ee60492` |
 | HUNT-08 | FIXED | `c87d41a` |
-| HUNT-09 | CLOSED (ACCEPTED RISK) | вариант A: blank metadata разрешён, контракт задокументирован |
+| HUNT-09 | CLOSED (ACCEPTED RISK) | option A: blank metadata is allowed, the contract is documented |
 
-Проверки после фиксов: `event-flow` — core 923 + spring 192; example-app —
-`RetryDemoFailureTrackerTest`; E2E-подтверждения в `results/`.
+Checks after the fixes: `event-flow` — core 923 + spring 192; example-app —
+`RetryDemoFailureTrackerTest`; E2E confirmations in `results/`.
 
 ---
 
-## 1. Найденные дефекты
+## 1. Found defects
 
-### HUNT-01 (P1). Manual retry для unknown event возвращает 200
+### HUNT-01 (P1). Manual retry for an unknown event returns 200
 
-| Поле | Значение |
+| Field | Value |
 |---|---|
-| Сценарий | `POST /api/retry-tests/{unknown}/retry` в `durable` |
-| Ожидание | `409 Manual retry failed: ...` (APP-18) |
-| Факт | HTTP 200, `{"message":"Event scheduled for manual retry"}`; событие и retry-строка отсутствуют |
-| Причина | `JdbcLifecycleRepository.markForRetry` возвращает `void`; при `transitionStatus(...) == false` просто выходит, контроллер не может отличить unknown event |
-| Влияние | Клиент получает ложный успех; оператор думает, что retry запланирован |
-| Рекомендация | Добавить `boolean tryMarkForRetry(...)` (по аналогии с `tryOnHandled`) и вернуть 409, если переход не применён |
-| Доказательство | `results/unknown-manual-retry.json` |
+| Scenario | `POST /api/retry-tests/{unknown}/retry` in `durable` |
+| Expectation | `409 Manual retry failed: ...` (APP-18) |
+| Actual | HTTP 200, `{"message":"Event scheduled for manual retry"}`; the event and retry row are absent |
+| Cause | `JdbcLifecycleRepository.markForRetry` returns `void`; when `transitionStatus(...) == false` it simply exits, and the controller cannot distinguish an unknown event |
+| Impact | The client receives a false success; the operator thinks the retry has been scheduled |
+| Recommendation | Add `boolean tryMarkForRetry(...)` (by analogy with `tryOnHandled`) and return 409 if the transition was not applied |
+| Evidence | `results/unknown-manual-retry.json` |
 
 ---
 
-### HUNT-02 (P2). Unknown `AcceptedAck`/`NoHandlerAck`/`FailureAck` логируются как обработанные
+### HUNT-02 (P2). Unknown `AcceptedAck`/`NoHandlerAck`/`FailureAck` are logged as processed
 
-| Поле | Значение |
+| Field | Value |
 |---|---|
-| Сценарий | Инъекция ack'ов с несуществующим `originalEventId` в `test2` |
-| Ожидание | INFO/DEBUG «unknown event», без ложных переходов |
-| Факт | `AcceptedAck` → `accepted on delivery attempt 1`; `NoHandlerAck` → `dead-lettered: no handler resolved`; `FailureAck` → `dead-lettered after 1 processing attempt(s)` |
-| SQL-факт | `Rejected status transition ... current status is not in [...]`; строки в `event_store` нет |
-| Причина | `AckHandler` логирует результат для `AcceptedAck`/`NoHandlerAck`/`FailureAck` безусловно; `LifecycleRepository` методы возвращают `void` |
-| Влияние | Ложные «успешные» записи в логах, вводят в заблуждение при инцидентах; метрики/алерты по логам могут врать |
-| Рекомендация | Распространить `try*`-подход DEF-04 на `onAccepted`/`onNoHandler`/`onProcessingFailed` |
-| Доказательство | `results/unknown-acks.txt` |
+| Scenario | Injection of acks with a non-existent `originalEventId` into `test2` |
+| Expectation | INFO/DEBUG "unknown event", without false transitions |
+| Actual | `AcceptedAck` → `accepted on delivery attempt 1`; `NoHandlerAck` → `dead-lettered: no handler resolved`; `FailureAck` → `dead-lettered after 1 processing attempt(s)` |
+| SQL fact | `Rejected status transition ... current status is not in [...]`; there is no row in `event_store` |
+| Cause | `AckHandler` logs the result for `AcceptedAck`/`NoHandlerAck`/`FailureAck` unconditionally; `LifecycleRepository` methods return `void` |
+| Impact | False "successful" entries in the logs, misleading during incidents; log-based metrics/alerts can lie |
+| Recommendation | Extend the `try*` approach of DEF-04 to `onAccepted`/`onNoHandler`/`onProcessingFailed` |
+| Evidence | `results/unknown-acks.txt` |
 
 ---
 
-### HUNT-03 (P3). Дубликат `SuccessAck` для HANDLED-события логируется как «unknown event»
+### HUNT-03 (P3). A duplicate `SuccessAck` for a HANDLED event is logged as "unknown event"
 
-| Поле | Значение |
+| Field | Value |
 |---|---|
-| Сценарий | Событие уже `HANDLED`, повторно отправлен `SuccessAck(attempt=1)` |
-| Ожидание | «late/stale/terminal ack ignored» |
-| Факт | `INFO Ignoring ack for unknown event: <id>` |
-| Причина | `tryOnHandled` возвращает `false` и для отсутствующего события, и для терминального статуса; `AckHandler` использует одну формулировку |
-| Влияние | P3: неверная диагностика (событие известно, но уже терминально) |
-| Рекомендация | Различать `unknown` и `no applicable transition`; логировать `late/terminal ack ignored` |
-| Доказательство | `results/duplicate-ack.txt` |
+| Scenario | The event is already `HANDLED`, a `SuccessAck(attempt=1)` is sent again |
+| Expectation | "late/stale/terminal ack ignored" |
+| Actual | `INFO Ignoring ack for unknown event: <id>` |
+| Cause | `tryOnHandled` returns `false` both for a missing event and for a terminal status; `AckHandler` uses a single wording |
+| Impact | P3: incorrect diagnostics (the event is known but already terminal) |
+| Recommendation | Distinguish `unknown` from `no applicable transition`; log `late/terminal ack ignored` |
+| Evidence | `results/duplicate-ack.txt` |
 
 ---
 
-### HUNT-04 (P2). Manual retry не идемпотентен при конкурентных вызовах
+### HUNT-04 (P2). Manual retry is not idempotent under concurrent calls
 
-| Поле | Значение |
+| Field | Value |
 |---|---|
-| Сценарий | 10 параллельных `POST /retry` для одного `FAILED` события |
-| Факт | все 10 → HTTP 200; `retry_count` 0 → 10; retry-строка одна (`attempt=1 PENDING`) |
-| Ожидание | идемпотентность или 409/409 на повторный вызов из `NEW` |
-| Влияние | инфляция `retry_count`, искажение метрик/cleanup; возможны лишние пробуждения scheduler |
-| Причина | `markForRetry` разрешает переход `NEW → NEW` (`MANUAL_RETRY_SOURCES` — все статусы) и каждый раз инкрементирует `retry_count` |
-| Рекомендация | разрешать manual retry только из терминальных/`FAILED` статусов или добавить optimistic-lock/condition; повторный вызов из `NEW` — 409 |
-| Доказательство | `results/parallel-manual.txt`, `results/manual-failed-twice.txt` |
+| Scenario | 10 parallel `POST /retry` for a single `FAILED` event |
+| Actual | all 10 → HTTP 200; `retry_count` 0 → 10; one retry row (`attempt=1 PENDING`) |
+| Expectation | idempotency or 409/409 on a repeated call from `NEW` |
+| Impact | inflation of `retry_count`, distortion of metrics/cleanup; extra scheduler wake-ups are possible |
+| Cause | `markForRetry` allows the `NEW → NEW` transition (`MANUAL_RETRY_SOURCES` — all statuses) and increments `retry_count` every time |
+| Recommendation | allow manual retry only from terminal/`FAILED` statuses or add an optimistic lock/condition; a repeated call from `NEW` — 409 |
+| Evidence | `results/parallel-manual.txt`, `results/manual-failed-twice.txt` |
 
 ---
 
-### HUNT-05 (P2). Cleanup: отсутствует валидация `max-age` и `dead-letter-max-age`
+### HUNT-05 (P2). Cleanup: no validation of `max-age` and `dead-letter-max-age`
 
-| Поле | Значение |
+| Field | Value |
 |---|---|
-| Сценарий A | `cleanup.enabled=true`, `max-age=0s` |
-| Факт A | приложение стартует; `HANDLED` (1h) удалён в первом же цикле, остался только `FAILED` |
-| Сценарий B | `max-age=24h`, `dead-letter-max-age=1h` |
-| Факт B | приложение стартует без ошибки, хотя контракт `EventFlowProperties` требует `deadLetterMaxAge > maxAge` |
-| Влияние | риск случайного удаления терминальных событий; нарушение контракта retention |
-| Рекомендация | fail-fast: `maxAge > 0`, `deadLetterMaxAge > maxAge`, `interval > 0` при `cleanup.enabled=true` |
-| Доказательство | `results/cleanup-zero.txt`, `results/cleanup-invalid.txt` |
+| Scenario A | `cleanup.enabled=true`, `max-age=0s` |
+| Actual A | the application starts; `HANDLED` (1h) is deleted in the very first cycle, only `FAILED` remains |
+| Scenario B | `max-age=24h`, `dead-letter-max-age=1h` |
+| Actual B | the application starts without an error, although the `EventFlowProperties` contract requires `deadLetterMaxAge > maxAge` |
+| Impact | risk of accidental deletion of terminal events; violation of the retention contract |
+| Recommendation | fail-fast: `maxAge > 0`, `deadLetterMaxAge > maxAge`, `interval > 0` when `cleanup.enabled=true` |
+| Evidence | `results/cleanup-zero.txt`, `results/cleanup-invalid.txt` |
 
 ---
 
-### HUNT-06 (P2). `max-delay < initial-delay` принимается без fail-fast
+### HUNT-06 (P2). `max-delay < initial-delay` is accepted without fail-fast
 
-| Поле | Значение |
+| Field | Value |
 |---|---|
-| Сценарий | `initial-delay=5s`, `max-delay=1s` |
-| Факт | приложение стартует; backoff молча клампится к `max-delay` |
-| Ожидание | fail-fast (CFG-05) |
-| Влияние | конфигурация не соответствует заявленной; задержки не те, что ожидает оператор |
-| Рекомендация | валидировать `maxDelay >= initialDelay` в `RetryPolicy` |
-| Доказательство | `results/config-validation.txt` |
+| Scenario | `initial-delay=5s`, `max-delay=1s` |
+| Actual | the application starts; backoff is silently clamped to `max-delay` |
+| Expectation | fail-fast (CFG-05) |
+| Impact | the configuration does not match the declared one; the delays are not what the operator expects |
+| Recommendation | validate `maxDelay >= initialDelay` in `RetryPolicy` |
+| Evidence | `results/config-validation.txt` |
 
-Примечание: `processing.max-attempts=0` также принимается и приводит к
-немедленному `DEAD/HANDLER_FAILED` на первой ошибке (`results/processing-max-0-behavior.txt`).
-Это можно считать «no retries», но стоит явно задокументировать или валидировать.
+Note: `processing.max-attempts=0` is also accepted and leads to an
+immediate `DEAD/HANDLER_FAILED` on the first error (`results/processing-max-0-behavior.txt`).
+This can be considered "no retries", but it is worth explicitly documenting or validating.
 
 ---
 
-### HUNT-07 (P2). `RetryDemoFailureTracker` удерживает запись на каждый всегда-падающий `testId`
+### HUNT-07 (P2). `RetryDemoFailureTracker` retains an entry for every always-failing `testId`
 
-| Поле | Значение |
+| Field | Value |
 |---|---|
-| Сценарий | 200 событий `failures=-1` с уникальными `testId` |
-| Факт | `AtomicInteger` в heap: 731 → 1052 (+321); записи не удаляются, т.к. `attemptsByTestId.remove` вызывается только при успехе |
-| Влияние | неограниченный рост памяти при потоке poison/always-failing событий |
-| Рекомендация | удалять/эвиктить запись при терминальном `FAILED/DEAD`, использовать bounded cache/TTL |
-| Доказательство | `results/tracker-leak.txt`, код `RetryDemoFailureTracker` |
+| Scenario | 200 `failures=-1` events with unique `testId` |
+| Actual | `AtomicInteger` in heap: 731 → 1052 (+321); entries are not removed, since `attemptsByTestId.remove` is called only on success |
+| Impact | unbounded memory growth under a stream of poison/always-failing events |
+| Recommendation | remove/evict the entry on terminal `FAILED/DEAD`, use a bounded cache/TTL |
+| Evidence | `results/tracker-leak.txt`, `RetryDemoFailureTracker` code |
 
 ---
 
-### HUNT-08 (P3). MSSQL: 13 WARN «Failed to add comment» при инициализации схемы
+### HUNT-08 (P3). MSSQL: 13 WARN "Failed to add comment" during schema initialization
 
-| Поле | Значение |
+| Field | Value |
 |---|---|
-| Сценарий | старт на MSSQL, `auto-init-schema=true` |
-| Факт | 13 WARN `SchemaInitializer : Failed to add comment (not supported by this database): Incorrect syntax near the keyword 'ON'` |
-| Влияние | шум в логах; аналог F-0013 для MySQL |
-| Рекомендация | не выполнять `COMMENT ON` для MSSQL или логировать на DEBUG |
-| Доказательство | `results/mssql-comment-warnings.txt` |
+| Scenario | startup on MSSQL, `auto-init-schema=true` |
+| Actual | 13 WARN `SchemaInitializer : Failed to add comment (not supported by this database): Incorrect syntax near the keyword 'ON'` |
+| Impact | log noise; analogous to F-0013 for MySQL |
+| Recommendation | do not execute `COMMENT ON` for MSSQL or log at DEBUG |
+| Evidence | `results/mssql-comment-warnings.txt` |
 
 ---
 
-### HUNT-09 (P3, ACCEPTED RISK). Пустое/пробельное metadata-значение принимается
+### HUNT-09 (P3, ACCEPTED RISK). An empty/whitespace metadata value is accepted
 
-| Поле | Значение |
+| Field | Value |
 |---|---|
-| Сценарий | `scenario=default`, `product=""` и `product=" "` |
-| Факт | HTTP 200, событие сохранено; metadata `product-id` пустая/пробельная |
-| Контракт | `null` запрещён; пустые и пробельные значения **разрешены** |
-| Решение | вариант A: не менять поведение библиотеки; задокументировать в `EventBuilder` Javadoc, `SER-02` и `API-13`. Строгая проверка бизнес-поля — ответственность приложения |
-| Статус | CLOSED (ACCEPTED RISK) |
-| Доказательство | `EventBuilder.java` Javadoc, `scenarios/16-serialization-api.md` SER-02, `scenarios/19-orders-api.md` API-13 |
+| Scenario | `scenario=default`, `product=""` and `product=" "` |
+| Actual | HTTP 200, the event is saved; metadata `product-id` is empty/whitespace |
+| Contract | `null` is forbidden; empty and whitespace values are **allowed** |
+| Decision | option A: do not change the library behavior; document it in the `EventBuilder` Javadoc, `SER-02` and `API-13`. Strict validation of a business field is the application's responsibility |
+| Status | CLOSED (ACCEPTED RISK) |
+| Evidence | `EventBuilder.java` Javadoc, `scenarios/16-serialization-api.md` SER-02, `scenarios/19-orders-api.md` API-13 |
 
 ---
 
-## 2. Что проверено и работает корректно
+## 2. What was checked and works correctly
 
-| Проверка | Результат |
+| Check | Result |
 |---|---|
-| Stale `SuccessAck` (`attempt 1 < 2`) | игнорируется, лог `Ignoring stale PROCESSING ack` |
-| Foreign service ack | `TRACE Skipping ack for foreign service`, статус/строка не меняются |
-| `AcceptedAck` из `FAILED` | статус остаётся `FAILED`, DELIVERY-строка удаляется |
-| Поздний `AcceptedAck` для `HANDLED` | статус остаётся `HANDLED`, DELIVERY-строка удаляется |
-| Schema-qualified table names (`public.event_store_sq`) | таблицы создаются, lifecycle `HANDLED` |
-| Dispatcher Kafka down на старте | приложение стартует, internal-события обрабатываются |
-| Immediate persistence после order API | 30/30 запросов: строка уже в БД к моменту проверки |
-| Manual retry из `HANDLED` | 200, `NEW`, retry-строка attempt=1 (контракт `markForRetry`) |
-| `processing.max-attempts=0` | старт разрешён, первая ошибка → `DEAD` |
+| Stale `SuccessAck` (`attempt 1 < 2`) | ignored, log `Ignoring stale PROCESSING ack` |
+| Foreign service ack | `TRACE Skipping ack for foreign service`, status/row unchanged |
+| `AcceptedAck` from `FAILED` | status remains `FAILED`, DELIVERY row is deleted |
+| Late `AcceptedAck` for `HANDLED` | status remains `HANDLED`, DELIVERY row is deleted |
+| Schema-qualified table names (`public.event_store_sq`) | tables are created, lifecycle `HANDLED` |
+| Dispatcher Kafka down at startup | the application starts, internal events are processed |
+| Immediate persistence after the order API | 30/30 requests: the row is already in the DB by the time of the check |
+| Manual retry from `HANDLED` | 200, `NEW`, retry row attempt=1 (`markForRetry` contract) |
+| `processing.max-attempts=0` | startup allowed, first error → `DEAD` |
 
 ---
 
-## 3. Приоритет исправлений
+## 3. Fix priority
 
-1. **HUNT-01** — ложный 200 на unknown manual retry.
-2. **HUNT-02** — ложные «processed» логи для unknown ack'ов.
-3. **HUNT-04** — неидемпотентный manual retry.
+1. **HUNT-01** — false 200 on unknown manual retry.
+2. **HUNT-02** — false "processed" logs for unknown acks.
+3. **HUNT-04** — non-idempotent manual retry.
 4. **HUNT-05** — cleanup validation/data-loss risk.
 5. **HUNT-06** — policy validation.
 6. **HUNT-07** — memory leak tracker.
-7. **HUNT-03, HUNT-08** — P3-наблюдаемость; **HUNT-09** — принятый контракт (blank разрешён).
+7. **HUNT-03, HUNT-08** — P3 observability; **HUNT-09** — accepted contract (blank allowed).
 
 ---
 
-## 4. Артефакты
+## 4. Artifacts
 
 ```
 docs/test-model/runs/2026-11-16_15-50-defect-hunt/
@@ -214,5 +214,5 @@ docs/test-model/runs/2026-11-16_15-50-defect-hunt/
     └── foreign-service.txt
 ```
 
-Приложение остановлено. Деструктивных операций над основной БД не выполнялось;
-cleanup-тесты — на изолированной `eventflow_cleanup`.
+The application is stopped. No destructive operations were performed on the main DB;
+the cleanup tests were run on the isolated `eventflow_cleanup`.

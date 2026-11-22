@@ -1,0 +1,3 @@
+STARTED despite bad dispatcher Kafka
+internal_http=200
+H

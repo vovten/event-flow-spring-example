@@ -1,0 +1,2 @@
+2026-11-16T10:00:06.641+06:00 DEBUG 128139 --- [event-flow-spring-example] [] i.g.v.e.l.store.db.JdbcEventStore        : Rejected status transition for event aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee: current status is not in [NEW, PUBLISHED, ACCEPTED, FAILED]
+2026-11-16T10:00:06.641+06:00 DEBUG 128139 --- [event-flow-spring-example] [] i.g.v.eventflow.lifecycle.AckHandler     : Event aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee handled on PROCESSING attempt 1 (ExternalOrderCreatedEvent)

@@ -1,0 +1,4 @@
+default failures=2 status=HANDLED
+WARN 'failed on attempt' lines: 0
+DEBUG 'failed on attempt' lines: 0
+default failures=-1 status=FAILED

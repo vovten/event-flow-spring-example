@@ -1,0 +1,6 @@
+               event_id               | retry_kind | attempt |  state  |     reason     
+--------------------------------------+------------+---------+---------+----------------
+ 90c1e0bb-1347-439b-a216-852e130175f3 | DELIVERY   |       3 | PENDING | PUBLISH_FAILED
+ 4354c4bf-bef0-4548-a6e5-ee39e327ac80 | DELIVERY   |       3 | PENDING | PUBLISH_FAILED
+(2 rows)
+

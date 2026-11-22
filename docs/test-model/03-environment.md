@@ -1,0 +1,475 @@
+# Environment, build and run
+
+**Date:** 2026-11-16
+**OS:** Linux
+**Java:** 21
+**Maven:** 3.8.7
+**Application:** `event-flow-spring-example` 0.0.1, Spring Boot 3.2.3
+**Library:** `event-flow` 1.3.1, branch `bugfix/fix-defects`
+
+---
+
+## 1. Directories
+
+| Purpose | Path |
+|---|---|
+| Library | `/home/vovten/Projects/event-flow` |
+| Application | `/home/vovten/Projects/event-flow-spring-example` |
+| Local Maven repo | `~/.m2/repository` |
+| Fat-jar | `target/event-flow-spring-example-0.0.1.jar` |
+| Run logs | `docs/test-model/runs/<timestamp>/` (create) |
+
+---
+
+## 2. Library build
+
+```bash
+cd /home/vovten/Projects/event-flow
+git status --short
+git branch --show-current          # bugfix/fix-defects
+mvn -q -DskipTests install
+```
+
+For a full library check:
+
+```bash
+mvn -q clean verify
+```
+
+Expectation: `event-flow-core` and `event-flow-spring` installed as `1.3.1`.
+
+### 2.1. Checking the installed version
+
+```bash
+ls -l ~/.m2/repository/io/github/vovten/event-flow-core/1.3.1/
+ls -l ~/.m2/repository/io/github/vovten/event-flow-spring/1.3.1/
+```
+
+---
+
+## 3. Application build
+
+```bash
+cd /home/vovten/Projects/event-flow-spring-example
+mvn clean package -DskipTests
+```
+
+**`clean` is mandatory.** An incremental build may leave the old fat-jar.
+
+### 3.1. Checking the freshness of the library in the fat-jar
+
+```bash
+unzip -l target/event-flow-spring-example-0.0.1.jar \
+  | grep -E 'event-flow-(core|spring)'
+```
+
+Expectation: `event-flow-core-1.3.1.jar`, `event-flow-spring-1.3.1.jar`, the date is after the library build.
+
+Additionally:
+
+```bash
+unzip -p target/event-flow-spring-example-0.0.1.jar \
+  BOOT-INF/lib/event-flow-core-1.3.1.jar > /tmp/ef-core.jar
+unzip -p /tmp/ef-core.jar META-INF/maven/io.github.vovten/event-flow-core/pom.properties
+```
+
+Compare `Build-Jdk`/version/date with `~/.m2`. If the date is old — repeat `clean package`.
+
+---
+
+## 4. Infrastructure
+
+### 4.1. Containers
+
+| Name | Image | Port | Purpose |
+|---|---|---|---|
+| `broker` | `apache/kafka-native:latest` | 9092 | Kafka |
+| `my-postgres` | `postgres:16` | 5432 | PostgreSQL |
+| `mysql-db` | `mysql:latest` (9.7) | 3306 | MySQL |
+| `ms-sql-server` | `mcr.microsoft.com/mssql/server:2019-latest` | 1433 | MSSQL |
+| `rabbitmq-test` | `rabbitmq:3-management-alpine` | 5672/15672 | not used by the application |
+
+Check:
+
+```bash
+docker ps --format '{{.Names}}\t{{.Image}}\t{{.Ports}}'
+```
+
+### 4.2. PostgreSQL
+
+```bash
+docker exec my-postgres psql -U vova -d eventflow -c 'select version();'
+```
+
+Application parameters:
+
+```
+url:      jdbc:postgresql://localhost:5432/eventflow
+username: vova
+password: secret
+```
+
+### 4.3. MySQL
+
+```bash
+docker exec mysql-db mysql -utestuser -ptestpassword testdb -e 'select version();'
+```
+
+Parameters:
+
+```
+url:      jdbc:mysql://localhost:3306/testdb?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+username: testuser
+password: testpassword
+driver:   com.mysql.cj.jdbc.Driver
+```
+
+### 4.4. MSSQL
+
+```bash
+docker exec ms-sql-server /opt/mssql-tools18/bin/sqlcmd \
+  -S localhost -U sa -P 'Str0ngP@ssw0rd' -C -Q 'select @@version'
+```
+
+Parameters:
+
+```
+url:      jdbc:sqlserver://localhost:1433;databaseName=eventflow;encrypt=true;trustServerCertificate=true
+username: sa
+password: Str0ngP@ssw0rd
+driver:   com.microsoft.sqlserver.jdbc.SQLServerDriver
+```
+
+### 4.5. Kafka
+
+```bash
+kcat -b localhost:9092 -L
+```
+
+Check topic `test2` and partitions. If the topic is missing — create it or let the application auto-create.
+
+---
+
+## 5. Application startup
+
+### 5.1. Default profile
+
+```bash
+cd /home/vovten/Projects/event-flow-spring-example
+mkdir -p docs/test-model/runs/$(date +%Y%m%d-%H%M%S)
+LOG=docs/test-model/runs/$(date +%Y%m%d-%H%M%S)/app-default.log
+java -jar target/event-flow-spring-example-0.0.1.jar \
+  --logging.file.name="$LOG" \
+  > /dev/null 2>&1 &
+echo $! > /tmp/ef-app.pid
+```
+
+Or in the foreground:
+
+```bash
+java -jar target/event-flow-spring-example-0.0.1.jar
+```
+
+### 5.2. Durable profile
+
+```bash
+java -jar target/event-flow-spring-example-0.0.1.jar \
+  --spring.profiles.active=durable \
+  --logging.file.name=docs/test-model/runs/durable/app.log
+```
+
+### 5.3. Accelerated retry profile
+
+For scenarios where the exact backoff is not checked:
+
+```bash
+java -jar target/event-flow-spring-example-0.0.1.jar \
+  --spring.profiles.active=durable \
+  --event-flow.publisher.lifecycle.retry.interval=1s \
+  --event-flow.publisher.lifecycle.retry.ack-timeout=3s \
+  --event-flow.dispatcher.lifecycle.retry.initial-delay=100ms \
+  --event-flow.dispatcher.lifecycle.retry.jitter=0.0
+```
+
+### 5.4. Debug logs
+
+```bash
+java -jar target/event-flow-spring-example-0.0.1.jar \
+  --logging.level.io.github.vovten.eventflow.lifecycle=DEBUG \
+  --logging.level.io.github.vovten.eventflow.dispatcher=DEBUG \
+  --logging.level.io.github.vovten.eventflow.transport=DEBUG
+```
+
+### 5.5. Startup check
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' \
+  http://localhost:8080/api/retry-tests/00000000-0000-0000-0000-000000000000
+```
+
+Expectation: `404` (the application is alive, event not found).
+
+---
+
+## 6. Overrides for scenarios
+
+Spring Boot accepts overrides via `--key=value`.
+
+> **Important (Spring Boot limitation):** you cannot override an individual list
+> element such as `--event-flow.dispatcher.transports[1].consumer-group=...` or
+> `--event-flow.publisher.channels[1].transports[0].servers=...`: binding a list
+> over YAML fails with `... were left unbound`. For such scenarios
+> use an additional YAML:
+>
+> ```bash
+> java -jar target/event-flow-spring-example-0.0.1.jar >   --spring.config.additional-location=file:/tmp/scenario.yaml
+> ```
+>
+> In YAML, override the entire list (`transports` or `channels`).
+
+### 6.1. Policies
+
+```bash
+--event-flow.dispatcher.lifecycle.retry.total-retries=5
+--event-flow.dispatcher.lifecycle.retry.local-max-retries=2
+--event-flow.dispatcher.lifecycle.retry.local-retry-cap=10
+--event-flow.dispatcher.lifecycle.retry.initial-delay=500ms
+--event-flow.dispatcher.lifecycle.retry.multiplier=1.5
+--event-flow.dispatcher.lifecycle.retry.max-delay=4s
+--event-flow.dispatcher.lifecycle.retry.jitter=0.0
+```
+
+### 6.2. Named policy
+
+```bash
+--event-flow.dispatcher.lifecycle.retry.policies.custom-order-policy.total-retries=3
+--event-flow.dispatcher.lifecycle.retry.policies.custom-order-policy.local-max-retries=0
+--event-flow.dispatcher.lifecycle.retry.policies.custom-order-policy.initial-delay=0ms
+```
+
+### 6.3. Exception filters
+
+```bash
+--event-flow.dispatcher.lifecycle.retry.no-retry-on[0]=java.lang.IllegalStateException
+--event-flow.dispatcher.lifecycle.retry.retry-on[0]=java.lang.IllegalStateException
+```
+
+### 6.4. Durable
+
+```bash
+--event-flow.publisher.lifecycle.retry.delivery.enabled=true
+--event-flow.publisher.lifecycle.retry.processing.enabled=true
+--event-flow.publisher.lifecycle.retry.interval=1s
+--event-flow.publisher.lifecycle.retry.ack-timeout=3s
+--event-flow.publisher.lifecycle.retry.delivery.max-retries=2
+--event-flow.publisher.lifecycle.retry.processing.max-attempts=2
+```
+
+### 6.5. Local queue capacity
+
+```bash
+--event-flow.dispatcher.transports[0].capacity=1
+```
+
+`capacity` is set in the dispatcher transport. If the publisher channel `local-queue`
+has a different value, startup fails with a capacity mismatch message.
+Therefore, with `capacity=1`, also set `capacity: 1` in
+`event-flow.publisher.channels[0].transports[0]` (via an additional YAML).
+
+### 6.6. Another DB
+
+```bash
+java -jar target/event-flow-spring-example-0.0.1.jar \
+  --spring.datasource.url='jdbc:mysql://localhost:3306/testdb?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC' \
+  --spring.datasource.username=testuser \
+  --spring.datasource.password=testpassword \
+  --spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver \
+  --event-flow.publisher.lifecycle.store.table-name=event_store_test
+```
+
+---
+
+## 7. Working with the DB
+
+### 7.1. PostgreSQL
+
+```bash
+docker exec my-postgres psql -U vova -d eventflow -c '\dt'
+docker exec my-postgres psql -U vova -d eventflow -c \
+  'select event_id, status, retry_count, error_details from event_store order by created_at desc limit 10;'
+docker exec my-postgres psql -U vova -d eventflow -c \
+  'select event_id, retry_kind, attempt, state, reason, policy_name, next_attempt_at from event_retry order by updated_at desc limit 20;'
+```
+
+### 7.2. MySQL
+
+```bash
+docker exec mysql-db mysql -utestuser -ptestpassword testdb -e \
+  'select event_id, status, retry_count from event_store order by created_at desc limit 10;'
+docker exec mysql-db mysql -utestuser -ptestpassword testdb -e \
+  'show create table event_store\G'
+```
+
+### 7.3. MSSQL
+
+```bash
+docker exec ms-sql-server /opt/mssql-tools18/bin/sqlcmd \
+  -S localhost -U sa -P 'Str0ngP@ssw0rd' -C -d master -Q \
+  "select top 10 event_id, status, retry_count from event_store order by created_at desc;"
+```
+
+### 7.4. Cleanup
+
+One event at a time:
+
+```sql
+DELETE FROM event_retry WHERE event_id = :event_id;
+DELETE FROM event_store WHERE event_id = :event_id;
+```
+
+Before mass cleanup — user confirmation:
+
+```sql
+TRUNCATE event_retry;
+TRUNCATE event_store;
+```
+
+---
+
+## 8. Kafka
+
+### 8.1. Metadata
+
+```bash
+kcat -b localhost:9092 -L
+```
+
+### 8.2. Sending a message
+
+```bash
+printf '%s\n' '{"eventId":"..."}' | kcat -b localhost:9092 -t test2 -P
+```
+
+### 8.3. Reading
+
+```bash
+kcat -b localhost:9092 -t test2 -p 0 -o beginning -e
+```
+
+### 8.4. Consumer group
+
+If `kafka-consumer-groups.sh` is available (may be absent in the environment):
+
+```bash
+kafka-consumer-groups.sh --bootstrap-server localhost:9092 \
+  --describe --group event-flow-group
+```
+
+Otherwise use:
+- `kcat -L` for partitions;
+- application logs;
+- Java AdminClient/test fixture;
+- Kafka UI, if running.
+
+### 8.5. Resetting offsets
+
+Only after confirmation. Do not use `--delete` on shared topics.
+
+```bash
+kafka-consumer-groups.sh --bootstrap-server localhost:9092 \
+  --group event-flow-group --topic test2 --reset-offsets --to-earliest --execute
+```
+
+---
+
+## 9. API commands
+
+### 9.1. Retry
+
+```bash
+curl -s -X POST 'http://localhost:8080/api/retry-tests?failures=2&policy=default&message=smoke'
+curl -s 'http://localhost:8080/api/retry-tests/<eventId>'
+```
+
+### 9.2. Orders
+
+```bash
+curl -s -X POST 'http://localhost:8080/api/orders/createOrder?scenario=default' \
+  -H 'Content-Type: application/json' \
+  -d '{"customerName":"John Doe","product":"Laptop","quantity":1,"price":999.99}'
+```
+
+Scenarios: `default`, `null-id`, `raw-external`, `domain`, `domain-legacy`, `broadcast`, `internal`, `internal-prepare`, `envelope-domain`.
+
+---
+
+## 10. Stopping
+
+```bash
+kill -TERM "$(cat /tmp/ef-app.pid)"
+```
+
+Check:
+
+- exit code;
+- shutdown time;
+- `KafkaInTransport stopped`;
+- `UnifiedEventDispatcher stopped`;
+- `HikariPool-1 - Shutdown completed`;
+- no stuck `processing-retry-scheduler`/`delivery-retry-scheduler`.
+
+---
+
+## 11. Known pitfalls
+
+| Pitfall | Symptom | Action |
+|---|---|---|
+| Stale fat-jar | old dates/versions in `BOOT-INF/lib` | `mvn clean package` |
+| Application already running | `Port 8080 already in use` | `pgrep -af java` |
+| Contaminated DB | unexpected `DEAD`/`PENDING` | baseline + cleanup |
+| Kafka backlog | foreign events in `test2` | separate topic/group |
+| `PERSISTED` instead of `MANAGED` | no delivery-retry | check `lifecycle()` |
+| `processing.retry.enabled=false` | `FAILED` instead of `DEAD` | enable durable |
+| `local-max-retries` from annotation | does not match yaml | look at effective policy |
+| `jitter>0` | floating intervals | tolerance/retry |
+| `service-name` | watchdog does not see events | `my-microservice` |
+| `event_retry` not created | `auto-init-schema=false` | enable or create DDL |
+| MSSQL `master` | table in master | separate DB/schema |
+| MySQL `TIMESTAMP` | microsecond loss | check `DATETIME(6)` |
+
+---
+
+## 12. Minimal smoke run
+
+```bash
+# 1. сборка
+cd /home/vovten/Projects/event-flow && mvn -q -DskipTests install
+cd /home/vovten/Projects/event-flow-spring-example && mvn -q clean package -DskipTests
+
+# 2. проверка jar
+unzip -l target/event-flow-spring-example-0.0.1.jar | grep event-flow
+
+# 3. старт
+java -jar target/event-flow-spring-example-0.0.1.jar > /tmp/ef-smoke.log 2>&1 &
+sleep 12
+
+# 4. smoke
+curl -s -X POST 'http://localhost:8080/api/retry-tests?failures=2'
+curl -s -X POST 'http://localhost:8080/api/retry-tests?failures=-1'
+curl -s -X POST 'http://localhost:8080/api/orders/createOrder' \
+  -H 'Content-Type: application/json' \
+  -d '{"customerName":"Smoke","product":"P","quantity":1,"price":1.0}'
+
+# 5. БД
+docker exec my-postgres psql -U vova -d eventflow -c \
+  'select event_id, status, retry_count from event_store order by created_at desc limit 5;'
+docker exec my-postgres psql -U vova -d eventflow -c \
+  'select event_id, retry_kind, attempt, state, reason from event_retry;'
+```
+
+Expectation:
+
+- `failures=2` → `HANDLED`, `retry_count=0`, no `event_retry`;
+- `failures=-1` → `FAILED`, no `event_retry` (default profile);
+- orders (`scenario=default`, `PERSISTED`) → `UNDEFINED`, listener executes, no `event_retry`;
+- orders (`scenario=internal`, `MANAGED`) → `HANDLED`.

@@ -1,0 +1,2 @@
+parallel manual before=F|0 after=N|10
+PROCESSING|1|PENDING

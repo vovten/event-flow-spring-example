@@ -1,0 +1,10 @@
+=== e1 fc967693-e48b-4006-8776-74fedcc156f0
+F
+0
+2026-11-16T15:54:42.471+06:00 DEBUG 193608 --- [event-flow-spring-example] [] i.g.v.e.l.store.db.JdbcEventStore        : Rejected status transition for event fc967693-e48b-4006-8776-74fedcc156f0: current status is not in [NEW, PUBLISHED]
+2026-11-16T15:54:42.479+06:00 DEBUG 193608 --- [event-flow-spring-example] [] i.g.v.eventflow.lifecycle.AckHandler     : Event fc967693-e48b-4006-8776-74fedcc156f0 accepted on delivery attempt 1 (RetryDemoEvent)
+=== e2 6228b72f-d0ee-446b-9ff8-346f56dded30
+H
+0
+2026-11-16T15:54:42.471+06:00 DEBUG 193608 --- [event-flow-spring-example] [] i.g.v.e.l.store.db.JdbcEventStore        : Rejected status transition for event 6228b72f-d0ee-446b-9ff8-346f56dded30: current status is not in [NEW, PUBLISHED]
+2026-11-16T15:54:42.477+06:00 DEBUG 193608 --- [event-flow-spring-example] [] i.g.v.eventflow.lifecycle.AckHandler     : Event 6228b72f-d0ee-446b-9ff8-346f56dded30 accepted on delivery attempt 2 (RetryDemoEvent)

@@ -1,0 +1,9 @@
+default	200	ExternalOrderCreatedEvent|U|0
+null-id	200	ExternalOrderCreatedEvent|U|0
+raw-external	200	ExternalOrderCreatedEvent|U|0
+domain	200	DomainOrderEvent|U|0
+domain-legacy	200	DomainOrderEvent|U|0
+broadcast	200	BroadCastOrderCreatedEvent|U|0
+internal	200	InternalOrderCreatedEvent|H|0
+internal-prepare	200	InternalOrderCreatedEvent|H|0
+envelope-domain	200	EnvelopeDomainOrderEvent|U|0

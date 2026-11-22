@@ -1,0 +1,4 @@
+13
+2026-11-16T10:11:20.529+06:00  WARN 140987 --- [event-flow-spring-example] [main] i.g.v.e.l.store.db.SchemaInitializer     : Failed to add comment (not supported by this database): Incorrect syntax near the keyword 'ON'.
+2026-11-16T10:11:20.531+06:00  WARN 140987 --- [event-flow-spring-example] [main] i.g.v.e.l.store.db.SchemaInitializer     : Failed to add comment (not supported by this database): Incorrect syntax near the keyword 'ON'.
+2026-11-16T10:11:20.531+06:00  WARN 140987 --- [event-flow-spring-example] [main] i.g.v.e.l.store.db.SchemaInitializer     : Failed to add comment (not supported by this database): Incorrect syntax near the keyword 'ON'.

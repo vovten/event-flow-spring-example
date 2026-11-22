@@ -1,0 +1,98 @@
+[
+  {
+    "id": "RT-D-01",
+    "priority": "P0",
+    "expected": "HANDLED after 3 attempts, retry_count=2, rows cleared",
+    "fact": "initialRow=[['PROCESSING', '1', 'PENDING', 'HANDLER_FAILED', 'default', 'io.github.vovten.eventflow.registry.EventHandlerInvocationException']] initialStore=['F', '0', \"[EventHandlerInvocationException] Error when dispatcher invokes event listener. Listener: class io.github.vovten.eventflow.example.RetryDemoListener, event: Envelope{eventId=a1f55a73-c974-441b-8a40-d1c247a8c9a2, processId=null, occurredAt=2026-11-16T03:56:58.259919876Z, payload=RetryDemoEvent{testId='62f8d2a3-a050-414a-9e18-06a2313da68d', failuresBeforeSuccess=2, retryMode='default', message='durable-two'}} → InvocationTargetException → [IllegalStateException] Deliberate retry-demo failure #1 for testId 62f8d2a3-a050-414a-9e18-06a2313da68d\"] finalStatus=HANDLED finalStore=['H', '2', 'NULL'] rows=[] invocations=3",
+    "status": "PASS",
+    "evidence": "eventId=a1f55a73-c974-441b-8a40-d1c247a8c9a2 testId=62f8d2a3-a050-414a-9e18-06a2313da68d"
+  },
+  {
+    "id": "RT-D-15",
+    "priority": "P2",
+    "expected": "retry_count equals durable re-publishes (2)",
+    "fact": "retry_count=2",
+    "status": "PASS",
+    "evidence": "eventId=a1f55a73-c974-441b-8a40-d1c247a8c9a2"
+  },
+  {
+    "id": "RT-D-08",
+    "priority": "P1",
+    "expected": "retry row carries attempt, HANDLER_FAILED, policy=default",
+    "fact": "sampleRow=[['PROCESSING', '1', 'PENDING', 'HANDLER_FAILED', 'default', 'io.github.vovten.eventflow.registry.EventHandlerInvocationException']]",
+    "status": "PASS",
+    "evidence": "eventId=a1f55a73-c974-441b-8a40-d1c247a8c9a2"
+  },
+  {
+    "id": "RT-D-02",
+    "priority": "P0",
+    "expected": "DEAD after 5 attempts, row DEAD attempt=5 HANDLER_FAILED, retry_count=4",
+    "fact": "status=DEAD store=['D', '4', \"[EventHandlerInvocationException] Error when dispatcher invokes event listener. Listener: class io.github.vovten.eventflow.example.RetryDemoListener, event: Envelope{eventId=9ea3f134-01e3-467e-80df-8f40bac76a4c, processId=null, occurredAt=2026-11-16T03:57:06.677995576Z, payload=RetryDemoEvent{testId='605ccdbe-7fe9-4d41-8f29-44405bb06b7b', failuresBeforeSuccess=-1, retryMode='default', message='durable-cap'}} → InvocationTargetException → [IllegalStateException] Deliberate retry-demo failure #5 for testId 605ccdbe-7fe9-4d41-8f29-44405bb06b7b\"] rows=[['PROCESSING', '5', 'DEAD', 'HANDLER_FAILED', 'default', 'io.github.vovten.eventflow.registry.EventHandlerInvocationException']] invocations=5",
+    "status": "PASS",
+    "evidence": "eventId=9ea3f134-01e3-467e-80df-8f40bac76a4c testId=605ccdbe-7fe9-4d41-8f29-44405bb06b7b"
+  },
+  {
+    "id": "RT-D-03",
+    "priority": "P0",
+    "expected": "type policy: 4 attempts, HANDLED, retry_count=1",
+    "fact": "status=HANDLED store=['H', '1', 'NULL'] rows=[]",
+    "status": "PASS",
+    "evidence": "eventId=987b7614-3801-4278-9df3-a7abf0751936"
+  },
+  {
+    "id": "RT-D-04",
+    "priority": "P0",
+    "expected": "custom policy: 4 attempts, HANDLED, retry_count=1, policy name preserved",
+    "fact": "status=HANDLED store=['H', '1', 'NULL'] rows=[]",
+    "status": "PASS",
+    "evidence": "eventId=3ba6c323-e815-4a1f-b953-a27cda6703a4"
+  },
+  {
+    "id": "RT-D-04b",
+    "priority": "P1",
+    "expected": "custom total=5: 6 attempts, DEAD, retry_count=3, attempt=6",
+    "fact": "status=HANDLED store=['H', '2', 'NULL'] rows=[] invocations=6",
+    "status": "FAIL",
+    "evidence": "eventId=818d4658-fa1c-4776-ab5b-da3b7e6a3c52"
+  },
+  {
+    "id": "RT-D-05",
+    "priority": "P1",
+    "expected": "method total=3/local=2: 4 attempts, DEAD, row attempt=4, retry_count=1",
+    "fact": "status=HANDLED store=['H', '1', 'NULL'] rows=[] invocations=4",
+    "status": "FAIL",
+    "evidence": "eventId=859885a7-1423-4344-80a1-225b723f2f2e"
+  },
+  {
+    "id": "RT-D-09",
+    "priority": "P0",
+    "expected": "corrupt payload -> DEAD/PAYLOAD_UNREADABLE on first retry, no eternal loop",
+    "fact": "before=(['F', '0', \"[EventHandlerInvocationException] Error when dispatcher invokes event listener. Listener: class io.github.vovten.eventflow.example.RetryDemoListener, event: Envelope{eventId=96aa5a2f-0d8f-464a-b869-30a00dc04898, processId=null, occurredAt=2026-11-16T03:58:06.518871017Z, payload=RetryDemoEvent{testId='9542df68-8e4e-4b23-a6b5-5f8e2c59eb2f', failuresBeforeSuccess=2, retryMode='default', message='corrupt-payload'}} → InvocationTargetException → [IllegalStateException] Deliberate retry-demo failure #1 for testId 9542df68-8e4e-4b23-a6b5-5f8e2c59eb2f\"], [['PROCESSING', '1', 'PENDING', 'HANDLER_FAILED', 'default', 'io.github.vovten.eventflow.registry.EventHandlerInvocationException']]) status=DEAD store=['D', '0', 'retry payload cannot be deserialized: Error converting json to object'] rows=[['PROCESSING', '2', 'DEAD', 'PAYLOAD_UNREADABLE', 'default', '']]",
+    "status": "PASS",
+    "evidence": "eventId=96aa5a2f-0d8f-464a-b869-30a00dc04898"
+  },
+  {
+    "id": "RT-D-10",
+    "priority": "P1",
+    "expected": "manual retry: HTTP 200, status NEW, PROCESSING PENDING attempt=1",
+    "fact": "http=200 body={\"eventId\":\"9ea3f134-01e3-467e-80df-8f40bac76a4c\",\"message\":\"Event scheduled for manual retry\"} store=['N', '5', 'NULL'] rows=[['PROCESSING', '1', 'PENDING', 'HANDLER_FAILED', 'default', '']]",
+    "status": "PASS",
+    "evidence": "eventId=9ea3f134-01e3-467e-80df-8f40bac76a4c"
+  },
+  {
+    "id": "RT-D-11",
+    "priority": "P1",
+    "expected": "manual retry with corrupt payload -> DEAD/PAYLOAD_UNREADABLE attempt=2",
+    "fact": "http=200 status=DEAD store=['D', '5', 'retry payload cannot be deserialized: Error converting json to object'] rows=[['PROCESSING', '2', 'DEAD', 'PAYLOAD_UNREADABLE', 'default', '']]",
+    "status": "PASS",
+    "evidence": "eventId=50ebd681-a511-4fc7-a121-18f8153166cd"
+  },
+  {
+    "id": "RT-D-12",
+    "priority": "P2",
+    "expected": "expired IN_PROGRESS lease is rescheduled or dead-lettered, never stuck",
+    "fact": "status=F rows=[['PROCESSING', '4', 'PENDING', 'PROCESSING_TIMEOUT', 'default', '']]",
+    "status": "PASS",
+    "evidence": "eventId=ac4d174e-9e16-400a-b071-60e78ed2d9a2"
+  }
+]

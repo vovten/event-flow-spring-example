@@ -1,0 +1,12 @@
+=== e1 b3133944-eaf3-4bb9-b637-d880feb721a7
+H
+0
+2026-11-16T15:54:24.796+06:00 DEBUG 193608 --- [event-flow-spring-example] [] i.g.v.eventflow.lifecycle.AckHandler     : Event b3133944-eaf3-4bb9-b637-d880feb721a7 handled on DELIVERY attempt 2 (io.github.vovten.eventflow.example.event.RetryDemoEvent)
+2026-11-16T15:54:24.902+06:00 DEBUG 193608 --- [event-flow-spring-example] [] i.g.v.e.l.store.db.JdbcEventStore        : Rejected status transition for event b3133944-eaf3-4bb9-b637-d880feb721a7: current status is not in [NEW, PUBLISHED]
+2026-11-16T15:54:24.903+06:00 DEBUG 193608 --- [event-flow-spring-example] [] i.g.v.eventflow.lifecycle.AckHandler     : Event b3133944-eaf3-4bb9-b637-d880feb721a7 accepted on delivery attempt 1 (RetryDemoEvent)
+=== e2 86f1a6fc-222d-458a-b4d4-dcffea30a9ff
+H
+1
+2026-11-16T15:54:24.802+06:00  INFO 193608 --- [event-flow-spring-example] [delivery-retry-scheduler] i.g.v.e.publisher.LoggingEventPublisher  : {"event":{"status":"unknown","eventId":"86f1a6fc-222d-458a-b4d4-dcffea30a9ff","payload":"RetryDemoEvent{testId='e0bb6e68-22f5-4d4f-8cf9-596480eaa452', failuresBeforeSuccess=0, retryMode='default', message='ack-sem'}","occurredAt":"2026-11-16T09:54:22.429797501Z","channels":["InternalEventChannel"]},"@timestamp":"2026-11-16T09:54:24.801364069Z"}
+2026-11-16T15:54:24.802+06:00  INFO 193608 --- [event-flow-spring-example] [delivery-retry-scheduler] i.g.v.e.l.DeliveryRetryScheduler         : Re-published delivery retry for event 86f1a6fc-222d-458a-b4d4-dcffea30a9ff (attempt 3/4)
+2026-11-16T15:54:24.900+06:00 DEBUG 193608 --- [event-flow-spring-example] [] i.g.v.eventflow.lifecycle.AckHandler     : Ignoring stale DELIVERY ack for event 86f1a6fc-222d-458a-b4d4-dcffea30a9ff: attempt 2 < 3 (RetryDemoEvent)

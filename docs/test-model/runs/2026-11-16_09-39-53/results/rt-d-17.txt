@@ -1,0 +1,9 @@
+ status | retry_count 
+--------+-------------
+ H      |           3
+(1 row)
+
+ retry_kind | attempt | state | reason 
+------------+---------+-------+--------
+(0 rows)
+

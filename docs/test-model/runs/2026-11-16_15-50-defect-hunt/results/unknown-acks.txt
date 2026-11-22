@@ -1,0 +1,9 @@
+=== AcceptedAck f704a833-c92a-4242-9b43-43fe601aaaa5
+2026-11-16T15:51:03.759+06:00 DEBUG 187244 --- [event-flow-spring-example] [] i.g.v.e.l.store.db.JdbcEventStore        : Rejected status transition for event f704a833-c92a-4242-9b43-43fe601aaaa5: current status is not in [NEW, PUBLISHED]
+2026-11-16T15:51:03.759+06:00 DEBUG 187244 --- [event-flow-spring-example] [] i.g.v.eventflow.lifecycle.AckHandler     : Event f704a833-c92a-4242-9b43-43fe601aaaa5 accepted on delivery attempt 1 (RetryDemoEvent)
+=== NoHandlerAck 240c05ed-1d80-4822-820c-b8094cbf566c
+2026-11-16T15:51:03.747+06:00 DEBUG 187244 --- [event-flow-spring-example] [] i.g.v.e.l.store.db.JdbcEventStore        : Rejected status transition for event 240c05ed-1d80-4822-820c-b8094cbf566c: current status is not in [NEW, PUBLISHED, ACCEPTED, FAILED]
+2026-11-16T15:51:03.747+06:00  WARN 187244 --- [event-flow-spring-example] [] i.g.v.eventflow.lifecycle.AckHandler     : Event 240c05ed-1d80-4822-820c-b8094cbf566c dead-lettered: no handler resolved (RetryDemoEvent)
+=== FailureAck a12a5083-ae59-4263-89ba-b2a1697d4702
+2026-11-16T15:51:03.757+06:00 DEBUG 187244 --- [event-flow-spring-example] [] i.g.v.e.l.store.db.JdbcEventStore        : Rejected status transition for event a12a5083-ae59-4263-89ba-b2a1697d4702: current status is not in [NEW, PUBLISHED, ACCEPTED, FAILED]
+2026-11-16T15:51:03.757+06:00  WARN 187244 --- [event-flow-spring-example] [] i.g.v.eventflow.lifecycle.AckHandler     : Event a12a5083-ae59-4263-89ba-b2a1697d4702 dead-lettered after 1 processing attempt(s) (RetryDemoEvent)

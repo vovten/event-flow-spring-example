@@ -1,0 +1,5 @@
+               event_id               | retry_kind | attempt | state |       reason       
+--------------------------------------+------------+---------+-------+--------------------
+ e38ba374-6e8b-4b50-bfab-03b2117c8e2a | DELIVERY   |       2 | DEAD  | PAYLOAD_UNREADABLE
+(1 row)
+

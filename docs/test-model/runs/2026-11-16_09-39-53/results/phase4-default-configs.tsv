@@ -1,0 +1,12 @@
+CFG-03	P0	CLI total=7/local=1: attempt2 hands off -> FAILED, 2 invocations	status=FAILED invocations=2	PASS
+RT-D-13	P2	manual retry disabled in default -> 409	http=409 body={"eventId":"c634fb2d-5d68-4271-a415-c0cb7c28273d","message":"Durable retries are disabled; enable the 'durable' profile"}	PASS
+CFG-04	P1	fail-fast: local-max-retries > total-retries	startup failed as expected	PASS
+CFG-05	P1	fail-fast: negative initial-delay	startup failed as expected	PASS
+CFG-06	P1	fail-fast: unknown key resolver bean	no expected error; tail=2026-11-16T10:03:26.461+06:00  INFO 134623 --- [event-flow-spring-example] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servle	FAIL
+CFG-07	P1	fail-fast: blank consumer-group	startup failed as expected	PASS
+CFG-09	P2	fail-fast: unknown store type lists allowed values	startup failed as expected	PASS
+CFG-18	P1	fail-fast: EventPublisher bean missing	startup failed as expected	PASS
+APP-14	P0	custom store selected: save marker, GET 404, manual 409	get=404 post=409 saveMarkers=0	FAIL
+APP-14b	P0	durable + custom store fails fast	startup failed as expected	PASS
+CFG-12	P2	cleanup enabled without max-age uses default 7d	2026-11-16T10:03:45.591+06:00  INFO 135257 --- [event-flow-spring-example] [main] i.g.v.e.a.config.LifecycleConfiguration  : Creating EventCleanupScheduler: interval=PT30S, maxAge=PT24H, batchSize=1000, pause=PT0.1S, deadLetterMaxAge=PT720H	FAIL
+CFG-16	P2	store.type=db selects JdbcEventStore, not CustomEventStore	JdbcEventStore log markers=1	PASS

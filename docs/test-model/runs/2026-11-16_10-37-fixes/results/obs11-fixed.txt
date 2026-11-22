@@ -1,0 +1,2 @@
+burst ERROR Event-not-found: 0
+burst ERROR total: 1

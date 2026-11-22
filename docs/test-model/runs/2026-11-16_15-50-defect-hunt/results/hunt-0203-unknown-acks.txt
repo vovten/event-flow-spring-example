@@ -1,0 +1,9 @@
+=== AcceptedAck 725b0381-7cb5-47f1-9a84-5042ed66c128
+2026-11-22T17:35:32.740+06:00 DEBUG 217148 --- [event-flow-spring-example] [] i.g.v.e.l.store.db.JdbcEventStore        : Rejected status transition for event 725b0381-7cb5-47f1-9a84-5042ed66c128: current status is not in [NEW, PUBLISHED]
+2026-11-22T17:35:32.741+06:00  INFO 217148 --- [event-flow-spring-example] [] i.g.v.eventflow.lifecycle.AckHandler     : Ignoring ack for unknown event: 725b0381-7cb5-47f1-9a84-5042ed66c128
+=== NoHandlerAck c2b34e19-12f3-4843-b347-b279655688bd
+2026-11-22T17:35:32.740+06:00 DEBUG 217148 --- [event-flow-spring-example] [] i.g.v.e.l.store.db.JdbcEventStore        : Rejected status transition for event c2b34e19-12f3-4843-b347-b279655688bd: current status is not in [NEW, PUBLISHED, ACCEPTED, FAILED]
+2026-11-22T17:35:32.741+06:00  INFO 217148 --- [event-flow-spring-example] [] i.g.v.eventflow.lifecycle.AckHandler     : Ignoring ack for unknown event: c2b34e19-12f3-4843-b347-b279655688bd
+=== FailureAck 972ddfb2-650e-4260-8c46-7094f6ef5848
+2026-11-22T17:35:32.752+06:00 DEBUG 217148 --- [event-flow-spring-example] [] i.g.v.e.l.store.db.JdbcEventStore        : Rejected status transition for event 972ddfb2-650e-4260-8c46-7094f6ef5848: current status is not in [NEW, PUBLISHED, ACCEPTED, FAILED]
+2026-11-22T17:35:32.753+06:00  INFO 217148 --- [event-flow-spring-example] [] i.g.v.eventflow.lifecycle.AckHandler     : Ignoring ack for unknown event: 972ddfb2-650e-4260-8c46-7094f6ef5848

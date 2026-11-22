@@ -1,0 +1,3 @@
+2026-11-16T10:16:51.566+06:00 DEBUG 142741 --- [event-flow-spring-example] [delivery-retry-scheduler] i.g.v.e.l.DeliveryRetryScheduler         : Deferring delivery retry for event 9c467d65-6e95-4bce-a338-cd3515cb1072: a processing retry is active
+2026-11-16T10:16:53.569+06:00 DEBUG 142741 --- [event-flow-spring-example] [delivery-retry-scheduler] i.g.v.e.l.DeliveryRetryScheduler         : Deferring delivery retry for event 9c467d65-6e95-4bce-a338-cd3515cb1072: a processing retry is active
+2026-11-16T10:16:55.571+06:00 DEBUG 142741 --- [event-flow-spring-example] [delivery-retry-scheduler] i.g.v.e.l.DeliveryRetryScheduler         : Deferring delivery retry for event 9c467d65-6e95-4bce-a338-cd3515cb1072: a processing retry is active

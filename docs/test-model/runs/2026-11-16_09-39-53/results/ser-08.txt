@@ -1,0 +1,1 @@
+{"@class":"io.github.vovten.eventflow.event.Envelope","eventId":"9553a741-b778-4a4d-8cb5-56e579f236b7","processId":"869e3139-b6c9-4f23-844c-378a9f2a369a","occurredAt":"2026-11-16T04:07:34.201247961Z","payload":{"@class":"io.github.vovten.eventflow.example.event.ExternalOrderCreatedEvent","orderId":1

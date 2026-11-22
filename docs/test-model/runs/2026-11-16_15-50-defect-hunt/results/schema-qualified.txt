@@ -1,0 +1,10 @@
+status=HANDLED
+            List of relations
+ Schema |      Name      | Type  | Owner 
+--------+----------------+-------+-------
+ public | event_retry    | table | vova
+ public | event_retry_sq | table | vova
+ public | event_store    | table | vova
+ public | event_store_sq | table | vova
+(4 rows)
+

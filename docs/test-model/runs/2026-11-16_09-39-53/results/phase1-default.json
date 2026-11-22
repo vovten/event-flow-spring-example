@@ -1,0 +1,258 @@
+[
+  {
+    "id": "RT-L-01",
+    "priority": "P0",
+    "expected": "HANDLED, 1 invocation, no retry row",
+    "fact": "http=200 status=HANDLED retryCount=0 rows=0",
+    "status": "PASS",
+    "evidence": "eventId=972c8797-8b75-4d86-b5dc-912e0d39c209"
+  },
+  {
+    "id": "RT-L-02",
+    "priority": "P0",
+    "expected": "HANDLED after 3 invocations, no rows, backoff ~1s+2s",
+    "fact": "status=HANDLED retryCount=0 rows=0 elapsed=3.04s logLines=3",
+    "status": "PASS",
+    "evidence": "eventId=c8780585-72df-4c83-be6f-76fc9566ca5a testId=1b7af6f4-2b12-48f6-972f-f27a5292c8f9"
+  },
+  {
+    "id": "RT-L-03",
+    "priority": "P0",
+    "expected": "FAILED after budget, no retry row, not DEAD",
+    "fact": "status=DEAD retryCount=0 rows=0 logLines=4",
+    "status": "FAIL",
+    "evidence": "eventId=8a1e594b-0266-4683-bc66-d050721506df testId=1871f31a-c761-4a57-8bc4-af87368cbc06"
+  },
+  {
+    "id": "RT-L-04",
+    "priority": "P0",
+    "expected": "HANDLED, 3 invocations, method policy",
+    "fact": "status=HANDLED retryCount=0",
+    "status": "PASS",
+    "evidence": "eventId=3db5f01d-afe0-4581-a7c8-1cabcf2ea6a4"
+  },
+  {
+    "id": "RT-L-05",
+    "priority": "P0",
+    "expected": "HANDLED, 3 invocations, type policy",
+    "fact": "status=HANDLED retryCount=0",
+    "status": "PASS",
+    "evidence": "eventId=68bd4ddd-379a-4656-a0c0-087325dfebdd"
+  },
+  {
+    "id": "RT-L-06",
+    "priority": "P0",
+    "expected": "HANDLED, config override 500ms/1.5",
+    "fact": "status=HANDLED retryCount=0",
+    "status": "PASS",
+    "evidence": "eventId=3b809e8e-77e4-4615-b160-bbf242ece787"
+  },
+  {
+    "id": "RT-L-07",
+    "priority": "P1",
+    "expected": "FAILED after 3 invocations, retryable handoff, no rows (processing disabled)",
+    "fact": "status=FAILED rows=0",
+    "status": "PASS",
+    "evidence": "eventId=e601d8f0-df9d-499a-bd4d-21882471487b"
+  },
+  {
+    "id": "RT-L-15",
+    "priority": "P2",
+    "expected": "FailureAck on failed attempts, SuccessAck only after success",
+    "fact": "failureAckLogLines=2 successAckLogLines=6 successInvocationLines=5",
+    "status": "PASS",
+    "evidence": "eventId=a19f6ad9-d9d8-4189-bc09-b34d6b8b1cae"
+  },
+  {
+    "id": "RT-L-14",
+    "priority": "P1",
+    "expected": "4 invocations, intervals within jitter ranges 0.8-1s / 1.6-2s / 3.2-4s",
+    "fact": "logLines=['2026-11-16T09:45:03.669', '2026-11-16T09:45:04.592', '2026-11-16T09:45:06.389', '2026-11-16T09:45:09.694']",
+    "status": "PASS",
+    "evidence": "eventId=80ab2dbd-798b-426e-89c3-2ba8e9f92070"
+  },
+  {
+    "id": "LIF-01",
+    "priority": "P0",
+    "expected": "HANDLED, retry_count=0, error_details null, no retry row",
+    "fact": "status=HANDLED retryCount=0 error=NULL",
+    "status": "PASS",
+    "evidence": "eventId=d74564c1-ba57-4990-86ee-66a8ca10018c"
+  },
+  {
+    "id": "LIF-02",
+    "priority": "P0",
+    "expected": "no SuccessAck before invocation 3; final HANDLED",
+    "fact": "status=HANDLED retryCount=0",
+    "status": "PASS",
+    "evidence": "eventId=fa142c92-3128-47ee-9875-3e5345f8c039 testId=ebba36f3-7aa0-4471-87e2-977b88c62d7d"
+  },
+  {
+    "id": "LIF-11",
+    "priority": "P1",
+    "expected": "4xx/5xx, metadata validation, 0 new rows",
+    "fact": "http=500 rowsBefore=3067 rowsAfter=3067 logMarkers=2",
+    "status": "PASS",
+    "evidence": "body={\"timestamp\":\"2026-11-16T03:45:38.669+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/orders/createOrder\"}"
+  },
+  {
+    "id": "STO-07",
+    "priority": "P1",
+    "expected": "rollback metadata null -> 0 rows",
+    "fact": "http=500 rowsBefore=3067 rowsAfter=3067",
+    "status": "PASS",
+    "evidence": "same run as LIF-11"
+  },
+  {
+    "id": "API-01",
+    "priority": "P0",
+    "expected": "scenario=default -> 200 + terminal status",
+    "fact": "http=200 type=ExternalOrderCreatedEvent status=U retry_count=0",
+    "status": "FAIL",
+    "evidence": "eventId=10f99579-63b4-4855-82bd-e3423d32287e"
+  },
+  {
+    "id": "API-02",
+    "priority": "P0",
+    "expected": "scenario=null-id -> 200 + terminal status",
+    "fact": "http=200 type=ExternalOrderCreatedEvent status=U retry_count=0",
+    "status": "FAIL",
+    "evidence": "eventId=bfd70ae7-3c35-4a60-a2fb-59c59d246761"
+  },
+  {
+    "id": "API-03",
+    "priority": "P0",
+    "expected": "scenario=raw-external -> 200 + terminal status",
+    "fact": "http=200 type=ExternalOrderCreatedEvent status=U retry_count=0",
+    "status": "FAIL",
+    "evidence": "eventId=06f9d384-a470-4f03-9769-1ba0f8d27008"
+  },
+  {
+    "id": "API-04",
+    "priority": "P0",
+    "expected": "scenario=domain -> 200 + terminal status",
+    "fact": "http=200 type=DomainOrderEvent status=U retry_count=0",
+    "status": "FAIL",
+    "evidence": "eventId=113d8a56-2084-40c6-8e7f-ddc5fe3b7af6"
+  },
+  {
+    "id": "API-05",
+    "priority": "P0",
+    "expected": "scenario=domain-legacy -> 200 + terminal status",
+    "fact": "http=200 type=DomainOrderEvent status=U retry_count=0",
+    "status": "FAIL",
+    "evidence": "eventId=40f9f69d-45ce-434e-ae3e-05cbb3d42966"
+  },
+  {
+    "id": "API-06",
+    "priority": "P0",
+    "expected": "scenario=broadcast -> 200 + terminal status",
+    "fact": "http=200 type=BroadCastOrderCreatedEvent status=U retry_count=0",
+    "status": "FAIL",
+    "evidence": "eventId=111b4924-b189-409a-9b9f-0066dfb6a06e"
+  },
+  {
+    "id": "API-07",
+    "priority": "P0",
+    "expected": "scenario=internal -> 200 + terminal status",
+    "fact": "http=200 type=InternalOrderCreatedEvent status=N retry_count=0",
+    "status": "FAIL",
+    "evidence": "eventId=f4850709-ccdb-4721-814e-99d4f433f5e7"
+  },
+  {
+    "id": "API-08",
+    "priority": "P0",
+    "expected": "scenario=internal-prepare -> 200 + terminal status",
+    "fact": "http=200 type=InternalOrderCreatedEvent status=N retry_count=0",
+    "status": "FAIL",
+    "evidence": "eventId=43435d12-15d8-45fb-a067-661764e8d55a"
+  },
+  {
+    "id": "API-09",
+    "priority": "P0",
+    "expected": "scenario=envelope-domain -> 200 + terminal status",
+    "fact": "http=200 type=EnvelopeDomainOrderEvent status=U retry_count=0",
+    "status": "FAIL",
+    "evidence": "eventId=324891a4-0ae0-4ae0-92d8-9400cd85c310"
+  },
+  {
+    "id": "API-10",
+    "priority": "P1",
+    "expected": "4xx/5xx, 0 events",
+    "fact": "http=500 rows 3076->3076",
+    "status": "PASS",
+    "evidence": "body={\"timestamp\":\"2026-11-16T03:45:45.776+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/orders/createOrder\"}"
+  },
+  {
+    "id": "API-11",
+    "priority": "P1",
+    "expected": "400, 0 events",
+    "fact": "http=400 rows 3076->3076",
+    "status": "PASS",
+    "evidence": "body={\"timestamp\":\"2026-11-16T03:45:45.945+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/orders/createOrder\"}"
+  },
+  {
+    "id": "API-12",
+    "priority": "P1",
+    "expected": "400, 0 events",
+    "fact": "http=400 rows 3076->3076",
+    "status": "PASS",
+    "evidence": "body={\"timestamp\":\"2026-11-16T03:45:46.102+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/orders/createOrder\"}"
+  },
+  {
+    "id": "API-14",
+    "priority": "P1",
+    "expected": "200; no metadata required; HANDLED",
+    "fact": "http=200",
+    "status": "PASS",
+    "evidence": "body={\"id\":12,\"customerName\":\"t\",\"product\":null,\"quantity\":1,\"price\":1.0,\"totalAmount\":1.0}"
+  },
+  {
+    "id": "API-17",
+    "priority": "P2",
+    "expected": "415",
+    "fact": "http=415",
+    "status": "PASS",
+    "evidence": ""
+  },
+  {
+    "id": "API-18",
+    "priority": "P2",
+    "expected": "200 (ignore unknown) or 400",
+    "fact": "http=200",
+    "status": "PASS",
+    "evidence": "body={\"id\":13,\"customerName\":\"U\",\"product\":\"p\",\"quantity\":1,\"price\":1.0,\"totalAmount\":1.0}"
+  },
+  {
+    "id": "API-22",
+    "priority": "P2",
+    "expected": "415/400",
+    "fact": "http=415",
+    "status": "PASS",
+    "evidence": ""
+  },
+  {
+    "id": "API-16",
+    "priority": "P2",
+    "expected": "Order JSON contains totalAmount = quantity*price",
+    "fact": "keys=['customerName', 'id', 'price', 'product', 'quantity', 'totalAmount'] totalAmount=1.0",
+    "status": "PASS",
+    "evidence": ""
+  },
+  {
+    "id": "APP-17",
+    "priority": "P1",
+    "expected": "unknown 404; status has processingRetry/deliveryRetry null in default",
+    "fact": "unknown=404 status=HANDLED proc=None deliv=None",
+    "status": "PASS",
+    "evidence": "eventId=1b0d0858-0e55-40b5-aec5-4f3a67d5e215"
+  },
+  {
+    "id": "APP-17b",
+    "priority": "P1",
+    "expected": "unknown retry mode -> all listeners skip -> HANDLED without retry",
+    "fact": "status=HANDLED retryCount=0",
+    "status": "PASS",
+    "evidence": "eventId=e9316753-db3b-4c14-944c-337671ae1dc0"
+  }
+]

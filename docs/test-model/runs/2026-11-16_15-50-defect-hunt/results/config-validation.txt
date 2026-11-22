@@ -1,0 +1,7 @@
+ack-timeout-0 FAILED_START: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'deliveryRetryScheduler' defined in class path resource [io/github/vovten/eventflow/autoconfig/config/LifecycleConfiguration.class]: Failed to instantiat
+multiplier-0 FAILED_START: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'defaultRetryPolicy' defined in class path resource [io/github/vovten/eventflow/autoconfig/config/RetryPolicyConfiguration.class]: Failed to instantiate 
+jitter-1.5 FAILED_START: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'defaultRetryPolicy' defined in class path resource [io/github/vovten/eventflow/autoconfig/config/RetryPolicyConfiguration.class]: Failed to instantiate 
+maxltinitial STARTED (no fail-fast)
+local-cap-neg FAILED_START: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'eventDispatcher' defined in class path resource [io/github/vovten/eventflow/autoconfig/config/DispatcherConfiguration.class]: Failed to instantiate [io.
+processing-max-0 STARTED (no fail-fast)
+delivery-max-neg FAILED_START: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'deliveryRetryScheduler' defined in class path resource [io/github/vovten/eventflow/autoconfig/config/LifecycleConfiguration.class]: Failed to instantiat

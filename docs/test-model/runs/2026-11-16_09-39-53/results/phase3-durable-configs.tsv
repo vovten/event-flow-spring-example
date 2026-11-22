@@ -1,0 +1,6 @@
+RT-D-06	P1	permanent failure -> DEAD, 1 invocation, row attempt=1	status=DEAD store=D|0 rows=PROCESSING|1|DEAD|HANDLER_FAILED| invocations=1	PASS
+RT-D-07	P1	processing.max-attempts=2 -> DEAD after 3 attempts, retry_count=2	status=DEAD store=D|2 rows=PROCESSING|3|DEAD|HANDLER_FAILED|default invocations=3	PASS
+CFG-11	P2	service-name lands in event_retry.service	service=cfg-test-service	PASS
+CFG-21	P2	batch-size=2 drains 5 tasks, all DEAD, no pending	pending=0 dead=5	PASS
+RT-D-16	P2	cleanup: delete H/U old, keep D 10d, delete D 40d, keep F; no orphans	remaining=3,4,5 orphans=	FAIL
+RT-D-16 | remaining=[1,3,5] orphans=0

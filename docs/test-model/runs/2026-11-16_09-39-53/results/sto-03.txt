@@ -1,0 +1,2 @@
+Msg 208, Level 16, State 1, Server 7a6067ebfea3, Line 1
+Invalid object name 'event_store_test'.

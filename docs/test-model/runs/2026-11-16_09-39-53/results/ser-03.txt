@@ -1,0 +1,1 @@
+123|{"@class":"io.github.vovten.eventflow.event.Envelope","eventId":"6f1dfdb8-eae9-4329-bd9d-6
