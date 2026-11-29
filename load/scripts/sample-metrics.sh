@@ -20,7 +20,18 @@ metric() {
     2>/dev/null || echo ""
 }
 
-echo "ts,process_cpu,system_cpu,hikari_active,hikari_pending,hikari_idle,tomcat_busy,heap_used,jvm_threads" > "$OUT"
+# k6 runs in a sibling container; without its CPU usage the dropped
+# iterations at high rates cannot be attributed to the generator vs the app.
+k6_stats() {
+  local k6_ids stats
+  k6_ids="$(docker ps -q --filter ancestor=grafana/k6 2>/dev/null || true)"
+  if [ -n "$k6_ids" ]; then
+    stats="$(docker stats --no-stream --format '{{.CPUPerc}},{{.MemUsage}}' $k6_ids 2>/dev/null | head -1 || true)"
+    echo "${stats:-,,}"
+  fi
+}
+
+echo "ts,process_cpu,system_cpu,hikari_active,hikari_pending,hikari_idle,tomcat_busy,heap_used,jvm_threads,k6_cpu,k6_mem" > "$OUT"
 
 END=$((SECONDS + DURATION))
 while [ "$SECONDS" -lt "$END" ]; do
@@ -33,7 +44,9 @@ while [ "$SECONDS" -lt "$END" ]; do
   tomcat_busy="$(metric tomcat.threads.busy)"
   heap_used="$(metric jvm.memory.used 'area:heap')"
   jvm_threads="$(metric jvm.threads.live)"
-  echo "$ts,$process_cpu,$system_cpu,$hikari_active,$hikari_pending,$hikari_idle,$tomcat_busy,$heap_used,$jvm_threads" >> "$OUT"
+  k6_cpu=""; k6_mem=""
+  IFS=',' read -r k6_cpu k6_mem _ <<< "$(k6_stats)"
+  echo "$ts,$process_cpu,$system_cpu,$hikari_active,$hikari_pending,$hikari_idle,$tomcat_busy,$heap_used,$jvm_threads,$k6_cpu,$k6_mem" >> "$OUT"
   sleep "$INTERVAL"
 done
 
