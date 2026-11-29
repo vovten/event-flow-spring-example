@@ -166,6 +166,25 @@ public class FixtureController {
         return result;
     }
 
+    @PostMapping("/serialization/roundtrip-probe")
+    public Map<String, Object> serializationRoundtripProbe(
+            @RequestParam double amount,
+            @RequestParam long count,
+            @RequestParam String occurredAt) {
+        EventSerializer serializer = serializerFactory.getByName("myJson");
+        Envelope<SerdeProbeEvent> envelope = Envelope.of(
+                new SerdeProbeEvent(amount, count, Instant.parse(occurredAt)));
+        byte[] data = serializer.serialize(envelope);
+        Envelope<?> restored = serializer.deserialize(data, Envelope.class);
+        SerdeProbeEvent payload = (SerdeProbeEvent) restored.payload();
+        return Map.of(
+                "firstByte", String.format("0x%02x", data[0] & 0xFF),
+                "amount", payload.amount(),
+                "count", payload.count(),
+                "occurredAt", payload.occurredAt().toString()
+        );
+    }
+
     @PostMapping("/serialization/roundtrip-pojo")
     public Map<String, Object> serializationRoundtripPojo(
             @RequestParam(defaultValue = "myJson") String serializerName,
@@ -377,6 +396,19 @@ public class FixtureController {
     @PostMapping("/events/failing-external")
     public EventRef failingExternal(@RequestParam(defaultValue = "failing") String marker) {
         return new EventRef(publish(new FailingKafkaEvent(marker), null));
+    }
+
+    @PostMapping("/publish/large-external")
+    public Map<String, Object> publishLargeExternal(@RequestParam(defaultValue = "2000000") int bytes) {
+        LargeExternalEvent event = new LargeExternalEvent("x".repeat(bytes));
+        var results = publisher.publish(Envelope.of(event)).join();
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("allFailure", results.isAllFailure());
+        results.getFirstFailure().ifPresent(failure -> {
+            response.put("error", failure.error() == null ? "" : failure.error().getClass().getName());
+            response.put("details", failure.errorDetails() == null ? "" : failure.errorDetails());
+        });
+        return response;
     }
 
     @PostMapping("/events/seed-aged")
