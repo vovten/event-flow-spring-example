@@ -1,209 +1,212 @@
-# План поиска дефектов и изъянов в `event-flow` (core + spring) 1.3.1
+# Defect and flaw search plan for `event-flow` (core + spring) 1.3.1
 
-Методичная кампания по поиску ещё не известных дефектов в библиотеке — не повторение уже
-исправленных (см. `docs/defects.md`). Цель каждой стадии — выдать воспроизводимые дефекты
-в формате `docs/defects-<area>.md` (симптом → причина → фикс → тест), путь к стабилизации
-библиотеки перед следующим релизом.
+A methodical campaign to find as-yet unknown defects in the library — not a repetition of those
+already fixed (see `docs/defects.md`). The goal of each stage is to produce reproducible defects
+in the `docs/defects-<area>.md` format (symptom → cause → fix → test), the path to stabilizing
+the library before the next release.
 
-## Объект и метод
+> **Status:** campaign completed. The original reports have been moved to
+> `docs/archive/defects-audit-2026-10/`, open defects — to `docs/defects/`.
 
-- **Объект**: `io.github.vovten:event-flow-core` + `event-flow-spring`, ~110 классов,
-  ~15 300 строк, 9 подсистем core + 26 spring-классов автонастройки.
-- **Методы** (комбинируем на каждой стадии):
-  1. **Аудит кода подсистемы** — чтение по символам, чек-лист сбоев (nulls, races, leaks,
+## Scope and method
+
+- **Scope**: `io.github.vovten:event-flow-core` + `event-flow-spring`, ~110 classes,
+  ~15,300 lines, 9 core subsystems + 26 spring autoconfiguration classes.
+- **Methods** (combined at each stage):
+  1. **Subsystem code audit** — symbol-by-symbol reading, failure checklist (nulls, races, leaks,
      ordering, error-masking, resource lifecycle).
-  2. **Тест на гипотезу** — юнит/интеграционные тесты, воспроизводящие подозрение
-     (AAA, юнит-тесты проверяют поведение, а не реализацию).
-  3. **Стресс/параллельные тесты** — гонки, параллельные публикации/диспетчирование,
-     конкурентность store/retry/cleanup.
-  4. **E2E через это приложение** — реальные Kafka + Postgres, сценарии curl +
-     KafkaProbe + запросы в `event_store`.
-  5. **Статический анализ / компиляторные ворнинги** — `-Xlint`, потенциально spotbugs
-     как разовая ревизия (не внедряем в сборку без согласия).
+  2. **Hypothesis test** — unit/integration tests reproducing the suspicion
+     (AAA, unit tests verify behavior, not implementation).
+  3. **Stress/concurrency tests** — races, parallel publication/dispatch,
+     store/retry/cleanup concurrency.
+  4. **E2E through this application** — real Kafka + Postgres, curl scenarios +
+     KafkaProbe + queries to `event_store`.
+  5. **Static analysis / compiler warnings** — `-Xlint`, potentially spotbugs
+     as a one-off review (we do not add it to the build without agreement).
 
 ---
 
-## Стадии (в порядке убывания риска)
+## Stages (in descending order of risk)
 
-### 1. Lifecycle-конвейер: publisher ↔ store ↔ retry ↔ ack (наивысший риск)
+### 1. Lifecycle pipeline: publisher ↔ store ↔ retry ↔ ack (highest risk)
 
-**Классы**: `EventLifecyclePublisher`, `EventLifecycleDispatcher`, `EventRetryScheduler`,
+**Classes**: `EventLifecyclePublisher`, `EventLifecycleDispatcher`, `EventRetryScheduler`,
 `EventCleanupScheduler`, `LifecycleResolver`, `AckHandler`, `SuccessAck/FailureAck`.
 
-**Гипотезы для проверки:**
+**Hypotheses to check:**
 
-- Retry-цикл: сортировка «залипших» событий, cutoff `updated_at`, race с очисткой
-  (cleanup может удалить событие, которое retry только что пере-публикует →
-  «зомби»-события без строк истории).
-- Квант batch retry: счётчик `maxRetries` при одновременных авто- и ручных ретраях
-  (ADR-0002 упоминает двойной слой ретраев).
-- Оборачивание raw-событий в `Envelope` (фикс `d95171f`): поведение raw `TraceableEvent`
-  с null `eventId()`, двойной `pubSrv`-метадатой, дубли событий при пере-публикации.
-- `EventCleanupScheduler` vs шедулер retry: race при очистке + интервалы/таймзоны UTC.
-- Статусы: `N/U/P/H` — есть ли картина с `FAILURE`-ack на непокрывающем стеке; что
-  происходит при отверженном FailureAck (loop Fail ack → Failure → Fail?).
+- Retry loop: sorting of "stuck" events, `updated_at` cutoff, race with cleanup
+  (cleanup may delete an event that retry has just re-published →
+  "zombie" events without history rows).
+- Retry batch quantum: `maxRetries` counter under simultaneous auto and manual retries
+  (ADR-0002 mentions a double retry layer).
+- Wrapping raw events in `Envelope` (fix `d95171f`): behavior of raw `TraceableEvent`
+  with null `eventId()`, double `pubSrv` metadata, duplicate events on re-publication.
+- `EventCleanupScheduler` vs retry scheduler: race during cleanup + intervals/UTC time zones.
+- Statuses: `N/U/P/H` — is there a picture with `FAILURE` ack on a non-covering stack; what
+  happens on a rejected FailureAck (loop Fail ack → Failure → Fail?).
 
-**Итог**: `docs/defects-lifecycle.md` + регрессионные тесты в библиотеке.
+**Outcome**: `docs/defects-lifecycle.md` + regression tests in the library.
 
-### 2. Хранилище: JDBC store, DDL, диалекты, UTC
+### 2. Storage: JDBC store, DDL, dialects, UTC
 
-**Классы**: `JdbcEventStore`, `SchemaInitializer`, `StoredEventMapper`, `UuidType`,
-`SqlDialect` + 5 диалектов, `InMemoryEventStore` (прототип для тестов — сверить семантику).
+**Classes**: `JdbcEventStore`, `SchemaInitializer`, `StoredEventMapper`, `UuidType`,
+`SqlDialect` + 5 dialects, `InMemoryEventStore` (prototype for tests — verify the semantics).
 
-**Гипотезы:**
+**Hypotheses:**
 
-- Типы UUID (Postgres `uuid`/Oracle `RAW(16)`/SQL Server `UNIQUEIDENTIFIER`):
-  потеря/обрезка/переворачивание байтов MSB/LSB (SQL Server, byte order GUID).
-- UTC-конверсия timestamp-колонок на разных диалектах (проверка по H2/Postgres).
-- Размеры колонок (`varchar(512)` для `event_type`, `TEXT` для payload): как поведут
-  себя большие payload (msgpack-сериализованные) на Oracle `CLOB` vs MySQL `LONGTEXT`.
-- Валидация идентификаторов в `table-name` (в примере используется
-  schema-квалифицированное имя `myschema.event_store` — экранирование/инъекции).
-- Пагинация «старых» событий для retry: `LIMIT/OFFSET` vs число возвращённых строк.
-- Индекс `idx_event_store_status` vs рабочий запрос cleanup/retry — после роста
-  таблицы > 1 млн строк (см. 657К в тестах) возможны проблемы производительности.
+- UUID types (Postgres `uuid`/Oracle `RAW(16)`/SQL Server `UNIQUEIDENTIFIER`):
+  loss/truncation/byte swap of MSB/LSB (SQL Server, GUID byte order).
+- UTC conversion of timestamp columns on different dialects (check on H2/Postgres).
+- Column sizes (`varchar(512)` for `event_type`, `TEXT` for payload): how will large
+  payloads (msgpack-serialized) behave on Oracle `CLOB` vs MySQL `LONGTEXT`.
+- Validation of identifiers in `table-name` (the example uses a
+  schema-qualified name `myschema.event_store` — escaping/injections).
+- Pagination of "old" events for retry: `LIMIT/OFFSET` vs the number of returned rows.
+- Index `idx_event_store_status` vs the working cleanup/retry query — after the table grows
+  beyond 1 million rows (see 657K in tests), performance problems are possible.
 
-**Итог**: `docs/defects-store.md` + интеграционный тест на Postgres (по аналогии с
+**Outcome**: `docs/defects-store.md` + an integration test on Postgres (by analogy with
 JdbcEventStore Tests).
 
-### 3. Dispatch-стек и идемпотентность
+### 3. Dispatch stack and idempotency
 
-**Классы**: `UnifiedEventDispatcher`, `IdempotentEventDispatcher`, `EventDispatcherBuilder`,
-`HandlerResult(s)`, backlog/параллелизм; spring-обёртки регистраторов.
+**Classes**: `UnifiedEventDispatcher`, `IdempotentEventDispatcher`, `EventDispatcherBuilder`,
+`HandlerResult(s)`, backlog/parallelism; spring wrappers of registrars.
 
-**Гипотезы:**
+**Hypotheses:**
 
-- Идемпотентность по `TraceableEvent.eventId()`: что при raw non-traceable событиях
-  (не Envelope) — дубли обработки? Что при re-dispatch через retry (тот же eventId)?
-- Race дедупликации (тест «Race Condition Tests» покрывает AtomicInteger; проверить
-  ключи/фон, память-лимиты — unbounded рост кеша идемпотентности?).
-- Backpressure (есть тесты): квант очереди, поведение при тихом закрытии хэндлера
-  (без исключения) — теряется ли статус полувыполненного dispatch.
-- Пере-доставка одному хэндлеру (broadcast + transport → тот же хэндлер = двойная
-  обработка). Поведение при нескольких подписчиках одного типа события.
-- Порядок delivery при broadcast: «все партиции» vs общий порядок; можно ли ожидать,
-  что внешний/внутренний канал не смешиваются.
+- Idempotency by `TraceableEvent.eventId()`: what about raw non-traceable events
+  (not Envelope) — duplicate processing? What about re-dispatch via retry (same eventId)?
+- Deduplication race ("Race Condition Tests" covers AtomicInteger; check
+  keys/background, memory limits — unbounded growth of the idempotency cache?).
+- Backpressure (there are tests): queue quantum, behavior on silent handler closure
+  (without an exception) — is the status of a half-completed dispatch lost.
+- Re-delivery to a single handler (broadcast + transport → same handler = double
+  processing). Behavior with multiple subscribers of the same event type.
+- Delivery order in broadcast: "all partitions" vs global order; can one expect
+  external/internal channels not to mix.
 
-**Итог**: `docs/defects-dispatch.md`.
+**Outcome**: `docs/defects-dispatch.md`.
 
-### 4. Serialization-граница (json/msgpack, safety)
+### 4. Serialization boundary (json/msgpack, safety)
 
-**Классы**: `JsonEventSerializer`, `MsgPackEventSerializer`, `EventTypeRegistry`,
-`EventPolymorphicTypeValidator`, «Secure Deserialization» тесты.
+**Classes**: `JsonEventSerializer`, `MsgPackEventSerializer`, `EventTypeRegistry`,
+`EventPolymorphicTypeValidator`, "Secure Deserialization" tests.
 
-**Гипотезы:**
+**Hypotheses:**
 
-- `@class` полиморфизм: round-trip для `Envelope`-пейлоадов с вложенными коллекциями
-  (List<Map<String,Object>> — Jackson не сохраняет типы), record-типов, enum,
+- `@class` polymorphism: round-trip for `Envelope` payloads with nested collections
+  (List<Map<String,Object>> — Jackson does not preserve types), record types, enum,
   `LocalDateTime`/`Instant`, `UUID`.
-- Разрешённые пакеты (`allowed-event-packages`): можно ли обойти проверку (подпакеты,
-  схожие имена `com.example` vs `com.example2`, префиксное совпадение имён).
-- MsgPack: регистрация типов, закрытие байтовых исходников (`Lexer/Parser` ресурсы).
-- Циклы и self-reference в payload — StackOverflowError вместо понятного Exception?
-- Payload > JVM heap: размерные литералы, поведение больших строк.
+- Allowed packages (`allowed-event-packages`): can the check be bypassed (subpackages,
+  similar names `com.example` vs `com.example2`, prefix name matching).
+- MsgPack: type registration, closing byte sources (`Lexer/Parser` resources).
+- Cycles and self-reference in payload — StackOverflowError instead of a clear Exception?
+- Payload > JVM heap: size literals, behavior of large strings.
 
-**Итог**: `docs/defects-serialization.md`.
+**Outcome**: `docs/defects-serialization.md`.
 
-### 5. Kafka-транспорты (outgoing/incoming) и ресурсные контракты
+### 5. Kafka transports (outgoing/incoming) and resource contracts
 
-**Классы**: `AbstractKafkaOutTransport`, `KafkaOutTransport`,
+**Classes**: `AbstractKafkaOutTransport`, `KafkaOutTransport`,
 `BroadcastKafkaOutTransport`, `EventKeyResolver(Builder)`, `KafkaInTransport`,
-фабрики transport'ов spring-слоя.
+transport factories of the spring layer.
 
-**Гипотезы:**
+**Hypotheses:**
 
-- Ключи: резолвер бросает исключение — глотается (найдено в Дефекте 2); проверить
-  уровень логгирования и fail-флоу на метаданных ключах.
-- Broadcast: статический список партиций, зафиксированный при старте — новые партиции
-  после ребаланса/расширения не получают копии (устаревший список).
-- Метаданные записи (headers): теряются ли пользовательские headers при broadcast?
-- KafkaInTransport: ack-режим, offset-закрутки при исключениях в dispatch (пере-обработка
-  без бесконечного цикла), DLT-сценарии отсутствуют.
-- Двойная конфигурация продюсера: `enable.idempotence` поверх маленького `max.in.flight`
-  — ordering/latency, нетривиальные взаимодействия.
+- Keys: the resolver throws an exception — swallowed (found in Defect 2); check
+  the logging level and fail-flow on metadata keys.
+- Broadcast: a static partition list fixed at startup — new partitions
+  after rebalance/expansion do not receive copies (stale list).
+- Record metadata (headers): are user headers lost during broadcast?
+- KafkaInTransport: ack mode, offset rewinds on exceptions in dispatch (reprocessing
+  without an infinite loop), DLT scenarios are absent.
+- Double producer configuration: `enable.idempotence` on top of a small `max.in.flight`
+  — ordering/latency, non-trivial interactions.
 
-**Итог**: `docs/defects-kafka.md`.
+**Outcome**: `docs/defects-kafka.md`.
 
-### 6. Конфигурирование и Spring-автонастройка
+### 6. Configuration and Spring autoconfiguration
 
-**Классы**: `EventFlowProperties`, все `*Configuration`, `NoEventBeansCondition`,
-фабрики transport'ов.
+**Classes**: `EventFlowProperties`, all `*Configuration`, `NoEventBeansCondition`,
+transport factories.
 
-**Гипотезы:**
+**Hypotheses:**
 
-- Условия `ConditionalOn...`: конфликт дублирующих бинов `bean:` резолвера (custom
-  резолвер + дефолт — кто выигрывает; проверка при нескольких `EventKeyResolver`).
-- Deprecated конструкторы (см. `80a6704`): которые из них реально оживут без
-  spring-boot-starter (classpath-различия).
-- Валидация конфига при старте: `key: metadata:product-id` на broadcast + отключён
-  lifecycle — warn/error?
-- `disabled` режим «полный» (есть `EventFlowDisabledAutoConfigurationTest`): не
-  создаёт пулов/потоков — утечка фоновых потоков по false-positive.
-- Конфигурация retry: выключение `retry.enabled` → шедулер не стартует, но накопленные
-  застрявшие события остаются без ретрая (как в Дефекте 1 — «включено по умолчанию»).
+- `ConditionalOn...` conditions: conflict of duplicate `bean:` resolver beans (custom
+  resolver + default — who wins; check with multiple `EventKeyResolver`).
+- Deprecated constructors (see `80a6704`): which of them actually come alive without
+  spring-boot-starter (classpath differences).
+- Config validation at startup: `key: metadata:product-id` on broadcast + lifecycle
+  disabled — warn/error?
+- "Full" `disabled` mode (there is `EventFlowDisabledAutoConfigurationTest`): does not
+  create pools/threads — background thread leak due to a false positive.
+- Retry configuration: disabling `retry.enabled` → the scheduler does not start, but accumulated
+  stuck events remain without retry (as in Defect 1 — "enabled by default").
 
-**Итог**: `docs/defects-spring-config.md`.
+**Outcome**: `docs/defects-spring-config.md`.
 
-### 7. API-контракты и Java-семантика (перегрузки, generics, default-методы)
+### 7. API contracts and Java semantics (overloads, generics, default methods)
 
-**Классы**: `EventPublisher` + `DefaultEventBuilder`, `Event`/`TraceableEvent`/
+**Classes**: `EventPublisher` + `DefaultEventBuilder`, `Event`/`TraceableEvent`/
 `AbstractTraceableEvent`, `Envelope`.
 
-**Гипотезы:**
+**Hypotheses:**
 
-- Остатки «ловушки перегрузок»: `publish(UUID, T)` где T — Event; `publishEnvelope`
-  для данных, собранных пользователем; автодок-инг Envelope.
-- `Envelope.of(null)` / `Envelope` внутри `Envelope` (защита уже есть, проверить
-  реакцию наверх); нет ли потери данных при `Envelope.of` с типами по умолчанию.
-- Согласованность UUID `eventId` в `prepare()` vs raw publish (когда и где генерится
-  идентичность события).
-- Небио-класс (POJO) без no-arg конструктора при десериализации — понятные ошибки.
+- Remnants of the "overload trap": `publish(UUID, T)` where T is Event; `publishEnvelope`
+  for data collected by the user; Envelope auto-docking.
+- `Envelope.of(null)` / `Envelope` inside `Envelope` (protection already exists, check
+  the reaction upward); is there data loss with `Envelope.of` with default types.
+- Consistency of the `eventId` UUID in `prepare()` vs raw publish (when and where the
+  event identity is generated).
+- A non-bean class (POJO) without a no-arg constructor during deserialization — clear errors.
 
-**Итог**: дополнение к `docs/defects-lifecycle.md` или отдельный `defects-api.md`.
+**Outcome**: an addition to `docs/defects-lifecycle.md` or a separate `defects-api.md`.
 
-### 8. Наблюдаемость, логи, метрики
+### 8. Observability, logs, metrics
 
-**Классы**: `LoggingEventPublisher/Dispatcher`, `EventLogUtils`, `JsonBuilder`.
+**Classes**: `LoggingEventPublisher/Dispatcher`, `EventLogUtils`, `JsonBuilder`.
 
-**Гипотезы:**
+**Hypotheses:**
 
-- Логи утечек данных: payload печатается целиком (PII) с Error-уровнями?
-- `JsonBuilder` — корректный escaping кириллицы/спецсимволов; поведение логов под
+- Data leak logs: is the payload printed in full (PII) at Error levels?
+- `JsonBuilder` — correct escaping of Cyrillic/special characters; log behavior on
   Windows (CP1251).
-- Нет метрик (micrometer) — замечание, не дефект; фиксация в АД-insight для FAQ.
+- No metrics (micrometer) — a remark, not a defect; record it in AD-insight for the FAQ.
 
-**Итог**: `docs/defects-observability.md` (маленькая горячая зона).
+**Outcome**: `docs/defects-observability.md` (a small hot zone).
 
 ---
 
-## Протокол для каждого дефекта (формат работает — defects.md 1–3)
+## Protocol for each defect (the format works — defects.md 1–3)
 
-Каждый найденный дефект оформляется как отдельный раздел в `docs/defects-<area>.md`:
+Each found defect is documented as a separate section in `docs/defects-<area>.md`:
 
 ```markdown
-## N 🔴/🟠/🟡 Короткое название
-### Симптомы      — вывод логов/статусов, видно снаружи
-### Причина       — точное место (класс/метод/строка-симптом), JLS-ссылки
-### Воспроизведение — минимальный сценарий (тест, curl, SQL/Kafka)
-### Как исправить  — вариант A (библиотека) + B (обход) с оценками совместимости
+## N 🔴/🟠/🟡 Short title
+### Symptoms — log/status output, visible from outside
+### Cause — exact location (class/method/symptom line), JLS references
+### Reproduction — minimal scenario (test, curl, SQL/Kafka)
+### How to fix — option A (library) + B (workaround) with compatibility notes
 ```
 
-Критичность: 🔴 потеря данных/шторм/недоступность, 🟠 сломана фича, 🟡 UX/надёжность.
+Criticality: 🔴 data loss/storm/unavailability, 🟠 feature broken, 🟡 UX/reliability.
 
-## Порядок выполнения и выхода
+## Execution and output order
 
-| Стадия | Зона | Оценка времени |
+| Stage | Area | Time estimate |
 |--------|------|----------------|
-| 1 | Lifecycle | 1–2 сессии |
-| 2 | Store/DB | 1 сессия |
-| 3 | Dispatch | 1 сессия |
-| 4 | Serialization | 1 сессия |
-| 5 | Kafka | 1–2 сессии |
-| 6 | Spring-config | 1 сессия |
-| 7 | API-контракты | 0.5 сессии |
-| 8 | Наблюдаемость | 0.5 сессии |
+| 1 | Lifecycle | 1–2 sessions |
+| 2 | Store/DB | 1 session |
+| 3 | Dispatch | 1 session |
+| 4 | Serialization | 1 session |
+| 5 | Kafka | 1–2 sessions |
+| 6 | Spring-config | 1 session |
+| 7 | API contracts | 0.5 session |
+| 8 | Observability | 0.5 session |
 
-**Критерии прогресса:** каждая стадия завершается написанным docs-файлом (даже если
-дефектов нет — «проверено, чисто») и дополняющими тестами в репозитории библиотеки,
-проверяющими исправления и области. После всего — сводный `docs/defects-summary.md`
-(таблица-сводка) и, по желанию, release-нота.
+**Progress criteria:** each stage concludes with a written docs file (even if
+there are no defects — "checked, clean") and complementary tests in the library repository,
+verifying the fixes and areas. After everything — a summary `docs/defects-summary.md`
+(summary table) and, optionally, release notes.
