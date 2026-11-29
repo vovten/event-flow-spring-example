@@ -4,6 +4,7 @@ const RATE = Number(__ENV.RATE || 100);
 const DURATION = __ENV.DURATION || '60s';
 const PRE_VUS = Number(__ENV.PRE_VUS || 50);
 const MAX_VUS = Number(__ENV.MAX_VUS || 500);
+const SCENARIO = __ENV.SCENARIO || 'internal';
 
 export const options = {
   scenarios: {
@@ -22,5 +23,5 @@ export const options = {
 };
 
 export default function () {
-  createOrder('internal');
+  createOrder(SCENARIO);
 }

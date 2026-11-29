@@ -4,6 +4,7 @@ import com.custom.BroadCastOrderCreatedEvent;
 import io.github.vovten.eventflow.example.domain.Order;
 import io.github.vovten.eventflow.example.event.DomainOrderEvent;
 import io.github.vovten.eventflow.example.event.EnvelopeDomainOrderEvent;
+import io.github.vovten.eventflow.example.event.ExternalManagedOrderCreatedEvent;
 import io.github.vovten.eventflow.example.event.ExternalOrderCreatedEvent;
 import io.github.vovten.eventflow.example.event.InternalOrderCreatedEvent;
 import io.github.vovten.eventflow.example.web.dto.OrderRequest;
@@ -66,6 +67,7 @@ public class OrderController {
                     .withProcessId(processId)
                     .publish();
             case "raw-external" -> eventPublisher.publish(new ExternalOrderCreatedEvent(order.getId()));
+            case "external-managed" -> eventPublisher.publish(new ExternalManagedOrderCreatedEvent(order.getId()));
             case "domain" -> eventPublisher.publish(new DomainOrderEvent(order.getId()));
             case "domain-legacy" -> eventPublisher.publish(new io.github.vovten.eventflow.example.DomainOrderEvent(order.getId() + 1));
             case "broadcast" -> eventPublisher.publish(new BroadCastOrderCreatedEvent(order.getId()));

@@ -1,0 +1,59 @@
+# Load-test profile: publisher Kafka -> dispatcher Kafka (external path).
+#
+# The whole `publisher.channels` and `dispatcher.transports` lists are replaced,
+# so only the Kafka path is exercised. Use a unique topic and consumer group per
+# run so old messages/offsets cannot pollute the measurement.
+event-flow:
+  publisher:
+    logging:
+      enabled: false
+    lifecycle:
+      cleanup:
+        enabled: false
+    channels:
+      - name: external
+        transports:
+          - name: kafka
+            servers: ${load.kafka.servers:localhost:9092}
+            topics: ${load.kafka.topic:test2}
+            serialization: myJson
+            key: bean:customKafkaKeyResolver
+  dispatcher:
+    logging:
+      enabled: false
+    deserialization:
+      allowed-event-packages:
+        - com.custom
+        - io.github.vovten.eventflow.example.event
+        - io.github.vovten.eventflow.lifecycle
+    transports:
+      - name: kafka
+        servers: ${load.kafka.servers:localhost:9092}
+        topics: ${load.kafka.topic:test2}
+        consumerGroup: ${load.kafka.group:event-flow-load}
+
+spring:
+  datasource:
+    hikari:
+      pool-name: LoadHikari
+      maximum-pool-size: ${load.hikari.max-pool-size:10}
+      minimum-idle: ${load.hikari.min-idle:10}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    metrics:
+      enabled: true
+
+server:
+  tomcat:
+    mbeanregistry:
+      enabled: true
+
+logging:
+  level:
+    io.github.vovten: ${load.log-level:WARN}
+    io.github.vovten.eventflow.example.listener: ${load.log-level:WARN}

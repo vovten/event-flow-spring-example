@@ -5,6 +5,13 @@ source /tmp/ef-load-env
 
 PSQL=(docker exec my-postgres psql -U vova -d eventflow)
 
+STORE_EXISTS="$("${PSQL[@]}" -tAc "select to_regclass('public.$STORE_TABLE') is not null;")"
+if [ "$STORE_EXISTS" != "t" ]; then
+  echo "=== run $RUN_ID ==="
+  echo "store table absent (publisher lifecycle disabled)"
+  exit 0
+fi
+
 echo "=== run $RUN_ID ==="
 echo "--- status distribution (DB stores single-char codes) ---"
 "${PSQL[@]}" -c \

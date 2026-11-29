@@ -14,18 +14,20 @@ event-flow:
       - name: internal
         transports:
           - name: local-queue
+            capacity: ${load.queue.capacity:1000}
   dispatcher:
     logging:
       enabled: false
     transports:
       - name: local-queue
+        capacity: ${load.queue.capacity:1000}
 
 spring:
   datasource:
     hikari:
       pool-name: LoadHikari
-      maximum-pool-size: 10
-      minimum-idle: 10
+      maximum-pool-size: ${load.hikari.max-pool-size:10}
+      minimum-idle: ${load.hikari.min-idle:10}
 
 # Existing Actuator only; no new dependencies.
 management:
@@ -46,5 +48,5 @@ server:
 # separately to measure the logging cost.
 logging:
   level:
-    io.github.vovten: WARN
-    io.github.vovten.eventflow.example.listener: WARN
+    io.github.vovten: ${load.log-level:WARN}
+    io.github.vovten.eventflow.example.listener: ${load.log-level:WARN}

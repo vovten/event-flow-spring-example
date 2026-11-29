@@ -14,6 +14,9 @@ docker run --rm --network host \
   -e "BASE_URL=${BASE_URL:-http://localhost:8080}" \
   -e "RATE=${RATE:-50}" \
   -e "DURATION=${DURATION:-2m}" \
+  -e "PRE_VUS=${PRE_VUS:-50}" \
+  -e "MAX_VUS=${MAX_VUS:-500}" \
+  -e "SCENARIO=${SCENARIO:-internal}" \
   grafana/k6 run \
   --summary-export="/results/k6-$(basename "$SCRIPT" .js)${SUMMARY_SUFFIX:+-$SUMMARY_SUFFIX}-summary.json" \
   "$@" "/scripts/$SCRIPT"

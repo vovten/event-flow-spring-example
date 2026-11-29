@@ -7,6 +7,7 @@ import io.github.vovten.eventflow.event.Envelope;
 import io.github.vovten.eventflow.event.Event;
 import io.github.vovten.eventflow.example.event.DomainOrderEvent;
 import io.github.vovten.eventflow.example.event.EnvelopeDomainOrderEvent;
+import io.github.vovten.eventflow.example.event.ExternalManagedOrderCreatedEvent;
 import io.github.vovten.eventflow.example.event.ExternalOrderCreatedEvent;
 import io.github.vovten.eventflow.example.event.InternalOrderCreatedEvent;
 import org.slf4j.Logger;
@@ -39,6 +40,12 @@ public class OrderEventListener implements EventSubscriber {
     @EventListener
     public void onEvent(ExternalOrderCreatedEvent event) {
         String msg = String.format("ExternalOrderCreatedEvent with ID=%s processed", event.getOrderId());
+        logger.info(msg);
+    }
+
+    @EventListener
+    public void onEvent(ExternalManagedOrderCreatedEvent event) {
+        String msg = String.format("ExternalManagedOrderCreatedEvent with ID=%s processed", event.getOrderId());
         logger.info(msg);
     }
 
