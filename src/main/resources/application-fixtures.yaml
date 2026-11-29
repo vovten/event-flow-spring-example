@@ -1,0 +1,19 @@
+# Fixture profile used by docs/test-model scenarios 22/23.
+# Isolates the lifecycle tables and enables durable delivery retries so the
+# delivery/watchdog fixture endpoints can exercise the real schedulers.
+event-flow:
+  publisher:
+    lifecycle:
+      store:
+        table-name: event_store_pub
+      retry:
+        interval: 1s
+        ack-timeout: 5s
+        table-name: event_retry_pub
+        delivery:
+          enabled: true
+          max-retries: 2
+          retry-delay: 500ms
+          require-accepted-ack: true
+        processing:
+          enabled: false

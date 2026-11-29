@@ -12,17 +12,29 @@ import io.github.vovten.eventflow.example.event.DomainOrderEvent;
 import io.github.vovten.eventflow.example.event.ExternalOrderCreatedEvent;
 import io.github.vovten.eventflow.example.infrastructure.kafka.CustomKafkaKeyResolver;
 import io.github.vovten.eventflow.lifecycle.AcceptedAck;
+import io.github.vovten.eventflow.lifecycle.EventLifecyclePublisher;
+import io.github.vovten.eventflow.lifecycle.EventLifecyclePublisherOptions;
+import io.github.vovten.eventflow.lifecycle.LifecycleRepository;
+import io.github.vovten.eventflow.lifecycle.retry.EventRetryStore;
+import io.github.vovten.eventflow.lifecycle.retry.RetryReason;
+import io.github.vovten.eventflow.lifecycle.retry.RetryTask;
 import io.github.vovten.eventflow.lifecycle.FailureAck;
 import io.github.vovten.eventflow.lifecycle.NoHandlerAck;
 import io.github.vovten.eventflow.lifecycle.SuccessAck;
 import io.github.vovten.eventflow.lifecycle.store.EventStatus;
 import io.github.vovten.eventflow.lifecycle.store.EventStore;
 import io.github.vovten.eventflow.lifecycle.store.StoredEvent;
+import io.github.vovten.eventflow.publisher.ChannelEventPublisher;
 import io.github.vovten.eventflow.publisher.EventPublisher;
 import io.github.vovten.eventflow.registry.EventHandlerRegistry;
 import io.github.vovten.eventflow.retry.RetryKind;
 import io.github.vovten.eventflow.serialization.EventSerializer;
 import io.github.vovten.eventflow.serialization.EventSerializerFactory;
+import io.github.vovten.eventflow.transport.outgoing.LocalQueueOutTransport;
+import io.github.vovten.eventflow.util.EventUtils;
+import org.apache.kafka.clients.admin.AdminClient;
+import org.apache.kafka.clients.admin.AdminClientConfig;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
@@ -33,12 +45,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.LinkedBlockingDeque;
 
 /**
  * Test-fixture API. Active only with the {@code fixtures} profile; it is not
@@ -60,6 +74,8 @@ public class FixtureController {
     private final EventSerializerFactory serializerFactory;
     private final CustomKafkaKeyResolver keyResolver;
     private final String serviceName;
+    private final ObjectProvider<LifecycleRepository> lifecycleRepositoryProvider;
+    private final ObjectProvider<EventRetryStore> retryStoreProvider;
 
     public FixtureController(EventPublisher publisher,
                              EventDispatcher dispatcher,
@@ -69,7 +85,9 @@ public class FixtureController {
                              EventSerializerFactory serializerFactory,
                              CustomKafkaKeyResolver keyResolver,
                              @Value("${event-flow.publisher.lifecycle.service-name:my-microservice}")
-                             String serviceName) {
+                             String serviceName,
+                             ObjectProvider<LifecycleRepository> lifecycleRepositoryProvider,
+                             ObjectProvider<EventRetryStore> retryStoreProvider) {
         this.publisher = publisher;
         this.dispatcher = dispatcher;
         this.eventStore = eventStore;
@@ -78,6 +96,8 @@ public class FixtureController {
         this.serializerFactory = serializerFactory;
         this.keyResolver = keyResolver;
         this.serviceName = serviceName;
+        this.lifecycleRepositoryProvider = lifecycleRepositoryProvider;
+        this.retryStoreProvider = retryStoreProvider;
     }
 
     @PostMapping("/events/no-handler")
@@ -339,6 +359,71 @@ public class FixtureController {
     public Map<String, Object> dispatchDirect(@RequestParam String marker) {
         dispatcher.dispatch(new CountEvent(marker)).join();
         return Map.of("marker", marker, "mode", "dispatcher.dispatch");
+    }
+
+    @PostMapping("/events/seed-retry")
+    public Map<String, Object> seedRetry(@RequestParam UUID eventId,
+                                         @RequestParam(defaultValue = "PROCESSING") RetryKind kind,
+                                         @RequestParam(defaultValue = "4") int attempt) {
+        EventRetryStore store = retryStoreProvider.getIfAvailable();
+        if (store == null) {
+            throw new IllegalStateException("Durable retry store is disabled");
+        }
+        store.schedule(RetryTask.pending(eventId, serviceName, kind, attempt,
+                RetryReason.HANDLER_FAILED, Instant.now(), null));
+        return Map.of("eventId", eventId, "kind", kind.name(), "attempt", attempt);
+    }
+
+    @PostMapping("/events/failing-external")
+    public EventRef failingExternal(@RequestParam(defaultValue = "failing") String marker) {
+        return new EventRef(publish(new FailingKafkaEvent(marker), null));
+    }
+
+    @PostMapping("/events/seed-aged")
+    public EventRef seedAged(@RequestParam(defaultValue = "PUBLISHED") EventStatus status,
+                             @RequestParam(defaultValue = "60") long ageSeconds,
+                             @RequestParam(defaultValue = "aged") String marker) {
+        UUID eventId = UUID.randomUUID();
+        String payload = EventUtils.toJson(Envelope.of(eventId, new CountEvent(marker)));
+        Instant old = Instant.now().minusSeconds(ageSeconds);
+        eventStore.save(new StoredEvent(eventId, "CountEvent", serviceName, payload,
+                FixtureDeadEndChannel.class.getName(), null, status, 0, false, old, old, null));
+        return new EventRef(eventId);
+    }
+
+    @PostMapping("/delivery/queue-full")
+    public Map<String, Object> deliveryQueueFull() {
+        LifecycleRepository repository = lifecycleRepositoryProvider.getIfAvailable();
+        if (repository == null) {
+            throw new IllegalStateException("Durable delivery retries are disabled");
+        }
+        LinkedBlockingDeque<Event> queue = new LinkedBlockingDeque<>(1);
+        EventPublisher origin = new ChannelEventPublisher(
+                List.of(new InternalEventChannel(new LocalQueueOutTransport(queue))));
+        EventLifecyclePublisher isolated = new EventLifecyclePublisher(origin, eventStore, serviceName,
+                repository, new EventLifecyclePublisherOptions(true, Duration.ofMillis(300)));
+        String marker = "delivery-" + UUID.randomUUID();
+        isolated.prepare(new CountEvent(marker + "-filler"))
+                .withEventId(UUID.randomUUID()).publish().join();
+        UUID eventId = UUID.randomUUID();
+        var results = isolated.prepare(new CountEvent(marker + "-failed"))
+                .withEventId(eventId).publish().join();
+        queue.clear();
+        return Map.of("eventId", eventId, "marker", marker, "allFailure", results.isAllFailure());
+    }
+
+    @GetMapping("/committed")
+    public Map<String, Object> committed(@RequestParam(defaultValue = "event-flow-group") String group) {
+        java.util.Properties props = new java.util.Properties();
+        props.put(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
+        try (AdminClient admin = AdminClient.create(props)) {
+            Map<String, Long> offsets = new LinkedHashMap<>();
+            admin.listConsumerGroupOffsets(group).partitionsToOffsetAndMetadata().get()
+                    .forEach((tp, om) -> offsets.put(tp.topic() + "-" + tp.partition(), om.offset()));
+            return Map.of("group", group, "offsets", offsets);
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to read committed offsets", e);
+        }
     }
 
     @PostMapping("/events/seed")

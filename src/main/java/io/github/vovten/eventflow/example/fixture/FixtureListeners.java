@@ -19,6 +19,11 @@ public class FixtureListeners {
         this.state = state;
     }
 
+    @EventListener(FailingKafkaEvent.class)
+    public void onFailingKafka(Envelope<FailingKafkaEvent> envelope) {
+        throw new IllegalStateException("failing Kafka fixture " + envelope.payload().marker());
+    }
+
     @EventListener(SlowEvent.class)
     public void onSlow(Envelope<SlowEvent> envelope) {
         sleep(envelope.payload().delayMs());
