@@ -1,0 +1,50 @@
+# Load-test profile: internal-only path.
+#
+# Applied as an additional config location on top of application.yaml:
+#   --spring.config.additional-location=file:load/config/application-load-internal.yaml
+#
+# The whole `publisher.channels` and `dispatcher.transports` lists are replaced
+# (Spring Boot does not merge list elements), so the Kafka transport and the old
+# `test2` backlog cannot interfere with the internal baseline.
+event-flow:
+  publisher:
+    logging:
+      enabled: false
+    channels:
+      - name: internal
+        transports:
+          - name: local-queue
+  dispatcher:
+    logging:
+      enabled: false
+    transports:
+      - name: local-queue
+
+spring:
+  datasource:
+    hikari:
+      pool-name: LoadHikari
+      maximum-pool-size: 10
+      minimum-idle: 10
+
+# Existing Actuator only; no new dependencies.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    metrics:
+      enabled: true
+
+server:
+  tomcat:
+    mbeanregistry:
+      enabled: true
+
+# Silence per-event logging for throughput runs. Use the "as-is" variant
+# separately to measure the logging cost.
+logging:
+  level:
+    io.github.vovten: WARN
+    io.github.vovten.eventflow.example.listener: WARN
