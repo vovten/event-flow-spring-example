@@ -1,6 +1,6 @@
-# /tmp fixtures used by this run
+# /tmp fixtures used by the harness
 
-The run_*.py scripts and app launches reference these files at /tmp.
+The harness run_*.py scripts and app launches reference these files at /tmp.
 Recreate before a rerun:
 
     cp etc/evf-*.yaml /tmp/

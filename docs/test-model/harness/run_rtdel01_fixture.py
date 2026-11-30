@@ -13,7 +13,7 @@ import time
 import urllib.error
 import urllib.request
 
-RUN = "docs/test-model/runs/2026-11-29_21-39_full-run"
+RUN = os.environ.get("EVF_RUN", "docs/test-model/runs/2026-11-29_21-39_full-run")
 TS = str(int(time.time()))
 TABLE = f"event_store_rdel1f_{TS}"
 RETRY = f"event_retry_rdel1f_{TS}"

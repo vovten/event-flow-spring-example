@@ -6,7 +6,7 @@ import urllib.error
 import urllib.request
 import uuid
 
-RUN = "docs/test-model/runs/2026-11-29_21-39_full-run"
+RUN = os.environ.get("EVF_RUN", "docs/test-model/runs/2026-11-29_21-39_full-run")
 TOPIC, GROUP, TS = open("/tmp/evf_pub").read().split()
 TABLE = f"event_store_pub_{TS}"
 B = "http://localhost:8080"

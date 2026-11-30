@@ -4,7 +4,7 @@ import time
 import urllib.error
 import urllib.request
 
-RUN = "docs/test-model/runs/2026-11-29_21-39_full-run"
+RUN = os.environ.get("EVF_RUN", "docs/test-model/runs/2026-11-29_21-39_full-run")
 B = "http://localhost:8080"
 RESULTS = []
 

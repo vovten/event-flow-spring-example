@@ -12,7 +12,7 @@ import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-RUN = "docs/test-model/runs/2026-11-29_21-39_full-run"
+RUN = os.environ.get("EVF_RUN", "docs/test-model/runs/2026-11-29_21-39_full-run")
 TS = str(int(time.time()))
 RESULTS = []
 

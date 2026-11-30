@@ -6,7 +6,7 @@ import urllib.error
 import urllib.request
 import uuid
 
-RUN = "docs/test-model/runs/2026-11-29_21-39_full-run"
+RUN = os.environ.get("EVF_RUN", "docs/test-model/runs/2026-11-29_21-39_full-run")
 BASE = "http://localhost:8081"
 TOPIC = open("/tmp/evf_topic").read().strip()
 LOG = os.path.join(RUN, "logs", "kafka-isolated.log")

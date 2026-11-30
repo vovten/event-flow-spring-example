@@ -13,7 +13,7 @@
 | Java / Maven | 21.0.13 / 3.8.7 |
 | DBMS | PostgreSQL 16, MySQL 9.7, MSSQL 2019, H2 profile |
 | Kafka | `localhost:9092`; изолированные топики `evf-run-20261129`, `evf-run2-20261129` (3 партиции), свежие consumer-группы на каждый сценарий |
-| Test source | `docs/test-model/scenarios/*.md`; harness — переиспользованные скрипты `2026-11-22_rerun` + 12 новых (поиск оригиналов 2026-11-28 по веткам/stash/dangling-объектам результата не дал — они нигде не сохранялись) |
+| Test source | `docs/test-model/scenarios/*.md`; harness — `docs/test-model/harness/` (переиспользованные скрипты `2026-11-22_rerun` + 12 новых; поиск оригиналов 2026-11-28 по веткам/stash/dangling-объектам результата не дал — они нигде не сохранялись, поэтому harness вынесен в постоянный каталог) |
 | Logs | `logs/` этого каталога |
 
 ## 2. Verdict
@@ -169,5 +169,5 @@ APP-01 бины/стартап; APP-03..09 контракты событий (E2
 - `logs/*.log` — логи всех инстансов (не коммитятся: `*.log` в `.gitignore`).
 - `sql/baseline.txt` — бейзлайн БД/топиков; `results/jar-sha256.txt` — хеш артефакта.
 - `results/rtl17-jstack.txt` — jstack-снимок для RT-L-17.
-- Скрипты прогона: `run_*.py` в корне каталога (27 шт.).
-- `etc/` — /tmp-фикстуры, необходимые для воспроизведения (YAML additional-location, топик/группа/ts-файлы), с инструкцией в `etc/README.md`.
+- Скрипты прогона: 27 переиспользуемых скриптов вынесены в общий каталог **`docs/test-model/harness/`** (путь прогона параметризован переменной `EVF_RUN`; инструкция — `harness/README.md`).
+- `harness/etc/` — /tmp-фикстуры, необходимые для воспроизведения (YAML additional-location, топик/группа/ts-файлы), с инструкцией в `harness/etc/README.md`.

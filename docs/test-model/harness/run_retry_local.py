@@ -5,9 +5,9 @@ import time
 import urllib.error
 import urllib.request
 
-RUN = "docs/test-model/runs/2026-11-29_21-39_full-run"
+RUN = os.environ.get("EVF_RUN", "docs/test-model/runs/2026-11-29_21-39_full-run")
 BASE = "http://localhost:8080"
-LOG = os.path.join(RUN, "logs", "durable.log")
+LOG = os.path.join(RUN, "logs", "api-default.log")
 RESULTS = []
 
 
@@ -33,30 +33,30 @@ def start(failures, policy, message):
     return code, json.loads(body) if code == 200 else {"raw": body}
 
 
-def wait_state(event_id, timeout=90):
+def wait_status(event_id, terminals=("H", "F", "D"), timeout=45):
     deadline = time.time() + timeout
-    last = ""
+    last = None
     while time.time() < deadline:
         out = db(f"select status,retry_count from event_store where event_id='{event_id}';")
         if out:
             last = out
-            if out.split("|")[0] in ("H", "D"):
+            if out.split("|")[0] in terminals:
                 return out
-        time.sleep(1)
+        time.sleep(0.5)
     return last
 
 
-def retry_row(event_id):
-    return db("select retry_kind,attempt,state,reason,policy_name from event_retry "
-              f"where event_id='{event_id}' order by retry_kind;")
-
-
-def log_count(test_id):
+def log_count(needle):
     try:
         with open(LOG, encoding="utf-8", errors="ignore") as f:
-            return f.read().count(f"testId={test_id} invocation=")
+            return f.read().count(needle)
     except FileNotFoundError:
         return 0
+
+
+def retry_rows(event_id):
+    out = db(f"select count(*) from event_retry where event_id='{event_id}';")
+    return int(out or 0)
 
 
 def record(sid, ok, detail):
@@ -64,28 +64,28 @@ def record(sid, ok, detail):
     print(f"{sid}\t{'PASS' if ok else 'FAIL'}\t{detail}")
 
 
-def scenario(sid, failures, policy, status, calls, retry_count, row_contains):
+def scenario(sid, failures, policy, expected_status, expected_calls, expect_rows=0):
     code, resp = start(failures, policy, sid.lower())
     event_id = resp.get("eventId")
     test_id = resp.get("testId")
-    state = wait_state(event_id) if event_id else ""
-    row = retry_row(event_id) if event_id else ""
-    n_calls = log_count(test_id)
-    status_token = state.split("|")[0] if state else ""
-    retry_token = state.split("|")[1] if state and "|" in state else ""
-    ok = (code == 200 and status_token == status and n_calls == calls
-          and retry_token == str(retry_count) and row_contains in row)
-    record(sid, bool(ok),
-           f"http={code} state={state} calls={n_calls} retry_row='{row}'")
+    status_row = wait_status(event_id) if event_id else None
+    calls = log_count(f"testId={test_id} invocation=")
+    rows = retry_rows(event_id) if event_id else -1
+    ok = (code == 200 and status_row and status_row.split("|")[0] == expected_status
+          and calls == expected_calls and rows == expect_rows)
+    record(sid, bool(ok), f"http={code} status_row={status_row} calls={calls} retry_rows={rows}")
+    return resp
 
 
 def main():
-    scenario("RT-D-01", 2, "default", "H", 3, 2, "")
-    scenario("RT-D-02", -1, "default", "D", 5, 4, "DEAD|HANDLER_FAILED")
-    scenario("RT-D-03", 3, "type", "H", 4, 1, "")
-    scenario("RT-D-04", 3, "custom", "H", 4, 1, "")
+    scenario("RT-L-01", 0, "default", "H", 1)
+    scenario("RT-L-02", 2, "default", "H", 3)
+    scenario("RT-L-03", -1, "default", "F", 4)
+    scenario("RT-L-04", 2, "method", "H", 3)
+    scenario("RT-L-05", 2, "type", "H", 3)
+    scenario("RT-L-06", 2, "custom", "H", 3)
 
-    with open(os.path.join(RUN, "results", "retry-durable-results.tsv"), "w", encoding="utf-8") as f:
+    with open(os.path.join(RUN, "results", "retry-local-results.tsv"), "w", encoding="utf-8") as f:
         for sid, status, detail in RESULTS:
             f.write(f"{sid}\t{status}\t{detail}\n")
     fails = [r for r in RESULTS if r[1] == "FAIL"]

@@ -6,7 +6,7 @@ import subprocess
 import time
 import urllib.request
 
-RUN = "docs/test-model/runs/2026-11-29_21-39_full-run"
+RUN = os.environ.get("EVF_RUN", "docs/test-model/runs/2026-11-29_21-39_full-run")
 TS = str(int(time.time()))
 LOGDIR = os.path.join(RUN, "logs")
 RESULTS = []

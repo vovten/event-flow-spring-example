@@ -6,7 +6,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timedelta
 
-RUN = "docs/test-model/runs/2026-11-29_21-39_full-run"
+RUN = os.environ.get("EVF_RUN", "docs/test-model/runs/2026-11-29_21-39_full-run")
 BASE = "http://localhost:8080"
 LOG = os.path.join(RUN, "logs", "api-default.log")
 RESULTS = []

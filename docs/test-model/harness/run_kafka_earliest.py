@@ -5,7 +5,7 @@ import subprocess
 import time
 import uuid
 
-RUN = "docs/test-model/runs/2026-11-29_21-39_full-run"
+RUN = os.environ.get("EVF_RUN", "docs/test-model/runs/2026-11-29_21-39_full-run")
 TOPIC = open("/tmp/evf_topic").read().strip()
 LOG = os.path.join(RUN, "logs", "kafka-earliest.log")
 RESULTS = []

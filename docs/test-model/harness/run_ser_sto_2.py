@@ -6,7 +6,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-RUN = "docs/test-model/runs/2026-11-29_21-39_full-run"
+RUN = os.environ.get("EVF_RUN", "docs/test-model/runs/2026-11-29_21-39_full-run")
 BASE = "http://localhost:8081"
 TOPIC = open("/tmp/evf_rerun2_topic").read().strip()
 TS = open("/tmp/evf_rerun2_ts").read().strip()

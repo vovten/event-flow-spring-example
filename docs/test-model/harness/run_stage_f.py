@@ -8,7 +8,7 @@ import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-RUN = "docs/test-model/runs/2026-11-29_21-39_full-run"
+RUN = os.environ.get("EVF_RUN", "docs/test-model/runs/2026-11-29_21-39_full-run")
 LOGDIR = os.path.join(RUN, "logs")
 RESULTS = []
 SB2 = os.path.join(LOGDIR, "app-stage-b2.log")

@@ -2,7 +2,7 @@ import os
 import subprocess
 import time
 
-RUN = "docs/test-model/runs/2026-11-29_21-39_full-run"
+RUN = os.environ.get("EVF_RUN", "docs/test-model/runs/2026-11-29_21-39_full-run")
 RESULTS = []
 
 
