@@ -32,3 +32,6 @@ replay_pid*
 
 # Load-test generated results
 load/results/
+
+# Console-capture duplicates of log files
+*.log.console
