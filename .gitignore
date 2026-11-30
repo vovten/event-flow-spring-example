@@ -35,3 +35,6 @@ load/results/
 
 # Console-capture duplicates of log files
 *.log.console
+
+# convenience symlink to the newest run (not part of evidence)
+docs/test-model/runs/latest*
