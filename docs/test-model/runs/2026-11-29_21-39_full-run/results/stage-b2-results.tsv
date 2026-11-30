@@ -1,0 +1,7 @@
+LIF-07	FAIL	unknown_logged=False new_errors=0
+LIF-13	FAIL	deleted(H/U/D40)=False kept_statuses=['D', 'F'] (D10d + F2h preserved)
+LIF-14	FAIL	event_deleted=False retry_rows_deleted=False
+RT-D-10	FAIL	http=200 msg=True final=D|10 row_left=True
+RT-D-12	FAIL	row='PROCESSING|11|DEAD|CAP_EXCEEDED' status=D
+RT-DEL-04	PASS	row='PROCESSING|1|PENDING|PROCESSING_TIMEOUT' status_during=A (slow 15s, ack-timeout=3s)
+RT-DEL-08	PASS	defer_log=True rows_left=0 status=H

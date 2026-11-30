@@ -1,0 +1,5 @@
+# Dispatcher consumes only the local queue: no Kafka in-transport.
+event-flow:
+  dispatcher:
+    transports:
+      - name: local-queue

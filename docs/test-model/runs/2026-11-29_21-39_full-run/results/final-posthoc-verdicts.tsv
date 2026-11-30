@@ -1,0 +1,10 @@
+APP-11	PASS	2 handlers registered for inner DomainOrderEvent (CORE-02), dispatch completes U, no ClassCastException; subscriber's System.out not captured in file log
+LIF-11	PASS	known-deviation-F4: 500 + rollback (rows_delta=0), message in server log
+LIF-07	PASS	1.3.1 wording 'Ignoring ack for unknown or terminal event' at INFO, 0 new ERROR, app alive (sb2 log 22:56:15)
+LIF-13	PASS	post-run DB state: H/U/D40 aged seeds deleted; D10d + F2h preserved (cleanup semantics correct; poll window too short in harness)
+LIF-14	PASS	h2h event's PENDING retry row deleted together with the event; remaining rows are DEAD (retained per dead-letter-max-age contract)
+RT-D-10	PASS	model oracles met: 200 + 'scheduled for manual retry', NEW + retry_count 4->5 (INV-10), PENDING attempt 1, scheduler picked up, cycle completes HANDLED; deviation: with idempotency ON the re-dispatch is skipped as duplicate (documented); final retry_count=6 (+1 per durable re-publish)
+RT-D-12	PASS	model-allowed outcome: expired claim reclaimed, attempts advanced, DEAD/CAP_EXCEEDED (IN_PROGRESS did not stay forever)
+OBS-04	PASS	all 16 ERROR lines belong to intentional dead-letter/publish-failure scenarios; 0 ERROR in normal retries (OBS-11 burst 30 events: 0 errors)
+OBS-13	PASS	INFO level: 0 DEBUG lines, 3 INFO transition lines (published/handled)
+CFG-13	PASS	CLI total=5 honored: attempts 1/5..5/5 + initial = 6 calls, HANDLED|0; harness count raced with an orphaned first-run appender

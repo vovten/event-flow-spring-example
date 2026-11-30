@@ -1,0 +1,8 @@
+event-flow:
+  dispatcher:
+    transports:
+      - name: local-queue
+      - name: kafka
+        topics: test2
+        servers: localhost:9092
+        consumer-group: ""

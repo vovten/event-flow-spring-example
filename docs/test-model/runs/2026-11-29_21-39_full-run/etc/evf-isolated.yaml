@@ -1,0 +1,26 @@
+# Isolated Kafka topic/group via EVF_TOPIC/EVF_GROUP env vars.
+event-flow:
+  publisher:
+    channels:
+      - name: internal
+        transports:
+          - name: local-queue
+      - name: external
+        transports:
+          - name: kafka
+            servers: localhost:9092
+            topics: ${EVF_TOPIC:test2}
+            serialization: myJson
+            key: bean:customKafkaKeyResolver
+      - name: broadcast
+        transports:
+          - name: broadcast-kafka
+            servers: localhost:9092
+            topics: ${EVF_TOPIC:test2}
+  dispatcher:
+    transports:
+      - name: local-queue
+      - name: kafka
+        topics: ${EVF_TOPIC:test2}
+        servers: localhost:9092
+        consumer-group: ${EVF_GROUP:event-flow-group}

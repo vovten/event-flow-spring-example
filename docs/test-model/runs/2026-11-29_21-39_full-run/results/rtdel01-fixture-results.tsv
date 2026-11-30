@@ -1,0 +1,3 @@
+RT-DEL-01A	PASS	http=200 allFailure=True status='F|0' row='DELIVERY|1|PENDING|PUBLISH_FAILED'
+RT-DEL-11	PASS	shutdown_seconds=0.37 rows_preserved='DELIVERY|1|PENDING|PUBLISH_FAILED'
+RT-DEL-01B	PASS	statuses='H|2' retry_rows=0 (2 events: filler + failed; both republished)

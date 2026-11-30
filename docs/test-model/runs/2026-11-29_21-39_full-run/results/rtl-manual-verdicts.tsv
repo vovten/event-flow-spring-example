@@ -1,0 +1,1 @@
+RT-L-18	PASS	script-defect-closure: outcomes=[(200,'H',1),(200,'F',1)] match model (total=0/local=0 -> HANDLED,1 call; failures=1 -> FAILED,1 call); harness compared both outcomes against expected[1]

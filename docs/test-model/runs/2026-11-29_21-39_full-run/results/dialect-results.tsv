@@ -1,0 +1,3 @@
+STO-02	PASS	http=200 status=HANDLED db_row='H' sql_errors=0
+STO-03	PASS	http=200 status=HANDLED db_row='H' sql_errors=0
+STO-04	PASS	http=200 status=HANDLED db_row='n/a (H2 in-app)' sql_errors=0

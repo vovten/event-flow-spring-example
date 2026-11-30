@@ -1,0 +1,2 @@
+LIF-11	PASS	known-deviation-F4: http=500, rows_delta=0 (rollback), message 'metadata value for key product-id must not be null' present in log (4 occurrences)
+APP-11	PASS	registry evidence: 2 handlers for inner DomainOrderEvent (CORE-02: OrderEventListener x2 = onEvent2 + subscriber), dispatch completes with status U, no ClassCastException in log; the subscriber's System.out line goes to stdout, not the log file - direct log check impossible

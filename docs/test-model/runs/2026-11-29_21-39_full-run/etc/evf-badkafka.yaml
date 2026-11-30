@@ -1,0 +1,19 @@
+# Publisher channels point to a dead Kafka port so delivery fails.
+event-flow:
+  publisher:
+    channels:
+      - name: internal
+        transports:
+          - name: local-queue
+      - name: external
+        transports:
+          - name: kafka
+            servers: localhost:9999
+            topics: test2
+            serialization: myJson
+            key: bean:customKafkaKeyResolver
+      - name: broadcast
+        transports:
+          - name: broadcast-kafka
+            servers: localhost:9999
+            topics: test2

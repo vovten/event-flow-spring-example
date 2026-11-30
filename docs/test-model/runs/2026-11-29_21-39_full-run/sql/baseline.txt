@@ -1,0 +1,15 @@
+== 2026-11-29T21:48:39+06:00 baseline ==
+event_store|569
+event_retry|52
+event_store_pub|31
+event_retry_pub|11
+Metadata for all topics (from broker -1: localhost:9092/bootstrap):
+ 2 topics:
+  topic "test2" with 3 partitions:
+    partition 0, leader 1, replicas: 1, isrs: 1
+    partition 1, leader 1, replicas: 1, isrs: 1
+    partition 2, leader 1, replicas: 1, isrs: 1
+  topic "evf-run-20261129" with 3 partitions:
+    partition 0, leader 1, replicas: 1, isrs: 1
+    partition 1, leader 1, replicas: 1, isrs: 1
+    partition 2, leader 1, replicas: 1, isrs: 1

@@ -1,0 +1,17 @@
+event-flow:
+  publisher:
+    channels:
+      - name: internal
+        transports:
+          - name: local-queue
+      - name: external
+        transports:
+          - name: kafka
+            servers: localhost:9092
+            topics: test2
+            serialization: missing
+      - name: broadcast
+        transports:
+          - name: broadcast-kafka
+            servers: localhost:9092
+            topics: test2

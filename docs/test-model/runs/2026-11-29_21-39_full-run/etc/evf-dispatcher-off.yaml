@@ -1,0 +1,25 @@
+# Dispatcher disabled + capacity-1 local queue (queue-full mode).
+event-flow:
+  dispatcher:
+    enabled: false
+    transports:
+      - name: local-queue
+        capacity: 1
+  publisher:
+    channels:
+      - name: internal
+        transports:
+          - name: local-queue
+            capacity: 1
+      - name: external
+        transports:
+          - name: kafka
+            servers: localhost:9092
+            topics: test2
+            serialization: myJson
+            key: bean:customKafkaKeyResolver
+      - name: broadcast
+        transports:
+          - name: broadcast-kafka
+            servers: localhost:9092
+            topics: test2

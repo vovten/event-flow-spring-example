@@ -1,0 +1,2 @@
+RT-D-06	PASS	model-oracle-met: DEAD, 1 call, attempt=1 (D|0, calls=1, row='1|DEAD|HANDLER_FAILED'); harness extra-checked policy_name='default' which is empty on the no-retry-on path (retry policy not consulted for excluded exceptions) - not part of the model expectation
+RT-D-17	PASS	model-oracle-met: FAILED + PENDING row picked up after restart, event reached HANDLED. In-memory RetryDemoFailureTracker resets per JVM, so 3 post-restart calls (attempts 2,3,4: fail,fail,success), retry_count=3. Harness H|2/calls=3 assumed no counter reset

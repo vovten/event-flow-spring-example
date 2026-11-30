@@ -1,0 +1,5 @@
+LIF-10	PASS	codes=200x10 unique=10 pool_timeouts=0 elapsed=0.0s
+KAF-02	PASS	offsets_during=27 offsets_after=36 (did not advance while listener slept; advanced after)
+KAF-04	PASS	redelivered_after_restart=True status=H
+
+TOTAL=3 PASS=3 FAIL=0
