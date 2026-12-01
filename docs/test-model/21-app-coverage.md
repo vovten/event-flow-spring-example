@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-16
 **Application:** `event-flow-spring-example` 0.0.1
-**Library:** `event-flow` 1.3.1 (`bugfix/fix-defects`)
+**Library:** `event-flow` 1.4.0 (`feature/manual-retry-flag-bridge`)
 
 ---
 
@@ -203,7 +203,7 @@ Every leaf runtime configuration key has a scenario or an explicit mark.
 
 ## 6a. Semantic finding: no-handler for `PERSISTED`
 
-`domain-legacy` publishes the outer `example.DomainOrderEvent` (`PERSISTED`, channels internal+external). There is no listener. According to the 1.3.1 code:
+`domain-legacy` publishes the outer `example.DomainOrderEvent` (`PERSISTED`, channels internal+external). There is no listener. According to the 1.4.0 code:
 
 1. `EventLifecyclePublisher` stores the event with status `UNDEFINED`.
 2. `EventLifecycleDispatcher.shouldSkipLifecycleAck` returns `true` for any event with `lifecycle != MANAGED` (second condition: `lifecycleResolver.resolve(event) != MANAGED`).

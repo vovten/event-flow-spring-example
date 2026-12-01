@@ -71,6 +71,7 @@
 | Poison payload | `RT-D-09`, `RT-DEL-06`, `SER-05` |
 | Cleanup | `LIF-13`, `LIF-14`, `RT-D-16` |
 | Manual retry | `RT-D-10`, `RT-D-11`, `LIF-15` |
+| Manual retry flag bridge | `RT-MF-01..10` |
 | Idempotency / duplicates | `OBS-16`, `KAF-05`, `LIF-12` |
 | Transport | `KAF-01..11` |
 | Store | `STO-01..13` |

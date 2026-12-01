@@ -324,7 +324,7 @@ Expectation: `409`, message `Durable retries are disabled; enable the 'durable' 
 Durable:
 
 - `200`, `Event scheduled for manual retry`;
-- `status=NEW`, row `PROCESSING PENDING attempt=1`.
+- `status=NEW`, `retry_count` unchanged, row `PROCESSING PENDING attempt=1`.
 
 ---
 

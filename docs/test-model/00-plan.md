@@ -1,10 +1,11 @@
-# Test model plan for event-flow 1.3.1 (fix branch)
+# Test model plan for event-flow 1.4.0
 
 **Date:** 2026-11-16
-**Library under test:** `event-flow` 1.3.1, branch `bugfix/fix-defects`
+**Updated:** 2026-12-01 — manual retry flag bridge (`RT-MF-*`)
+**Library under test:** `event-flow` 1.4.0, branch `feature/manual-retry-flag-bridge`
 **Verifying application:** `event-flow-spring-example` 0.0.1
 **Base branch:** `main`
-**Diff:** `main...bugfix/fix-defects` — 216 files, `+24081/-1031`
+**Prior fix range:** `main...bugfix/fix-defects` — 216 files, `+24081/-1031` (still covered by the model)
 **Basis:** `ADR-0004`, `docs/fixes/0001..0026`, `docs/defects/0001..0002`, `DEFECT-FIX-PLAN.md`, `VERIFICATION-REPORT.md`
 
 ---
@@ -78,6 +79,7 @@ For backoff verification, a tolerance is allowed: the actual interval falls with
 - delivery retry: publish failure, accepted ack, watchdog, lease expiration, cap;
 - ack/lifecycle: `AcceptedAck`, `SuccessAck`, `FailureAck`, `NoHandlerAck`, stale/duplicate acks;
 - `event_store`/`event_retry`: status transitions, transactionality, cleanup, manual retry;
+- legacy manual retry flag bridge: `event_store.retry = TRUE` → durable `event_retry` row;
 - Kafka: at-least-once, earliest, commit-after-processing, poison pill, broadcast, message limit;
 - DB: PostgreSQL, MySQL, MSSQL, DDL, concurrent initialization, schema-qualified names, dialects;
 - serialization: JSON, legacy `0x7b`, custom `myJson`, registration conflicts;
@@ -115,6 +117,7 @@ For backoff verification, a tolerance is allowed: the actual interval falls with
 | Local processing retry | P0 | `RT-L-*` | wrong budget, loss of partial success, thread blocking |
 | Durable processing retry | P0 | `RT-D-*` | stuck in IN_PROGRESS, wrong cap, lost ack |
 | Durable delivery retry | P0 | `RT-DEL-*` | PERSISTED without retry, eternal PUBLISHED, lost DELIVERY row |
+| Manual retry flag bridge | P0 | `RT-MF-*` | flag not consumed, duplicate rows, retry_count growth, wrong domain |
 | Lifecycle/acks/store | P0 | `LIF-*` | stale ack, wrong status, non-atomicity |
 | Kafka | P0 | `KAF-*` | at-most-once, lost backlog, poison pill |
 | Store/DDL | P0/P1 | `STO-*` | schema race, cross-schema, wrong type |
@@ -150,6 +153,7 @@ For backoff verification, a tolerance is allowed: the actual interval falls with
 - `default`, `failures=-1`: `FAILED` after 4 calls, no `event_retry`.
 - `durable`, `failures=2`: `HANDLED`, PROCESSING row cleared.
 - `durable`, `failures=-1`: `DEAD`, PROCESSING row `DEAD/HANDLER_FAILED`.
+- `durable` + `retry=TRUE` on a `FAILED` event: bridge creates a `PROCESSING` row and the flag is cleared by the next lifecycle transition.
 - `orders?scenario=default`: 200, event `UNDEFINED` (`PERSISTED`, listener executes).
 - `API-05` (`domain-legacy`): `UNDEFINED`, no ack, not `HANDLED`; `PERSISTED` receives no lifecycle acks and does not transition to `DEAD`.
   The same for the remaining `PERSISTED` events: `default`, `null-id`, `raw-external`, `domain`, `broadcast`, `envelope-domain` → `UNDEFINED`.
@@ -159,7 +163,7 @@ For backoff verification, a tolerance is allowed: the actual interval falls with
 
 ### Phase 2. Retry and lifecycle (PostgreSQL)
 
-Full run of `RT-L-*`, `RT-D-*`, `RT-DEL-*`, `LIF-*`.
+Full run of `RT-L-*`, `RT-D-*`, `RT-DEL-*`, `RT-MF-*`, `LIF-*`.
 
 **Gate 2:** no P0 scenarios in FAIL status; all discrepancies are classified.
 
@@ -240,6 +244,7 @@ It is forbidden to use `PASS` based only on the absence of errors in the log if 
 | `scenarios/19-orders-api.md` | all orders scenarios, JSON, HTTP errors |
 | `scenarios/20-app-components.md` | application components and their contracts |
 | `21-app-coverage.md` | 100% file/entry-point coverage |
+| `scenarios/24-manual-retry-bridge.md` | legacy `retry` flag → durable retry row |
 
 ---
 

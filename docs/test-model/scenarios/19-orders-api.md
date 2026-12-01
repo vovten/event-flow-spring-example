@@ -159,7 +159,7 @@ curl -s -X POST 'http://localhost:8080/api/orders/createOrder?scenario=domain-le
 
 **Code analysis:** `io.github.vovten.eventflow.example.DomainOrderEvent` (outer) is published with `orderId = id + 1` (see `OrderController:68`). `OrderEventListener` imports and processes only `io.github.vovten.eventflow.example.event.DomainOrderEvent` (inner). There is no listener for the outer.
 
-**Expectation (per code 1.3.1)**
+**Expectation (per code 1.4.0)**
 
 - HTTP 200; the response contains the original `order.id`;
 - event payload: outer `DomainOrderEvent.orderId == order.id + 1`;

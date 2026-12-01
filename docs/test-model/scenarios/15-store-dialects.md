@@ -225,7 +225,8 @@ LIMIT 20;
 
 - `retry_count >= 0`;
 - does not decrease on local retry;
-- grows on durable re-publish and on manual retry (transition to `NEW`, INV-10);
+- grows on durable re-publish (automatic transition to `NEW`, INV-10);
+- does not grow on manual retry via REST or the legacy `retry` flag (INV-10);
 - local retry does not increment the counter;
 - after `HANDLED` it is not reset to 0.
 

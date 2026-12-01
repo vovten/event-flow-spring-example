@@ -11,11 +11,11 @@
 |---|---|
 | Start date/time | |
 | Operator | |
-| `event-flow` branch | `bugfix/fix-defects` |
+| `event-flow` branch | `feature/manual-retry-flag-bridge` |
 | `event-flow` commit | |
 | `event-flow-spring-example` commit | |
 | Merge-base | `684fc7eade3b0aa0fb389312411099c5cf9483e4` |
-| Artifact version | `1.3.1` / `0.0.1` |
+| Artifact version | `1.4.0` / `0.0.1` |
 | Java | `java -version` |
 | Maven | `mvn -version` |
 | OS | |
@@ -41,7 +41,7 @@ java -version
 
 ```bash
 unzip -p target/event-flow-spring-example-0.0.1.jar \
-  BOOT-INF/lib/event-flow-core-1.3.1.jar > /tmp/core.jar
+  BOOT-INF/lib/event-flow-core-1.4.0.jar > /tmp/core.jar
 unzip -l /tmp/core.jar | grep -E 'AckHandler|RetrySchedulerSupport|EventSerializerFactory'
 ```
 
@@ -193,6 +193,21 @@ docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
 | APP-14 | P0 | custom store selection | | | log + 404 |
 | APP-17 | P1 | 404/unknown mode | | | HTTP |
 | ... | | | | | |
+
+### 4.12. Manual retry flag bridge (`24-manual-retry-bridge.md`)
+
+| ID | P | Expectation | Actual | Status | Evidence |
+|---|---|---|---|---|---|
+| RT-MF-01 | P0 | flag → PROCESSING row, `retry_count` unchanged | | | SQL + log |
+| RT-MF-02 | P0 | bridge leaves flag until transition | | | SQL |
+| RT-MF-03 | P0 | DEAD row revived, policy kept | | | SQL |
+| RT-MF-04 | P0 | `IN_PROGRESS` untouched, no duplicate | | | SQL |
+| RT-MF-05 | P1 | DELIVERY row wins | | | SQL |
+| RT-MF-06 | P1 | processing off → DELIVERY | | | SQL |
+| RT-MF-07 | P1 | bridge off → no change | | | log + SQL |
+| RT-MF-08 | P1 | PUBLISHED → DELIVERY | | | SQL |
+| RT-MF-09 | P2 | other service not consumed | | | SQL |
+| RT-MF-10 | P2 | two instances, one row | | | SQL |
 
 ---
 

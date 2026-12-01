@@ -309,7 +309,7 @@ curl -s -X POST "http://localhost:8080/api/retry-tests/$EVENT_ID/retry"
 **Expectation**
 
 - HTTP 200, `message=Event scheduled for manual retry`;
-- `event_store.status=NEW`, `retry_count` increases by 1 on the transition to `NEW` (INV-10), for example 4→5;
+- `event_store.status=NEW`, `retry_count` is **unchanged** (manual retry preserves it; INV-10), for example 4→4;
 - row `PROCESSING PENDING attempt=1`, `reason=HANDLER_FAILED`, `next_attempt_at=now`;
 - the scheduler picks it up and repeats the cycle.
 

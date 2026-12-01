@@ -1,7 +1,7 @@
 # Test model
 
 **Purpose:** unified concepts, formulas, and oracles for all scenarios.
-**Version under test:** `event-flow` 1.3.1 (`bugfix/fix-defects`).
+**Version under test:** `event-flow` 1.4.0 (`feature/manual-retry-flag-bridge`).
 
 ---
 
@@ -232,6 +232,9 @@ For scenarios with `jitter=0`, the exact value is checked; for `jitter>0` — th
 - `FAILED` — not terminal; can be reset by retry/manual.
 - `UNDEFINED` — only for `PERSISTED`.
 - `markForRetry` can resurrect any status, including `HANDLED`/`DEAD`.
+- The legacy `event_store.retry` flag is a trigger for `ManualRetryFlagBridge`, not a
+  direct scheduler input; the bridge preserves `retry_count` and leaves the flag to be
+  cleared by the first non-`NEW` lifecycle transition.
 
 ---
 
@@ -250,7 +253,7 @@ For scenarios with `jitter=0`, the exact value is checked; for `jitter>0` — th
 | INV-07 | `PENDING`/`DEAD` have no claim fields. |
 | INV-08 | `attempt >= 1`. |
 | INV-09 | `reason` is one of the `RetryReason` values. |
-| INV-10 | `retry_count` grows only on transition to `NEW` (durable re-publish/manual retry). |
+| INV-10 | `retry_count` grows only on an automatic transition to `NEW` (durable re-publish); manual retry via REST or the legacy `retry` flag preserves it. |
 
 ### 5.2. Behavior
 
@@ -271,6 +274,10 @@ For scenarios with `jitter=0`, the exact value is checked; for `jitter>0` — th
 | INV-23 | A configuration error is detected at startup, not on the first request. |
 | INV-24 | Logs are valid JSON with control chars/U+2028/U+2029. |
 | INV-25 | Metadata with a null value fails immediately with the key name. |
+| INV-26 | The manual retry flag bridge moves a flagged event to `NEW` without increasing `retry_count`. |
+| INV-27 | The bridge creates or revives exactly one retry row as `PENDING attempt=1` and does not clear the flag. |
+| INV-28 | The bridge never modifies an `IN_PROGRESS` row and never creates a duplicate for it. |
+| INV-29 | The bridge selects only events of its own service. |
 
 ---
 

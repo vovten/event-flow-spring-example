@@ -26,6 +26,7 @@ python3 harness/run_stage_b2.py  # durable+fixtures: LIF, RT-D, RT-DEL
 python3 harness/run_stage_cd.py  # LIF-10 pool=1, KAF-02/04
 python3 harness/run_stage_e.py   # CFG series, APP-14, STO-13
 python3 harness/run_stage_f.py   # OBS series, STO-08/10
+python3 harness/run_manual_retry_bridge.py  # RT-MF-01..10 (1.4.0 bridge, isolated tables)
 ```
 
 Each script writes verdicts to `$EVF_RUN/results/*.tsv` and application logs
@@ -43,6 +44,7 @@ to `$EVF_RUN/logs/`.
 | Kafka | `run_kafka.py`, `run_kafka2.py`, `run_kafka_earliest.py`, `run_kaf11_rtl17.py` |
 | Serialization + store | `run_ser_sto_2.py`, `run_dialects.py`, `run_final_checks.py` |
 | Config fail-fast | `run_cfg_failfast.py`, `run_cfg_fixups.py` |
+| Manual retry flag bridge | `run_manual_retry_bridge.py` |
 | Full stages (2026-11-29 run) | `run_stage_a.py`, `run_stage_b.py`, `run_stage_b2.py`, `run_stage_cd.py`, `run_stage_e.py`, `run_stage_f.py`, `run_obs_fixups.py` |
 
 ## Port map (defaults inside the scripts)
@@ -52,6 +54,7 @@ to `$EVF_RUN/logs/`.
 | 8080 | main instance (default / durable / fixtures stages) |
 | 8081 / 8082 | isolated-Kafka instance (KAF, SER/STO) |
 | 8085 / 8086 / 8087 | self-managed override instances (RT-L, RT-D, RT-DEL) |
+| 8096 / 8097 | manual retry flag bridge (RT-MF-01..10) |
 | 8088 | dialect instances (MySQL/MSSQL/H2) |
 | 8090–8095 | CFG fail-fast / listener-less / concurrent-DDL instances |
 

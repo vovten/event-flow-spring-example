@@ -5,7 +5,7 @@
 **Java:** 21
 **Maven:** 3.8.7
 **Application:** `event-flow-spring-example` 0.0.1, Spring Boot 3.2.3
-**Library:** `event-flow` 1.3.1, branch `bugfix/fix-defects`
+**Library:** `event-flow` 1.4.0, branch `feature/manual-retry-flag-bridge`
 
 ---
 
@@ -26,7 +26,7 @@
 ```bash
 cd /home/vovten/Projects/event-flow
 git status --short
-git branch --show-current          # bugfix/fix-defects
+git branch --show-current          # feature/manual-retry-flag-bridge
 mvn -q -DskipTests install
 ```
 
@@ -36,14 +36,17 @@ For a full library check:
 mvn -q clean verify
 ```
 
-Expectation: `event-flow-core` and `event-flow-spring` installed as `1.3.1`.
+Expectation: `event-flow-core` and `event-flow-spring` installed as `1.4.0`.
 
 ### 2.1. Checking the installed version
 
 ```bash
-ls -l ~/.m2/repository/io/github/vovten/event-flow-core/1.3.1/
-ls -l ~/.m2/repository/io/github/vovten/event-flow-spring/1.3.1/
+ls -l ~/.m2/repository/io/github/vovten/event-flow-core/1.4.0/
+ls -l ~/.m2/repository/io/github/vovten/event-flow-spring/1.4.0/
 ```
+
+The `RT-MF-*` scenarios require this version: `ManualRetryFlagBridge` is absent
+in 1.3.1. The application `pom.xml` must point at `event-flow-spring` 1.4.0.
 
 ---
 
@@ -63,13 +66,13 @@ unzip -l target/event-flow-spring-example-0.0.1.jar \
   | grep -E 'event-flow-(core|spring)'
 ```
 
-Expectation: `event-flow-core-1.3.1.jar`, `event-flow-spring-1.3.1.jar`, the date is after the library build.
+Expectation: `event-flow-core-1.4.0.jar`, `event-flow-spring-1.4.0.jar`, the date is after the library build.
 
 Additionally:
 
 ```bash
 unzip -p target/event-flow-spring-example-0.0.1.jar \
-  BOOT-INF/lib/event-flow-core-1.3.1.jar > /tmp/ef-core.jar
+  BOOT-INF/lib/event-flow-core-1.4.0.jar > /tmp/ef-core.jar
 unzip -p /tmp/ef-core.jar META-INF/maven/io.github.vovten/event-flow-core/pom.properties
 ```
 
