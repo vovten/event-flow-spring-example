@@ -1,14 +1,14 @@
 # AGENTS.md
 
 Spring Boot 3.2.3 (Java 17+) example application for the **event-flow** library
-(`io.github.vovten:event-flow-*` 1.3.1, resolved from the local Maven repository).
+(`io.github.vovten:event-flow-*` 1.4.0, resolved from the local Maven repository).
 Demonstrates event-driven architecture: event publishing, channels
 (local-queue / Kafka / broadcast), durable delivery and processing retries.
 
 ## Layout
 
 ```
-pom.xml                     Spring Boot 3.2.3, event-flow-core/spring 1.3.1, H2/MySQL/PostgreSQL/MSSQL drivers
+pom.xml                     Spring Boot 3.2.3, event-flow-core/spring 1.4.0, H2/MySQL/PostgreSQL/MSSQL drivers
 src/main/java/.../example/
   web/                      OrderController (REST /api/orders), RetryTestController (/api/retry-tests)
   fixture/                  FixtureController + test events/listeners — active ONLY with the fixtures profile
