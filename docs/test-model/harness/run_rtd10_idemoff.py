@@ -88,8 +88,8 @@ def main():
                 break
             time.sleep(1)
         ok = (code == 200 and "scheduled for manual retry" in body
-              and intermediate.startswith("N|5") and "PENDING" in row[:20]
-              and final.startswith("H|5"))
+              and final.startswith("H|4") and row == ""
+              and (intermediate.startswith("N|4") or final.startswith("H|4")))
         status = "PASS" if ok else "FAIL"
         detail = (f"http={code} intermediate='{intermediate}' final='{final}' "
                   f"row_after='{row}'")

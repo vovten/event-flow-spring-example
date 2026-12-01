@@ -18,7 +18,7 @@
 | LIF-06 | P2 | stale ack | fixture | ignored |
 | LIF-07 | P2 | unknown ack | Kafka/fixture | INFO, no ERROR |
 | LIF-08 | P2 | foreign service ack | two instances | ignored |
-| LIF-09 | P1 | store update outside the IO thread | default | thread `event-flow-store-updater-*` |
+| LIF-09 | P1 | store update outside the IO thread | default | thread `event-flow-store-updater-*` (logback may print it truncated as `store-updater-*`) |
 | LIF-10 | P0 | HikariCP afterCommit | default | 10 parallel 200s, no timeouts |
 | LIF-11 | P1 | metadata null → rollback | default | 0 rows in event_store |
 | LIF-12 | P2 | repeated publish of eventId | fixture | terminal status is not reset |
@@ -91,12 +91,12 @@ Then:
 
 ```bash
 jstack <pid> | grep -A5 'event-flow-store-updater'
-grep 'event-flow-store-updater' "$LOG" | head
+grep 'store-updater' "$LOG" | head  # logback truncates the prefix
 ```
 
 **Expectation**
 
-- the `event-flow-store-updater-N` thread exists;
+- the `event-flow-store-updater-N` thread exists (in the log pattern it may appear as `store-updater-N`);
 - JDBC updates are not performed on the Kafka IO thread;
 - no blocking of the consumer thread on `event_store`.
 

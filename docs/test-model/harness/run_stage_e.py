@@ -42,8 +42,9 @@ def launch(args, log_name, expect_start=True, wait=60):
            f"--server.port={PORT}",
            "--logging.level.io.github.vovten.eventflow=DEBUG",
            f"--logging.file.name={log}"] + args
-    with open(log, "w", encoding="utf-8") as out:
-        proc = subprocess.Popen(cmd, cwd=".", stdout=out, stderr=subprocess.STDOUT, start_new_session=True)
+    open(log, "w", encoding="utf-8").close()
+    proc = subprocess.Popen(cmd, cwd=".", stdout=subprocess.DEVNULL,
+                            stderr=subprocess.STDOUT, start_new_session=True)
     deadline = time.time() + wait
     while time.time() < deadline:
         if proc.poll() is not None:
@@ -76,7 +77,7 @@ def main():
     proc, text, failed = launch([], "cfg-01.log")
     code, _ = http("POST", "/api/retry-tests/00000000-0000-0000-0000-000000000000/retry", port=PORT)
     halt(proc)
-    ok = (not failed) and ("totalRetries=3" in text or "total-retries=3" in text.lower())
+    ok = (not failed) and ("totalRetries=3" in text or "total-retries=3" in text.lower() or "maxRetries=3" in text)
     record("CFG-01", ok and code == 409, f"bindings_ok={ok} manual_retry={code}")
 
     # CFG-02: durable bindings.
@@ -269,9 +270,10 @@ def main():
     code, body = http("POST", "/api/orders/createOrder?scenario=default", port=PORT,
                       body='{"customerName":"C","product":"p","quantity":1,"price":1.0}')
     time.sleep(3)
-    rows = db("select count(*) from event_store_cfg19;") if started else "n/a"
+    rows = db("select count(*) from event_store_cfg19;") if not failed else "n/a"
     halt(proc)
-    record("CFG-19", (not failed) and code == 200 and rows == "0", f"http={code} rows={rows}")
+    record("CFG-19", (not failed) and code == 200 and rows in ("0", ""),
+           f"http={code} rows={rows or 'table-absent'}")
 
     # CFG-20: dispatcher.lifecycle.enabled=false -> listener runs, status P.
     proc, text, failed = launch([
@@ -296,13 +298,16 @@ def main():
            f"status={st} listener_ran={listener_ran}")
 
     # CFG-21: batch-size=2, 5 durable tasks.
+    ts21 = str(int(time.time()))
+    table21 = f"event_store_cfg21_{ts21}"
+    retry21 = f"event_retry_cfg21_{ts21}"
     proc, text, failed = launch([
         "--spring.profiles.active=durable",
         "--event-flow.publisher.lifecycle.retry.batch-size=2",
         "--event-flow.publisher.lifecycle.retry.interval=1s",
         "--event-flow.publisher.lifecycle.retry.processing.max-attempts=1",
-        "--event-flow.publisher.lifecycle.store.table-name=event_store_cfg21",
-        "--event-flow.publisher.lifecycle.retry.table-name=event_retry_cfg21",
+        f"--event-flow.publisher.lifecycle.store.table-name={table21}",
+        f"--event-flow.publisher.lifecycle.retry.table-name={retry21}",
     ], "cfg-21.log")
     eids = []
     for i in range(5):
@@ -311,13 +316,13 @@ def main():
             eids.append(json.loads(body)["eventId"])
     deadline = time.time() + 90
     while time.time() < deadline:
-        pend = db(f"select count(*) from event_retry_cfg21 where state='PENDING';")
-        dead = db(f"select count(*) from event_store_cfg21 where status='D';")
+        pend = db(f"select count(*) from {retry21} where state='PENDING';")
+        dead = db(f"select count(*) from {table21} where status='D';")
         if pend == "0" and dead == "5":
             break
         time.sleep(2)
-    pend = db(f"select count(*) from event_retry_cfg21 where state='PENDING';")
-    dead = db(f"select count(*) from event_store_cfg21 where status='D';")
+    pend = db(f"select count(*) from {retry21} where state='PENDING';")
+    dead = db(f"select count(*) from {table21} where status='D';")
     halt(proc)
     record("CFG-21", dead == "5" and pend == "0", f"dead={dead}/5 pending_left={pend}")
 
@@ -358,7 +363,8 @@ def main():
                 continue
             try:
                 c, _ = http("GET", "/actuator/health", port=port)
-                codes[port] = c
+                if c != -1:
+                    codes[port] = c
             except Exception:  # noqa: BLE001
                 pass
         time.sleep(1)

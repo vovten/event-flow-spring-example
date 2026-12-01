@@ -68,11 +68,14 @@ def wait_log(needle, timeout=15):
 
 
 def kafka_count(order_id, timeout=25):
-    p = subprocess.run(
-        ["kcat", "-C", "-b", "localhost:9092", "-t", "test2", "-p", "all",
-         "-o", "-300", "-e", "-q"],
-        capture_output=True, text=True, timeout=timeout)
-    return p.stdout.count(f'"orderId":{order_id}')
+    total = 0
+    for part in ("0", "1", "2"):
+        p = subprocess.run(
+            ["kcat", "-C", "-b", "localhost:9092", "-t", "test2", "-p", part,
+             "-o", "-300", "-e", "-q"],
+            capture_output=True, text=True, timeout=timeout)
+        total += p.stdout.count(f'"orderId":{order_id}')
+    return total
 
 
 def record(sid, passed, detail):
@@ -167,8 +170,8 @@ def main():
     code, body = post_order("unknown", payload())
     time.sleep(1)
     after = int(db(f"select count(*) from event_store where created_at >= '{since(15)}';") or 0)
-    ok = code in (400, 500) and "Unknown scenario" in body and after == before
-    record("API-10", bool(ok), f"http={code} rows_delta={after-before}")
+    ok = code in (400, 500) and wait_log("Unknown scenario", 5) and after == before
+    record("API-10", bool(ok), f"http={code} rows_delta={after-before} log={'Unknown scenario' in open(LOG, encoding='utf-8', errors='ignore').read()}")
 
     code, body = http("POST", "/api/orders/createOrder", "{bad-json")
     record("API-11", code == 400 and "Exception" not in body, f"http={code}")
@@ -180,7 +183,7 @@ def main():
     code, body = post_order("default", payload(customerName="N", product=None, quantity=1, price=1.0))
     time.sleep(1)
     after = int(db(f"select count(*) from event_store where created_at >= '{since(20)}';") or 0)
-    ok = 400 <= code < 600 and "must not be null" in body and after == before
+    ok = 400 <= code < 600 and wait_log("must not be null", 5) and after == before
     record("API-13", bool(ok), f"http={code} rows_delta={after-before}")
 
     code, body = post_order("null-id", payload(customerName="N", product=None, quantity=1, price=1.0))

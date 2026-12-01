@@ -1,0 +1,13 @@
+Run: 2026-12-01_19-51_full-run
+Application commit: 38b4ba8 (event-flow-spring-example)
+Library commit: 137e4ae (event-flow, feature/manual-retry-flag-bridge)
+Jar: target/event-flow-spring-example-0.0.1.jar
+Jar SHA-256: c4d7eb97755c126a5a214cd8d86c37cbc4936b2d4bd5e63790c788c14da0bfba
+Java: 21.0.13.1
+Maven: 3.8.7
+PostgreSQL: postgres:16, localhost:5432, eventflow (local test user)
+MySQL: mysql:latest, localhost:3306, testdb
+MSSQL: mcr.microsoft.com/mssql/server:2019-latest, localhost:1433
+Kafka: localhost:9092, test2 + evf-run-20261201 + evf-run2-20261201 (3 partitions)
+Topics created for this run: evf-run-20261201, evf-run2-20261201
+No destructive cleanup performed for default tables.

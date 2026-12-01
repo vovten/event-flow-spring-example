@@ -250,7 +250,8 @@ def main():
                     break
             time.sleep(1)
         manual_msg = "scheduled for manual retry" in body
-        ok = code == 200 and manual_msg and st.startswith("H") and "5" in st.split("|")[-1] or (code == 200 and st.startswith("H"))
+        ok = (code == 200 and manual_msg and st == "H|4"
+              and "PENDING" not in row and "DEAD|" not in row)
         record("RT-D-10", ok, f"http={code} msg={manual_msg} final={st} row='{row}'")
 
         # RT-D-12: expired lease -> rescheduled PENDING attempt+1 (PROCESSING_TIMEOUT).

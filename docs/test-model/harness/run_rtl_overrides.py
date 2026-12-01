@@ -98,10 +98,11 @@ def run_case(sid, args, requests, expect_calls, expect_status, check_intervals=N
             calls = log_text().count(f"testId={tid} invocation=")
             outcomes.append((code, state, calls))
             last = (eid, tid, state, calls)
-        def expected(value):
-            return value[idx] if isinstance(value, (list, tuple)) else value
-        ok = all(c == 200 and s == expected(expect_status) and n == expected(expect_calls)
-                 for idx, (c, s, n) in enumerate(outcomes))
+        def expected(value, index):
+            return value[index] if isinstance(value, (list, tuple)) else value
+        ok = all(c == 200 and s == expected(expect_status, index)
+                 and n == expected(expect_calls, index)
+                 for index, (c, s, n) in enumerate(outcomes))
         detail = f"outcomes={outcomes}"
         if check_intervals and last:
             tid = last[1]

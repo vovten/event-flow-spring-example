@@ -1,0 +1,15 @@
+PUB-01	PASS	1796142089-p01
+PUB-02	PASS	row=U
+PUB-03	PASS	process_id=d28252b9-2d82-4103-81b9-d03a16e2e6ac
+PUB-04	PASS	{"@class":"io.github.vovten.eventflow.event.Envelope","eventId":"09931add-a058-4721-97b3-af82ae7bf7f
+PUB-05	PASS	2be2200b-d429-4150-af11-8572443e2798|H
+PUB-06	PASS	1796142089-p06
+PUB-07	PASS	kafka=1
+PUB-08	PASS	1796142089-p08
+PUB-09	PASS	kafka=0
+PUB-10	PASS	kafka=1
+PUB-11	PASS	kafka=3
+PUB-12	PASS	kafka=4
+PUB-13	PASS	{"@class":"io.github.vovten.eventflow.event.Envelope","eventId":"4f51e9eb-0447-4733-b195-8d26956a0ab0","processId":null,
+PUB-14	PASS	persisted=0
+PUB-15	PASS	1796142089-p15

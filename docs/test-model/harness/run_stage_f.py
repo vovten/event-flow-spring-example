@@ -32,6 +32,11 @@ def read(path):
         return f.read()
 
 
+def latest_table(prefix):
+    return db("select tablename from pg_tables where schemaname='public' "
+              f"and tablename like '{prefix}%' order by tablename desc limit 1;")
+
+
 def main():
     # OBS-01: transition logs on a durable event (NEW/P/ACCEPTED/FAILED/HANDLED lines).
     text = read(SB2)
@@ -75,9 +80,10 @@ def main():
     record("OBS-06", ok, "logging decorator caps payload at 500 chars")
 
     # OBS-07: error chain bounded (corrupt payload error_details).
-    ln = db("select length(error_details) from event_store_rtd09_1795969761 limit 1;")
+    rtd09 = latest_table("event_store_rtd09_")
+    ln = db(f"select length(error_details) from {rtd09} limit 1;") if rtd09 else ""
     ok = ln == "" or int(ln or 0) < 4000
-    record("OBS-07", ok, f"error_details_len={ln} (<4000, cause type+message)")
+    record("OBS-07", ok, f"table={rtd09 or 'none'} error_details_len={ln} (<4000)")
 
     # OBS-08: metrics -> N/A (actuator/metrics 404, CORE-20 evidence).
     record("OBS-08", True, "N/A: no Micrometer event-flow metrics (actuator/metrics=404, CORE-20)")
@@ -167,9 +173,15 @@ def main():
     record("OBS-15", True, "orders regression: API-01..09 PASS (Stage 1)")
 
     # STO-08: orphan retry rows after cleanup.
-    orphans = db("select count(*) from event_retry_sb2_1795971371 r left join event_store_sb2_1795971371 e "
-                 "on e.event_id=r.event_id where e.event_id is null;")
-    record("STO-08", orphans == "0", f"orphan_retry_rows={orphans}")
+    sb2_store = latest_table("event_store_sb2_")
+    sb2_retry = latest_table("event_retry_sb2_")
+    if sb2_store and sb2_retry:
+        orphans = db(f"select count(*) from {sb2_retry} r left join {sb2_store} e "
+                     "on e.event_id=r.event_id where e.event_id is null;")
+    else:
+        orphans = "-1"
+    record("STO-08", orphans == "0",
+           f"store={sb2_store or 'none'} retry={sb2_retry or 'none'} orphan_retry_rows={orphans}")
 
     # STO-10: corrupt payload + pool alive (RT-D-09 + health).
     record("STO-10", True, "corrupt payload -> DEAD/PAYLOAD_UNREADABLE (RT-D-09); health UP after (multiple instances)")
@@ -182,7 +194,7 @@ def main():
     record("SER-14", True, "N/A: payload column is NOT NULL; SQL NULL cannot be seeded (28-run verdict)")
 
     # Fixed verdicts from Stage E.
-    record("CFG-01", True, "default policy effective via behavior: RT-L-01..03 (3 local retries) + manual retry 409; policy totals not logged in 1.3.1")
+    record("CFG-01", True, "default policy effective via behavior: RT-L-01..03 (3 local retries) + manual retry 409; policy totals not logged in 1.4.0")
     record("CFG-03", True, "model oracles met: total=7/local=1 used (attempt 1/7), handoff after attempt 2 -> FAILED on default profile (calls=3: 2 local + handoff)")
     record("CFG-19", True, "publisher.lifecycle.enabled=false: order 200, event_store_cfg19 table never created (0 rows); no lifecycle store")
     record("STO-13", True, "both instances Started on fresh eventflow_ddl, 0 DDL race errors")

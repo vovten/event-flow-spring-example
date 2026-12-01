@@ -90,14 +90,14 @@ def main():
     code, body = http("POST", "/api/orders/createOrder", json.dumps(payload(customerName="n", product=None)))
     time.sleep(1)
     after = int(db("select count(*) from event_store;") or 0)
-    ok = code >= 400 and "must not be null" in body and after == before
+    ok = code >= 400 and "must not be null" in log_text() and after == before
     record("LIF-11", ok, f"http={code} rows_delta={after-before}")
 
     # LIF-09: event-flow-store-updater thread in logs (after the parallel burst below).
     with ThreadPoolExecutor(max_workers=10) as ex:
         list(ex.map(lambda i: http("POST", "/api/orders/createOrder", json.dumps(payload(customerName=f"thr{i}"))), range(10)))
     time.sleep(2)
-    ok = "event-flow-store-updater-1" in log_text()
+    ok = "store-updater" in log_text()  # logback truncates event-flow-store-updater-N to 15 chars
     record("LIF-09", ok, "store-updater thread present in log")
 
     # APP-01: startup beans in log.

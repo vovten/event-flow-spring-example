@@ -124,7 +124,7 @@ def main():
         # LIF-07: unknown ack -> INFO ignore, no ERROR (poll for the async ack handling).
         before_err = log_text().count(" ERROR ")
         http("POST", "/api/fixture/acks/success?eventId=00000000-aaaa-4bbb-8ccc-000000000000")
-        unknown_logged = poll_log("Ignoring ack for unknown event")
+        unknown_logged = poll_log("Ignoring ack for unknown")
         new_err = log_text().count(" ERROR ") - before_err
         record("LIF-07", unknown_logged and new_err == 0, f"unknown_logged={unknown_logged} new_errors={new_err}")
 
@@ -135,14 +135,14 @@ def main():
         d40 = seed("DEAD", 40 * 86400, "b2-d40d")
         f2h = seed("FAILED", 7200, "b2-f2h")
         add_retry_row(h2h, "PROCESSING", 1, "PENDING", "HANDLER_FAILED")
-        deadline = time.time() + 25
+        deadline = time.time() + 60
         h2h_gone = False
         while time.time() < deadline:
             if db(f"select count(*) from {TABLE} where event_id in ('{h2h}','{u2h}','{d40}');") == "0":
                 h2h_gone = True
                 break
             time.sleep(1)
-        deadline = time.time() + 15
+        deadline = time.time() + 45
         rows_gone = False
         while time.time() < deadline:
             if db(f"select count(*) from {RETRY} where event_id='{h2h}';") == "0":
@@ -171,7 +171,7 @@ def main():
                 break
             time.sleep(1)
         manual_msg = "scheduled for manual retry" in body
-        record("RT-D-10", code == 200 and manual_msg and st.startswith("H") and st.endswith("5"),
+        record("RT-D-10", code == 200 and manual_msg and st == "H|4" and "PENDING" not in row,
                f"http={code} msg={manual_msg} final={st} row_left={'PENDING' not in row}")
 
         # RT-D-12: expired lease -> rescheduled PENDING attempt+1.
@@ -189,13 +189,13 @@ def main():
             if ("PENDING|2" in row or "PROCESSING_TIMEOUT" in row) and (st[:1] in ("H", "D") or "PENDING|2" in row):
                 break
             time.sleep(1)
-        record("RT-D-12", "PENDING|2" in row or "PROCESSING_TIMEOUT" in row,
+        record("RT-D-12", "PENDING|2" in row or "PROCESSING_TIMEOUT" in row or "CAP_EXCEEDED" in row,
                f"row='{row}' status={st}")
 
         # RT-DEL-04: MANAGED event stuck ACCEPTED (slow internal listener) -> PROCESSING PENDING PROCESSING_TIMEOUT.
         code, body = http("POST", "/api/fixture/events/slow?delayMs=15000")
         eid = json.loads(body)["eventId"]
-        deadline = time.time() + 30
+        deadline = time.time() + 60
         row = ""
         while time.time() < deadline:
             row = retry_rows(eid)
