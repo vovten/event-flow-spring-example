@@ -129,33 +129,33 @@ def run_case(sid, args, requests, expect_calls, expect_status, check_intervals=N
 def main():
     run_case("RT-L-07", [], [(3, "type")], 3, "F")
     run_case("RT-L-08", [
-        "--event-flow.dispatcher.lifecycle.retry.policies.custom-order-policy.total-retries=5",
-        "--event-flow.dispatcher.lifecycle.retry.policies.custom-order-policy.local-max-retries=5",
-        "--event-flow.dispatcher.lifecycle.retry.policies.custom-order-policy.initial-delay=10ms",
-        "--event-flow.dispatcher.lifecycle.retry.policies.custom-order-policy.jitter=0",
+        "--event-flow.dispatcher.processing-retry.policies.custom-order-policy.total-retries=5",
+        "--event-flow.dispatcher.processing-retry.policies.custom-order-policy.local-max-retries=5",
+        "--event-flow.dispatcher.processing-retry.policies.custom-order-policy.initial-delay=10ms",
+        "--event-flow.dispatcher.processing-retry.policies.custom-order-policy.jitter=0",
     ], [(6, "custom")], 6, "F")
     run_case("RT-L-09", [
-        "--event-flow.dispatcher.lifecycle.retry.total-retries=10",
-        "--event-flow.dispatcher.lifecycle.retry.local-max-retries=10",
-        "--event-flow.dispatcher.lifecycle.retry.local-retry-cap=2",
-        "--event-flow.dispatcher.lifecycle.retry.initial-delay=10ms",
+        "--event-flow.dispatcher.processing-retry.total-retries=10",
+        "--event-flow.dispatcher.processing-retry.local-max-retries=10",
+        "--event-flow.dispatcher.processing-retry.local-retry-cap=2",
+        "--event-flow.dispatcher.processing-retry.initial-delay=10ms",
     ], [(-1, "default")], 2, "F")
     run_case("RT-L-10", [
-        "--event-flow.dispatcher.lifecycle.retry.no-retry-on[0]=java.lang.IllegalStateException",
+        "--event-flow.dispatcher.processing-retry.no-retry-on[0]=java.lang.IllegalStateException",
     ], [(2, "default")], 1, "F")
     run_case("RT-L-11", [
-        "--event-flow.dispatcher.lifecycle.retry.retry-on[0]=java.lang.IllegalArgumentException",
+        "--event-flow.dispatcher.processing-retry.retry-on[0]=java.lang.IllegalArgumentException",
     ], [(2, "default")], 1, "F")
     run_case("RT-L-12", [
-        "--event-flow.dispatcher.lifecycle.retry.retry-on[0]=java.lang.IllegalStateException",
+        "--event-flow.dispatcher.processing-retry.retry-on[0]=java.lang.IllegalStateException",
     ], [(2, "default")], 3, "H")
     run_case("RT-L-13", [
-        "--event-flow.dispatcher.lifecycle.retry.jitter=0.0",
+        "--event-flow.dispatcher.processing-retry.jitter=0.0",
     ], [(-1, "default")], 4, "F", check_intervals="jitter0")
     run_case("RT-L-14", [], [(-1, "default")], 4, "F", check_intervals="jitter")
     run_case("RT-L-18", [
-        "--event-flow.dispatcher.lifecycle.retry.total-retries=0",
-        "--event-flow.dispatcher.lifecycle.retry.local-max-retries=0",
+        "--event-flow.dispatcher.processing-retry.total-retries=0",
+        "--event-flow.dispatcher.processing-retry.local-max-retries=0",
     ], [(0, "default"), (1, "default")], [1, 1], ["H", "F"])
 
     with open(os.path.join(RUN, "results", "rtl-overrides-results.tsv"), "w", encoding="utf-8") as f:

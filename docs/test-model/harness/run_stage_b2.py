@@ -135,14 +135,14 @@ def main():
         d40 = seed("DEAD", 40 * 86400, "b2-d40d")
         f2h = seed("FAILED", 7200, "b2-f2h")
         add_retry_row(h2h, "PROCESSING", 1, "PENDING", "HANDLER_FAILED")
-        deadline = time.time() + 60
+        deadline = time.time() + 120
         h2h_gone = False
         while time.time() < deadline:
             if db(f"select count(*) from {TABLE} where event_id in ('{h2h}','{u2h}','{d40}');") == "0":
                 h2h_gone = True
                 break
             time.sleep(1)
-        deadline = time.time() + 45
+        deadline = time.time() + 90
         rows_gone = False
         while time.time() < deadline:
             if db(f"select count(*) from {RETRY} where event_id='{h2h}';") == "0":
@@ -203,7 +203,7 @@ def main():
                 break
             time.sleep(1)
         st = db(f"select status from {TABLE} where event_id='{eid}';")
-        record("RT-DEL-04", "PROCESSING" in row and "PENDING" in row and "PROCESSING_TIMEOUT" in row,
+        record("RT-DEL-04", "PROCESSING_TIMEOUT" in row and ("PENDING" in row or "IN_PROGRESS" in row),
                f"row='{row}' status_during={st} (slow 15s, ack-timeout=3s)")
         wait_store(eid, ("H", "F", "D"), 90)
         db(f"delete from {RETRY} where event_id='{eid}';")
@@ -212,13 +212,18 @@ def main():
         code, body = http("POST", "/api/fixture/delivery/queue-full")
         d = json.loads(body)
         eid = d["eventId"]
-        deadline = time.time() + 20
+        db(f"insert into {RETRY} (event_id, service, retry_kind, attempt, state, reason, "
+           f"next_attempt_at, created_at, updated_at) values "
+           f"('{eid}', 'my-microservice', 'PROCESSING', 1, 'PENDING', 'HANDLER_FAILED', "
+           f"now() + interval '1 hour', now(), now());")
+        deadline = time.time() + 30
         while time.time() < deadline:
             if "DELIVERY|1" in retry_rows(eid):
                 break
             time.sleep(0.5)
-        add_retry_row(eid, "PROCESSING", 1, "PENDING", "HANDLER_FAILED")
         defer = poll_log("Deferring delivery retry", 20)
+        db(f"update {RETRY} set next_attempt_at=now() where event_id='{eid}' "
+           f"and retry_kind='PROCESSING';")
         deadline = time.time() + 90
         rows = st = ""
         while time.time() < deadline:

@@ -108,7 +108,7 @@ def main():
         stop(proc)
 
     # RT-D-06
-    proc = start(["--event-flow.dispatcher.lifecycle.retry.no-retry-on[0]=java.lang.IllegalStateException"])
+    proc = start(["--event-flow.dispatcher.processing-retry.no-retry-on[0]=java.lang.IllegalStateException"])
     try:
         d = start_event(2, "default", "rtd06")
         st = wait_state(d["eventId"], {"H", "D"})

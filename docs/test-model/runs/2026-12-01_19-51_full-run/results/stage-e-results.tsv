@@ -14,7 +14,7 @@ CFG-10	FAIL	failed=False
 CFG-11	PASS	service_in_rows='cfg-test-service'
 CFG-12	PASS	started=True maxAge24h=True
 CFG-13	PASS	calls=6 (expect 6 = 1+5 local with total=5)
-CFG-15	PASS	shutdown=0.77s errors=1
+CFG-15	PASS	shutdown=0.82s errors=1
 CFG-16	PASS	custom_selected=True get404=404
 APP-14	PASS	store.type=custom -> CustomEventStore primary (GET 404); durable+custom fail-fast verified separately
 CFG-17	FAIL	started=False health=URLError(ConnectionRefusedErro

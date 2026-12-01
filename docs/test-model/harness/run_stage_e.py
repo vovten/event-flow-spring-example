@@ -99,12 +99,12 @@ def main():
 
     # CFG-03: CLI override local-max-retries=1 -> FAILED after 2 calls (default: no durable handoff).
     proc, text, failed = launch([
-        "--event-flow.dispatcher.lifecycle.retry.total-retries=7",
-        "--event-flow.dispatcher.lifecycle.retry.local-max-retries=1",
-        "--event-flow.dispatcher.lifecycle.retry.initial-delay=100ms",
+        "--event-flow.dispatcher.processing-retry.total-retries=7",
+        "--event-flow.dispatcher.processing-retry.local-max-retries=1",
+        "--event-flow.dispatcher.processing-retry.initial-delay=100ms",
         "--event-flow.publisher.lifecycle.store.table-name=event_store_cfg03",
         "--event-flow.publisher.lifecycle.retry.table-name=event_retry_cfg03",
-        "--event-flow.dispatcher.lifecycle.retry.jitter=0.0",
+        "--event-flow.dispatcher.processing-retry.jitter=0.0",
     ], "cfg-03.log")
     code, body = http("POST", "/api/retry-tests?failures=2&policy=default&message=cfg03", port=PORT)
     d = json.loads(body) if code == 200 else {}
@@ -122,12 +122,12 @@ def main():
 
     # CFG-05: invalid retry policy values -> fail-fast.
     variants = [
-        ("CFG-05a", ["--event-flow.dispatcher.lifecycle.retry.initial-delay=-1s"], "initialDelay"),
-        ("CFG-05b", ["--event-flow.dispatcher.lifecycle.retry.multiplier=0"], "multiplier"),
-        ("CFG-05c", ["--event-flow.dispatcher.lifecycle.retry.multiplier=-2"], "multiplier"),
-        ("CFG-05d", ["--event-flow.dispatcher.lifecycle.retry.initial-delay=2s",
-                     "--event-flow.dispatcher.lifecycle.retry.max-delay=1s"], "max"),
-        ("CFG-05e", ["--event-flow.dispatcher.lifecycle.retry.jitter=1.5"], "jitter"),
+        ("CFG-05a", ["--event-flow.dispatcher.processing-retry.initial-delay=-1s"], "initialDelay"),
+        ("CFG-05b", ["--event-flow.dispatcher.processing-retry.multiplier=0"], "multiplier"),
+        ("CFG-05c", ["--event-flow.dispatcher.processing-retry.multiplier=-2"], "multiplier"),
+        ("CFG-05d", ["--event-flow.dispatcher.processing-retry.initial-delay=2s",
+                     "--event-flow.dispatcher.processing-retry.max-delay=1s"], "max"),
+        ("CFG-05e", ["--event-flow.dispatcher.processing-retry.jitter=1.5"], "jitter"),
         ("CFG-05f", ["--event-flow.publisher.lifecycle.retry.ack-timeout=0s"], "ack"),
     ]
     detail05 = []
@@ -194,10 +194,10 @@ def main():
 
     # CFG-13: precedence CLI 5 vs yml 3.
     proc, text, failed = launch([
-        "--event-flow.dispatcher.lifecycle.retry.total-retries=5",
-        "--event-flow.dispatcher.lifecycle.retry.local-max-retries=5",
-        "--event-flow.dispatcher.lifecycle.retry.initial-delay=10ms",
-        "--event-flow.dispatcher.lifecycle.retry.jitter=0.0",
+        "--event-flow.dispatcher.processing-retry.total-retries=5",
+        "--event-flow.dispatcher.processing-retry.local-max-retries=5",
+        "--event-flow.dispatcher.processing-retry.initial-delay=10ms",
+        "--event-flow.dispatcher.processing-retry.jitter=0.0",
         "--event-flow.publisher.lifecycle.store.table-name=event_store_cfg13",
         "--event-flow.publisher.lifecycle.retry.table-name=event_retry_cfg13",
     ], "cfg-13.log")
@@ -278,7 +278,7 @@ def main():
     # CFG-20: dispatcher.lifecycle.enabled=false -> listener runs, status P.
     proc, text, failed = launch([
         "--event-flow.dispatcher.lifecycle.enabled=false",
-        "--event-flow.dispatcher.lifecycle.retry.enabled=false",
+        "--event-flow.dispatcher.processing-retry.enabled=false",
         "--event-flow.publisher.lifecycle.store.table-name=event_store_cfg20",
         "--event-flow.publisher.lifecycle.retry.table-name=event_retry_cfg20",
     ], "cfg-20.log")

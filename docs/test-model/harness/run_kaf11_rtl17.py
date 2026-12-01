@@ -38,8 +38,8 @@ def main():
            "--spring.config.additional-location=file:/tmp/evf-isolated.yaml",
            "--event-flow.publisher.lifecycle.store.table-name=event_store_kaf11_" + TS,
            "--event-flow.publisher.lifecycle.retry.table-name=event_retry_kaf11_" + TS,
-           "--event-flow.dispatcher.lifecycle.retry.initial-delay=2s",
-           "--event-flow.dispatcher.lifecycle.retry.jitter=0.0",
+           "--event-flow.dispatcher.processing-retry.initial-delay=2s",
+           "--event-flow.dispatcher.processing-retry.jitter=0.0",
            "--logging.level.io.github.vovten.eventflow=DEBUG",
            f"--logging.file.name={log}"]
     proc = subprocess.Popen(cmd, cwd=".", stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT,

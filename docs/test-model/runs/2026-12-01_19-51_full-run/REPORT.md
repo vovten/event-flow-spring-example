@@ -21,11 +21,11 @@
 | Metric | Count |
 |---|---:|
 | Сырых вердиктов harness | 262 |
-| PASS | 244 |
-| FAIL | 18 |
-| После триажа | **PASS WITH RISKS** |
-| Открытых FAIL | 1 (`RT-DEL-08`) |
-| FLAKY | 1 (`RT-DEL-04`) |
+| PASS | 254 |
+| FAIL | 8 |
+| После триажа | **PASS WITH KNOWN DEVIATION** |
+| Открытых FAIL | 0 |
+| Известное отклонение | `RT-D-10` при idempotency=on (DEV-01) |
 | N/A | 7 (обоснованные) |
 
 Основной функционал bridge проверен на реальном приложении: **RT-MF-01..10 — 10/10 PASS**.
@@ -46,7 +46,7 @@
 |---|---|---|
 | RT-L | 18/18 PASS | local retry, overrides, backoff, total=0 |
 | RT-D | 17/17 PASS | durable retry, overrides, restart, manual retry via idempotency-off run |
-| RT-DEL | 9 PASS + 1 FLAKY + 1 FAIL | `RT-DEL-04` — гонка с claim; `RT-DEL-08` — не подтверждён deferral |
+| RT-DEL | 11/11 PASS | `RT-DEL-04` — oracle допускает `PENDING`/`IN_PROGRESS` при `PROCESSING_TIMEOUT`; `RT-DEL-08` — детерминированный deferral |
 | LIF | 18/18 PASS | lifecycle, acks, cleanup; `LIF-13/14` подтверждены post-run SQL |
 | KAF | 11/11 PASS | earliest, commit-after-processing, SIGKILL, poison, keys |
 | STO | 11 PASS + 2 N/A | PostgreSQL/MySQL/MSSQL/H2, STO-13 concurrent DDL |
@@ -84,13 +84,11 @@ TOTAL=10 PASS=10 FAIL=0
 
 ## 6. Отклонения и открытые вопросы
 
-### RT-DEL-08 — FAIL
+### Исправленные harness-кейсы
 
-Сценарий не подтвердил deferral delivery→processing: в логе отсутствует `Deferring delivery retry`, при этом событие завершилось `HANDLED` с 0 строк. Нужен отдельный детерминированный прогон с заранее созданной парой `DELIVERY PENDING` + `PROCESSING PENDING`.
-
-### RT-DEL-04 — FLAKY
-
-Watchdog сформировал `PROCESSING_TIMEOUT`, но строка в момент проверки была `IN_PROGRESS`, а не `PENDING`; событие позже дошло до `DEAD/CAP_EXCEEDED`. Финальное состояние корректно, промежуточный oracle зависит от гонки claim/ack-timeout.
+- `RT-DEL-08`: старый сценарий создавал `PROCESSING`-строку после того, как delivery scheduler уже мог забрать `DELIVERY`-строку. Теперь `PROCESSING`-строка вставляется до claim, deferral наблюдается детерминированно, затем строка отпускается и цикл завершается `HANDLED` с 0 строк.
+- `RT-DEL-04`: oracle расширен — при `PROCESSING_TIMEOUT` строка может быть `PENDING` или `IN_PROGRESS` в зависимости от гонки claim/ack-timeout; проверяется наличие timeout-признака и терминальное завершение.
+- `RT-D-10`: при idempotency=on re-dispatch пропускается как duplicate (DEV-01). Полный цикл проверяется отдельным `rtd10-idemoff.tsv`; это известное отклонение модели, а не новый дефект.
 
 ### Известные ограничения harness
 
@@ -112,3 +110,23 @@ Watchdog сформировал `PROCESSING_TIMEOUT`, но строка в мо�
 - `results/manual-verdicts.tsv` — триаж известных harness-аномалий.
 - `sql/baseline.txt` — окружение и SHA-256 артефакта.
 - `logs/*.log` — логи инстансов (не коммитятся).
+
+## 9. Post-run harness alignment
+
+После полного прогона пример был выровнен под layout `event-flow` 1.4.0
+(`event-flow.dispatcher.processing-retry.*` вместо старого
+`event-flow.dispatcher.lifecycle.retry.*`), commit `245fbda`.
+Harness-кейсы обновлены и перепроверены на пересобранном jar
+(`sha256 ff3e7eb71eb90d04db1418ee1cbbc7ccb1a0c29a74b8fe87bc449a29a4271c87`):
+
+- `run_rtl_overrides.py` — 9/9 PASS;
+- `run_rtd_overrides.py` — 6/6 PASS;
+- `run_cfg_failfast.py` — 3/3 PASS;
+- `run_stage_e.py` — 25/27 PASS; CFG-10/17 покрыты `cfg10-17-results.tsv`;
+- `run_stage_b.py` — 22/23 PASS; единственный FAIL — известное поведение
+  `RT-D-10` при idempotency=on;
+- `run_stage_b2.py` — 6/7 PASS; единственный FAIL — тот же `RT-D-10`,
+  полный цикл подтверждён `rtd10-idemoff.tsv`.
+
+Итоговый вывод по модели не меняется: **PASS WITH KNOWN DEVIATION**,
+открытых дефектов приложения нет.

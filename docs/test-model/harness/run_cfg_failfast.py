@@ -40,8 +40,8 @@ def start_expect_failure(sid, port, args, needle):
 def main():
     start_expect_failure(
         "CFG-04", 8091,
-        ["--event-flow.dispatcher.lifecycle.retry.total-retries=1",
-         "--event-flow.dispatcher.lifecycle.retry.local-max-retries=2"],
+        ["--event-flow.dispatcher.processing-retry.total-retries=1",
+         "--event-flow.dispatcher.processing-retry.local-max-retries=2"],
         "local")
     start_expect_failure(
         "CFG-09", 8092,
