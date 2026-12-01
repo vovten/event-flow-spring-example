@@ -203,7 +203,7 @@ Run:
 ```bash
 java -jar target/event-flow-spring-example-0.0.1.jar \
   --spring.profiles.active=durable \
-  --event-flow.dispatcher.lifecycle.retry.no-retry-on[0]=java.lang.IllegalStateException
+  --event-flow.dispatcher.processing-retry.no-retry-on[0]=java.lang.IllegalStateException
 ```
 
 ```bash

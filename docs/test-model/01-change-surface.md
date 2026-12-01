@@ -142,8 +142,8 @@ A single eventId can have both rows. Delivery yields to processing (`processingO
 ### 5.2. Configuration contracts
 
 - `event-flow.publisher.lifecycle.retry.*` — publisher-side durable retry.
-- `event-flow.dispatcher.lifecycle.retry.*` — listener-side policy.
-- `event-flow.dispatcher.lifecycle.retry.policies.*` — named overrides.
+- `event-flow.dispatcher.processing-retry.*` — listener-side policy.
+- `event-flow.dispatcher.processing-retry.policies.*` — named overrides.
 - `event-flow.publisher.lifecycle.store.table-name` — `event_store`.
 - `event-flow.publisher.lifecycle.retry.table-name` — `event_retry`.
 - `event-flow.dispatcher.idempotent.*` — TTL/cache.

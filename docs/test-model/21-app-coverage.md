@@ -122,7 +122,7 @@ Every leaf runtime configuration key has a scenario or an explicit mark.
 | `dispatcher.logging.enabled` | `OBS-13` |
 | `dispatcher.logging.log-levels.*` | `OBS-13` |
 | `dispatcher.lifecycle.enabled` | `CFG-20` |
-| `dispatcher.lifecycle.retry.enabled` | `CFG-20`, `RT-L-01` |
+| `dispatcher.processing-retry.enabled` | `CFG-20`, `RT-L-01` |
 | `...retry.local-retry-cap` | `RT-L-09` |
 | `...retry.local-max-retries` | `RT-L-02`, `CFG-02` (`0`) |
 | `...retry.total-retries` | `RT-L-02`, `CFG-02` (`4`) |

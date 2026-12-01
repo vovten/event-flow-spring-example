@@ -2,7 +2,7 @@ package io.github.vovten.eventflow.example.retry;
 
 import io.github.vovten.eventflow.EventListener;
 import io.github.vovten.eventflow.example.event.RetryDemoEvent;
-import io.github.vovten.eventflow.retry.RetryPolicy;
+import io.github.vovten.eventflow.retry.policy.RetryPolicy;
 import org.springframework.stereotype.Component;
 
 /**
@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
  * A method-level {@code @RetryPolicy} both declares the named policy and binds
  * it to the annotated listener. The policy can still be tuned from
  * {@code application.yaml} through
- * {@code event-flow.dispatcher.lifecycle.retry.policies.retry-demo-method.*}.
+ * {@code event-flow.dispatcher.processing-retry.policies.retry-demo-method.*}.
  */
 @Component
 public class MethodPolicyRetryDemoListener {

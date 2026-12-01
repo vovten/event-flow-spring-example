@@ -71,27 +71,27 @@ event-flow:
         DomainOrderEvent: ERROR
     lifecycle:
       enabled: true
-      # Dispatcher-side processing retry policy.
-      # Default profile: all retries are local (total-retries == local-max-retries).
-      retry:
-        enabled: true
-        local-retry-cap: 10
-        local-max-retries: 3
-        total-retries: 3
-        initial-delay: 1s
-        multiplier: 2.0
-        max-delay: 10s
-        jitter: 0.2
-        # Custom named policy declared with @RetryPolicy and referenced through
-        # @EventListener(retryPolicy = "custom-order-policy").
-        policies:
-          custom-order-policy:
-            total-retries: 5
-            local-max-retries: 2
-            initial-delay: 500ms
-            multiplier: 1.5
-            max-delay: 4s
-            jitter: 0.0
+    # Dispatcher-side processing retry policy.
+    # Default profile: all retries are local (total-retries == local-max-retries).
+    processing-retry:
+      enabled: true
+      local-retry-cap: 10
+      local-max-retries: 3
+      total-retries: 3
+      initial-delay: 1s
+      multiplier: 2.0
+      max-delay: 10s
+      jitter: 0.2
+      # Custom named policy declared with @RetryPolicy and referenced through
+      # @EventListener(retryPolicy = "custom-order-policy").
+      policies:
+        custom-order-policy:
+          total-retries: 5
+          local-max-retries: 2
+          initial-delay: 500ms
+          multiplier: 1.5
+          max-delay: 4s
+          jitter: 0.0
     transports:
       - name: local-queue
       - name: kafka

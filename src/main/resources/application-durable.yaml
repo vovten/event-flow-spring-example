@@ -24,12 +24,11 @@ event-flow:
           default-delay: 2s
           max-delay: 10s
   dispatcher:
-    lifecycle:
-      retry:
-        enabled: true
-        total-retries: 4
-        local-max-retries: 0
-        initial-delay: 2s
-        multiplier: 2.0
-        max-delay: 10s
-        jitter: 0.2
+    processing-retry:
+      enabled: true
+      total-retries: 4
+      local-max-retries: 0
+      initial-delay: 2s
+      multiplier: 2.0
+      max-delay: 10s
+      jitter: 0.2

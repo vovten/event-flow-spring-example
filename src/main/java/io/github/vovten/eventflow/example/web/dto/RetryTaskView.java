@@ -1,6 +1,6 @@
 package io.github.vovten.eventflow.example.web.dto;
 
-import io.github.vovten.eventflow.lifecycle.retry.RetryTask;
+import io.github.vovten.eventflow.lifecycle.retry.store.RetryTask;
 
 import java.time.Instant;
 

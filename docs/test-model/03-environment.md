@@ -190,8 +190,8 @@ java -jar target/event-flow-spring-example-0.0.1.jar \
   --spring.profiles.active=durable \
   --event-flow.publisher.lifecycle.retry.interval=1s \
   --event-flow.publisher.lifecycle.retry.ack-timeout=3s \
-  --event-flow.dispatcher.lifecycle.retry.initial-delay=100ms \
-  --event-flow.dispatcher.lifecycle.retry.jitter=0.0
+  --event-flow.dispatcher.processing-retry.initial-delay=100ms \
+  --event-flow.dispatcher.processing-retry.jitter=0.0
 ```
 
 ### 5.4. Debug logs
@@ -233,28 +233,28 @@ Spring Boot accepts overrides via `--key=value`.
 ### 6.1. Policies
 
 ```bash
---event-flow.dispatcher.lifecycle.retry.total-retries=5
---event-flow.dispatcher.lifecycle.retry.local-max-retries=2
---event-flow.dispatcher.lifecycle.retry.local-retry-cap=10
---event-flow.dispatcher.lifecycle.retry.initial-delay=500ms
---event-flow.dispatcher.lifecycle.retry.multiplier=1.5
---event-flow.dispatcher.lifecycle.retry.max-delay=4s
---event-flow.dispatcher.lifecycle.retry.jitter=0.0
+--event-flow.dispatcher.processing-retry.total-retries=5
+--event-flow.dispatcher.processing-retry.local-max-retries=2
+--event-flow.dispatcher.processing-retry.local-retry-cap=10
+--event-flow.dispatcher.processing-retry.initial-delay=500ms
+--event-flow.dispatcher.processing-retry.multiplier=1.5
+--event-flow.dispatcher.processing-retry.max-delay=4s
+--event-flow.dispatcher.processing-retry.jitter=0.0
 ```
 
 ### 6.2. Named policy
 
 ```bash
---event-flow.dispatcher.lifecycle.retry.policies.custom-order-policy.total-retries=3
---event-flow.dispatcher.lifecycle.retry.policies.custom-order-policy.local-max-retries=0
---event-flow.dispatcher.lifecycle.retry.policies.custom-order-policy.initial-delay=0ms
+--event-flow.dispatcher.processing-retry.policies.custom-order-policy.total-retries=3
+--event-flow.dispatcher.processing-retry.policies.custom-order-policy.local-max-retries=0
+--event-flow.dispatcher.processing-retry.policies.custom-order-policy.initial-delay=0ms
 ```
 
 ### 6.3. Exception filters
 
 ```bash
---event-flow.dispatcher.lifecycle.retry.no-retry-on[0]=java.lang.IllegalStateException
---event-flow.dispatcher.lifecycle.retry.retry-on[0]=java.lang.IllegalStateException
+--event-flow.dispatcher.processing-retry.no-retry-on[0]=java.lang.IllegalStateException
+--event-flow.dispatcher.processing-retry.retry-on[0]=java.lang.IllegalStateException
 ```
 
 ### 6.4. Durable

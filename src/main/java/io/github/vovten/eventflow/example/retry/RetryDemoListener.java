@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Retry-demo listener that uses the <b>configured default policy</b>
- * ({@code event-flow.dispatcher.lifecycle.retry.*}).
+ * ({@code event-flow.dispatcher.processing-retry.*}).
  * <p>
  * For annotation-based policies see {@link MethodPolicyRetryDemoListener} and
  * {@link TypePolicyRetryDemoListener}.

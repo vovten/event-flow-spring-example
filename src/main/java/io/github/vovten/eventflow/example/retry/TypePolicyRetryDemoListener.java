@@ -2,7 +2,7 @@ package io.github.vovten.eventflow.example.retry;
 
 import io.github.vovten.eventflow.EventListener;
 import io.github.vovten.eventflow.example.event.RetryDemoEvent;
-import io.github.vovten.eventflow.retry.RetryPolicy;
+import io.github.vovten.eventflow.retry.policy.RetryPolicy;
 import org.springframework.stereotype.Component;
 
 /**
@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
  * policy is defined in a dedicated holder class.
  * <p>
  * The policy can be tuned from {@code application.yaml} through
- * {@code event-flow.dispatcher.lifecycle.retry.policies.retry-demo-type.*}.
+ * {@code event-flow.dispatcher.processing-retry.policies.retry-demo-type.*}.
  */
 @RetryPolicy(
         name = "retry-demo-type",

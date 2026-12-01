@@ -206,10 +206,10 @@ Run with override:
 
 ```bash
 java -jar target/event-flow-spring-example-0.0.1.jar \
-  --event-flow.dispatcher.lifecycle.retry.policies.custom-order-policy.total-retries=5 \
-  --event-flow.dispatcher.lifecycle.retry.policies.custom-order-policy.local-max-retries=5 \
-  --event-flow.dispatcher.lifecycle.retry.policies.custom-order-policy.initial-delay=10ms \
-  --event-flow.dispatcher.lifecycle.retry.policies.custom-order-policy.jitter=0
+  --event-flow.dispatcher.processing-retry.policies.custom-order-policy.total-retries=5 \
+  --event-flow.dispatcher.processing-retry.policies.custom-order-policy.local-max-retries=5 \
+  --event-flow.dispatcher.processing-retry.policies.custom-order-policy.initial-delay=10ms \
+  --event-flow.dispatcher.processing-retry.policies.custom-order-policy.jitter=0
 ```
 
 ```bash
@@ -231,10 +231,10 @@ Note: `failures=5` would succeed on the 6th attempt (`HANDLED`), so `failures=6`
 
 ```bash
 java -jar target/event-flow-spring-example-0.0.1.jar \
-  --event-flow.dispatcher.lifecycle.retry.total-retries=10 \
-  --event-flow.dispatcher.lifecycle.retry.local-max-retries=10 \
-  --event-flow.dispatcher.lifecycle.retry.local-retry-cap=2 \
-  --event-flow.dispatcher.lifecycle.retry.initial-delay=10ms
+  --event-flow.dispatcher.processing-retry.total-retries=10 \
+  --event-flow.dispatcher.processing-retry.local-max-retries=10 \
+  --event-flow.dispatcher.processing-retry.local-retry-cap=2 \
+  --event-flow.dispatcher.processing-retry.initial-delay=10ms
 ```
 
 ```bash
@@ -253,7 +253,7 @@ curl -s -X POST 'http://localhost:8080/api/retry-tests?failures=-1&policy=defaul
 
 ```bash
 java -jar target/event-flow-spring-example-0.0.1.jar \
-  --event-flow.dispatcher.lifecycle.retry.no-retry-on[0]=java.lang.IllegalStateException
+  --event-flow.dispatcher.processing-retry.no-retry-on[0]=java.lang.IllegalStateException
 ```
 
 ```bash
@@ -273,7 +273,7 @@ curl -s -X POST 'http://localhost:8080/api/retry-tests?failures=2&policy=default
 
 ```bash
 java -jar target/event-flow-spring-example-0.0.1.jar \
-  --event-flow.dispatcher.lifecycle.retry.retry-on[0]=java.lang.IllegalArgumentException
+  --event-flow.dispatcher.processing-retry.retry-on[0]=java.lang.IllegalArgumentException
 ```
 
 `failures=2` → 1 call, `FAILED`, `retryable=false`.
@@ -284,7 +284,7 @@ java -jar target/event-flow-spring-example-0.0.1.jar \
 
 ```bash
 java -jar target/event-flow-spring-example-0.0.1.jar \
-  --event-flow.dispatcher.lifecycle.retry.retry-on[0]=java.lang.IllegalStateException
+  --event-flow.dispatcher.processing-retry.retry-on[0]=java.lang.IllegalStateException
 ```
 
 `failures=2` → 3 calls, `HANDLED`.
@@ -295,7 +295,7 @@ java -jar target/event-flow-spring-example-0.0.1.jar \
 
 ```bash
 java -jar target/event-flow-spring-example-0.0.1.jar \
-  --event-flow.dispatcher.lifecycle.retry.jitter=0.0
+  --event-flow.dispatcher.processing-retry.jitter=0.0
 ```
 
 `failures=-1` default.
@@ -367,8 +367,8 @@ Duplicates `LIF-02` at the dispatcher level. If `SuccessAck` is present before `
 Run with:
 
 ```bash
---event-flow.dispatcher.lifecycle.retry.total-retries=0
---event-flow.dispatcher.lifecycle.retry.local-max-retries=0
+--event-flow.dispatcher.processing-retry.total-retries=0
+--event-flow.dispatcher.processing-retry.local-max-retries=0
 ```
 
 ```bash

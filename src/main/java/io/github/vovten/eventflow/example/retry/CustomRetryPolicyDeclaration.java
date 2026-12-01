@@ -1,6 +1,6 @@
 package io.github.vovten.eventflow.example.retry;
 
-import io.github.vovten.eventflow.retry.RetryPolicy;
+import io.github.vovten.eventflow.retry.policy.RetryPolicy;
 import org.springframework.stereotype.Component;
 
 /**
