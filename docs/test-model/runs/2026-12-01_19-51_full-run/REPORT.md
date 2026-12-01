@@ -21,8 +21,8 @@
 | Metric | Count |
 |---|---:|
 | Сырых вердиктов harness | 262 |
-| PASS | 240 |
-| FAIL | 22 |
+| PASS | 244 |
+| FAIL | 18 |
 | После триажа | **PASS WITH RISKS** |
 | Открытых FAIL | 1 (`RT-DEL-08`) |
 | FLAKY | 1 (`RT-DEL-04`) |
