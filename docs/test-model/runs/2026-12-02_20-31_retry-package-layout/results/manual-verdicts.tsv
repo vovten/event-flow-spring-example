@@ -1,0 +1,5 @@
+RT-D-10	PASS	stage-b/stage-b2 with idempotency ON ends A/D because the re-dispatch is skipped as a duplicate (known DEV-01). Full cycle is proven by rtd10-idemoff.tsv: N|4 -> PENDING attempt 1 -> H|4, no row.
+CFG-10	PASS	cfg10-17-results.tsv: unknown serializer via transport YAML fails fast with the missing serializer name.
+CFG-17	PASS	cfg10-17-results.tsv: listener package without listeners starts and /actuator/health is UP.
+OBS-04	PASS	obs-fixups-results.tsv: all ERROR lines belong to intentional dead-letter/publish-failure scenarios; 0 ERROR in the 30-event normal burst.
+OBS-13	PASS	obs-fixups-results.tsv: INFO profile produced 0 DEBUG lines and 3 INFO transition lines.
