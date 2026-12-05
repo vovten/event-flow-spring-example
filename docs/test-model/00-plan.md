@@ -1,7 +1,7 @@
 # Test model plan for event-flow 2.0.0
 
 **Date:** 2026-11-16
-**Updated:** 2026-12-05 — transactional outbox (`OUT-*`); 2026-12-01 — manual retry flag bridge (`RT-MF-*`)
+**Updated:** 2026-12-05 — dispatcher backpressure (`BP-*`, `BP-KAF-*`), transactional outbox (`OUT-*`); 2026-12-01 — manual retry flag bridge (`RT-MF-*`)
 **Library under test:** `event-flow` 2.0.0 (`OUT-*` transactional outbox; the rest of the model was authored against 1.4.0 and remains valid)
 **Verifying application:** `event-flow-spring-example` 0.0.1
 **Base branch:** `main`
@@ -77,6 +77,7 @@ For backoff verification, a tolerance is allowed: the actual interval falls with
 
 - processing retry: local, durable, mixed, budgets, backoff, jitter, cap;
 - transactional outbox: commit/rollback atomicity, after-commit dispatch, `NEW` crash recovery, fresh-`NEW` timeout, outbox/legacy wiring;
+- dispatcher backpressure: `DispatchOrigin` (`TRANSPORT`/`INTERNAL`), `BLOCK`/`REJECT`, queue-full to the publisher, `limit=0` compatibility;
 - delivery retry: publish failure, accepted ack, watchdog, lease expiration, cap;
 - ack/lifecycle: `AcceptedAck`, `SuccessAck`, `FailureAck`, `NoHandlerAck`, stale/duplicate acks;
 - `event_store`/`event_retry`: status transitions, transactionality, cleanup, manual retry;
@@ -120,6 +121,7 @@ For backoff verification, a tolerance is allowed: the actual interval falls with
 | Durable delivery retry | P0 | `RT-DEL-*` | PERSISTED without retry, eternal PUBLISHED, lost DELIVERY row |
 | Manual retry flag bridge | P0 | `RT-MF-*` | flag not consumed, duplicate rows, retry_count growth, wrong domain |
 | Transactional outbox | P0 | `OUT-*` | event lost on crash, non-atomic persist, premature `NEW` recovery, legacy regression |
+| Dispatcher backpressure | P0/P1 | `BP-*`, `BP-KAF-*` | no backpressure to the source, unbounded task pile, queue-full invisible, Kafka pause/rebalance, retry amplification under overload |
 | Lifecycle/acks/store | P0 | `LIF-*` | stale ack, wrong status, non-atomicity |
 | Kafka | P0 | `KAF-*` | at-most-once, lost backlog, poison pill |
 | Store/DDL | P0/P1 | `STO-*` | schema race, cross-schema, wrong type |
@@ -165,7 +167,7 @@ For backoff verification, a tolerance is allowed: the actual interval falls with
 
 ### Phase 2. Retry and lifecycle (PostgreSQL)
 
-Full run of `RT-L-*`, `RT-D-*`, `RT-DEL-*`, `RT-MF-*`, `LIF-*`, `OUT-*` (outbox on PostgreSQL: crash window and watchdog recovery).
+Full run of `RT-L-*`, `RT-D-*`, `RT-DEL-*`, `RT-MF-*`, `LIF-*`, `OUT-*` (outbox on PostgreSQL: crash window and watchdog recovery), `BP-*` (dispatcher backpressure on local-queue), `BP-KAF-*` (Kafka pause/resume and REJECT).
 
 **Gate 2:** no P0 scenarios in FAIL status; all discrepancies are classified.
 

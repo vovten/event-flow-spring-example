@@ -120,6 +120,28 @@ status is `UNDEFINED`, not `HANDLED`. For the outer `DomainOrderEvent` there is 
 
 ---
 
+## 3c. Dispatcher backpressure → scenarios
+
+| Plan requirement (`event-flow-dispatcher-backpressure-plan.md` §5) | Scenario |
+|---|---|
+| pile bounded; first attempt not submitted without a permit | `BP-01` (behavioral: completion waves at `limit=4`) |
+| publisher receives queue-full when the queue overflows | `BP-02` |
+| only the transport calling thread is blocked | `BP-03` |
+| permit released and reusable (no leak in backoff) | `BP-04` |
+| behavior without `concurrency-limit` is unchanged | `BP-05` |
+| startup diagnostics for limit/policy; `limit=0` WARN | `BP-06` |
+| `REJECT` never blocks the poll loop, `OVERLOAD` marker, no retry-budget spend | `BP-07` |
+| `REJECT` does not amplify via local retries | `BP-08` |
+| `REJECT` requires a positive limit (fail-fast) | `BP-09` |
+| Kafka regression under a limit (no rebalance; optional REJECT) | `BP-KAF-01`, `BP-KAF-02`, `BP-KAF-03`; base regression `KAF-*` (`14-kafka-transport.md`) |
+| load shape above handler throughput (k6) | `load/k6/backpressure.js`; deterministic oracle — `BP-01`/`BP-02` |
+
+> `BP-01`/`BP-02`/`BP-06..09` are `BLOCKED` until the library is rebuilt from
+> `e698bea`+`19bfbf2` (see `26-dispatcher-backpressure.md`). The harness detects
+> the capabilities from the fat-jar and records the reason.
+
+---
+
 ## 4. Gaps and risks
 
 ### 4.1. Fixture gaps

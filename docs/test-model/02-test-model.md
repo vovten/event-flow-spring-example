@@ -124,6 +124,62 @@ scenarios also add a per-run business table (`fixture.outbox.biz-table`).
 
 ---
 
+### 2.4. Dispatcher backpressure (`BP-*`)
+
+The dispatcher is verified with a shared local queue and an explicit
+`event-flow.dispatcher.thread-pool.concurrency-limit`; the origin decides
+whether the calling thread may block:
+
+| Origin | `BLOCK` (default) | `REJECT` |
+|---|---|---|
+| `TRANSPORT` (consume loop) | permit acquired **before** submission; a saturated limit blocks the poll thread (real backpressure) | `tryAcquire`; refusal completes immediately with `FailureKind.OVERLOAD`, no local retry |
+| `INTERNAL` (retry schedulers, after-commit, custom) | permit acquired **inside** the submitted task; caller never blocks | same (the policy applies only to `TRANSPORT`) |
+
+Rules:
+
+- the local-queue capacity is shared by the dispatcher transport and the
+  publisher channel; both must declare the same `capacity`;
+- queue-full is returned to the publisher as a failed `SendResult`
+  (`Queue is full, event rejected`) — the harness reads it through
+  `BackpressureFixtureController`;
+- `limit=0` means unlimited and preserves the pre-fix behavior; `REJECT` with
+  `limit=0` fails the context at startup;
+- the observable snapshot (`inFlight`, `rejectedTotal`) is P1.3 (Micrometer), so
+  `BP-*` uses behavioral oracles: completion waves, queue-full counts, caller
+  wait time, listener counters and the `OVERLOAD` marker.
+
+Scenarios: `26-dispatcher-backpressure.md` (`BP-01..BP-09`);
+harness `run_dispatcher_backpressure.py`.
+
+### 2.5. Kafka backpressure (`BP-KAF-*`)
+
+Kafka has a transport-level pause/resume loop independent of the dispatcher
+limit:
+
+| Counter | Pause trigger | Notes |
+|---|---|---|
+| `inFlight` | `>= max-in-flight-records-per-partition` | counted by dispatch-future completion |
+| `buffered` | `>= max-buffered-records-per-partition` | default `2 × in-flight` |
+
+Rules:
+
+- `poll()` may return up to `max.poll.records` (library default 1000) and can
+  overshoot the thresholds; the pause bounds the **next** poll, not the current
+  batch;
+- offsets advance only after the record processing future completes;
+- a paused partition resumes when both counters drop below the limits;
+- with `concurrency-limit` + `BLOCK`, the poll loop may wait for a dispatcher
+  permit — sane sizing keeps the wait below `max.poll.interval.ms` (no
+  rebalance);
+- with `REJECT`, the poll loop never waits; refused dispatches complete with
+  `OVERLOAD` and are not retried locally;
+- one-partition isolated topics are used for deterministic pause/resume.
+
+Scenarios: `27-kafka-backpressure.md` (`BP-KAF-01..03`);
+harness `run_kafka_backpressure.py`.
+
+---
+
 ## 3. Budget formulas
 
 ### 3.1. Local retry

@@ -12,6 +12,9 @@ Recreate before a rerun:
 Contents:
 - evf-local-only.yaml     dispatcher consumes local-queue only (no Kafka in-transport)
 - evf-dispatcher-off.yaml dispatcher disabled + capacity-1 queue (queue-full mode)
+- evf-backpressure.yaml  BP-01/03/04/05/06/07/08: local-queue only, shared capacity 64
+- evf-backpressure-full.yaml  BP-02: local-queue only, shared capacity 4 (queue-full)
+- evf-kafka-backpressure.yaml  BP-KAF-*: isolated topic/group + per-partition in-flight/buffer limits
 - evf-badkafka.yaml       publisher channels -> dead Kafka port (localhost:9999)
 - evf-isolated.yaml       isolated Kafka topic/group via ${EVF_TOPIC}/${EVF_GROUP} env
 - evf-cfg06/07/08/10.yaml list-element overrides for CFG-06/07/08/10 (Spring Boot limitation)

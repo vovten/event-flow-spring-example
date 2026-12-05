@@ -28,6 +28,8 @@ python3 harness/run_stage_e.py   # CFG series, APP-14, STO-13
 python3 harness/run_stage_f.py   # OBS series, STO-08/10
 python3 harness/run_manual_retry_bridge.py  # RT-MF-01..10 (1.4.0 bridge, isolated tables)
 python3 harness/run_outbox.py               # OUT-01..07 (outbox 2.0.0, kill -9 crash window)
+python3 harness/run_dispatcher_backpressure.py  # BP-01..09 (dispatcher backpressure, local-queue)
+python3 harness/run_kafka_backpressure.py       # BP-KAF-01..03 (Kafka pause/resume + REJECT)
 ```
 
 Each script writes verdicts to `$EVF_RUN/results/*.tsv` and application logs
@@ -47,6 +49,8 @@ to `$EVF_RUN/logs/`.
 | Config fail-fast | `run_cfg_failfast.py`, `run_cfg_fixups.py` |
 | Manual retry flag bridge | `run_manual_retry_bridge.py` |
 | Transactional outbox | `run_outbox.py` |
+| Dispatcher backpressure | `run_dispatcher_backpressure.py` |
+| Kafka backpressure | `run_kafka_backpressure.py` |
 | Full stages (2026-11-29 run) | `run_stage_a.py`, `run_stage_b.py`, `run_stage_b2.py`, `run_stage_cd.py`, `run_stage_e.py`, `run_stage_f.py`, `run_obs_fixups.py` |
 
 ## Port map (defaults inside the scripts)
@@ -56,6 +60,8 @@ to `$EVF_RUN/logs/`.
 | 8080 | main instance (default / durable / fixtures stages) |
 | 8081 / 8082 | isolated-Kafka instance (KAF, SER/STO) |
 | 8085 / 8086 / 8087 | self-managed override instances (RT-L, RT-D, RT-DEL) |
+| 8083 | dispatcher backpressure (BP-01..09) |
+| 8084 | Kafka backpressure (BP-KAF-01..03) |
 | 8096 / 8097 | manual retry flag bridge (RT-MF-01..10) |
 | 8098 / 8099 | transactional outbox (OUT-01..07; 8099 = legacy wrapper) |
 | 8088 | dialect instances (MySQL/MSSQL/H2) |
@@ -82,6 +88,11 @@ to `$EVF_RUN/logs/`.
   watchdog. Do not set `retry.interval=1h` to observe `PUBLISH_TIMEOUT` — it
   freezes the watchdog too; use the watchdog log line plus the retry row.
 - Outbox property: `event-flow.publisher.outbox-enabled` (not `outbox.enabled`).
+- `run_dispatcher_backpressure.py` inspects the fat-jar before the run and prints
+  `library capabilities: transportWiring=... overloadPolicy=...`. A stale 2.0.0
+  can contain `DispatchOrigin` in core while the Spring wiring still dispatches
+  `INTERNAL` (no backpressure, queue never fills); BP-01/BP-02/BP-06..09 are then
+  recorded as `BLOCKED`. Rebuild `event-flow` (commits `e698bea`+`19bfbf2`).
 - Stage A needs the external default instance to log lifecycle acks at DEBUG:
   `--logging.level.io.github.vovten.eventflow.lifecycle.EventLifecycleDispatcher=DEBUG`
   (LIF-01/LIF-02). The store-updater thread logs only at DEBUG too — use

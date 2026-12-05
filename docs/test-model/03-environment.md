@@ -34,6 +34,28 @@ The `OUT-*` scenarios require 2.0.0: `OutboxTransactionalEventPublisher` and the
 `NEW` watchdog recovery are absent in 1.4.0. The example `pom.xml` must point at
 `event-flow-spring` 2.0.0.
 
+The `BP-*` scenarios require the backpressure plan commits `e698bea`
+(acquire-before-submission + the Spring `TRANSPORT` wiring) and `19bfbf2`
+(`DispatcherOverloadPolicy`). A stale 2.0.0 can contain `DispatchOrigin` in
+`event-flow-core` while `event-flow-spring` still calls `dispatch(event)`
+(`INTERNAL`) — the queue then never fills. Verify the capabilities from the
+example fat-jar:
+
+```bash
+unzip -p target/event-flow-spring-example-0.0.1.jar \
+  BOOT-INF/lib/event-flow-core-2.0.0.jar > /tmp/ef-core.jar
+unzip -l /tmp/ef-core.jar | grep DispatcherOverloadPolicy   # step 3
+
+unzip -p target/event-flow-spring-example-0.0.1.jar \
+  BOOT-INF/lib/event-flow-spring-2.0.0.jar > /tmp/ef-spring.jar
+unzip -p /tmp/ef-spring.jar \
+  io/github/vovten/eventflow/autoconfig/config/DispatcherConfiguration.class \
+  | strings | grep TRANSPORT                                 # step 1 wiring
+```
+
+`run_dispatcher_backpressure.py` performs the same check and prints
+`library capabilities: transportWiring=... overloadPolicy=...`.
+
 For a full library check:
 
 ```bash
@@ -220,6 +242,54 @@ The outbox is enabled by default for `transactional=true` + lifecycle; disable i
 with `--event-flow.publisher.outbox-enabled=false` to compare the legacy wrapper
 (`TransactionalEventPublisher`).
 
+### 5.4a. Dispatcher backpressure (fixtures + local-queue only)
+
+```bash
+java -jar target/event-flow-spring-example-0.0.1.jar \
+  --server.port=8083 \
+  --spring.profiles.active=fixtures \
+  --spring.config.additional-location=file:docs/test-model/harness/etc/evf-backpressure.yaml \
+  --event-flow.dispatcher.thread-pool.concurrency-limit=4 \
+  --event-flow.publisher.lifecycle.store.table-name=evf_bp_store_<run> \
+  --event-flow.publisher.lifecycle.retry.table-name=evf_bp_retry_<run> \
+  --event-flow.publisher.lifecycle.retry.delivery.enabled=false
+```
+
+`evf-backpressure.yaml` sets the shared local-queue `capacity: 64`; use
+`evf-backpressure-full.yaml` (`capacity: 4`) for the queue-full scenario. Checks:
+
+```bash
+curl -s localhost:8083/actuator/health
+curl -s -X POST 'localhost:8083/api/fixture/backpressure/burst?count=4&delayMs=1000'
+```
+
+### 5.4b. Kafka backpressure (isolated one-partition topic)
+
+```bash
+docker run --rm --network host apache/kafka:latest \
+  /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+  --create --if-not-exists --topic evf-bpkaf-manual \
+  --partitions 1 --replication-factor 1
+
+EVF_TOPIC=evf-bpkaf-manual EVF_GROUP=evf-bpkaf-manual \
+EVF_MAX_IN_FLIGHT=2 EVF_MAX_BUFFERED=4 \
+java -jar target/event-flow-spring-example-0.0.1.jar \
+  --server.port=8084 \
+  --spring.profiles.active=fixtures \
+  --spring.config.additional-location=file:docs/test-model/harness/etc/evf-kafka-backpressure.yaml \
+  --event-flow.publisher.lifecycle.retry.delivery.enabled=false \
+  --logging.level.io.github.vovten.eventflow.transport.incoming.kafka=DEBUG
+```
+
+Pause/resume oracle:
+
+```bash
+grep 'Paused partitions due to backpressure' <log>
+grep 'Resumed partitions after backpressure' <log>
+```
+
+`run_kafka_backpressure.py` creates/deletes the per-scenario topics itself.
+
 ### 5.5. Debug logs
 
 ```bash
@@ -313,7 +383,20 @@ has a different value, startup fails with a capacity mismatch message.
 Therefore, with `capacity=1`, also set `capacity: 1` in
 `event-flow.publisher.channels[0].transports[0]` (via an additional YAML).
 
-### 6.7. Another DB
+### 6.7. Dispatcher concurrency and overload policy
+
+```bash
+--event-flow.dispatcher.thread-pool.concurrency-limit=4
+--event-flow.dispatcher.thread-pool.overload-policy=block   # default
+--event-flow.dispatcher.thread-pool.overload-policy=reject  # requires limit > 0
+```
+
+`REJECT` with `concurrency-limit=0` fails the context at startup. The capacity
+of the shared local queue is set on the **dispatcher** transport and must match
+the publisher channel transport (see §6.6), e.g.
+`docs/test-model/harness/etc/evf-backpressure*.yaml`.
+
+### 6.8. Another DB
 
 ```bash
 java -jar target/event-flow-spring-example-0.0.1.jar \

@@ -1,0 +1,26 @@
+# Dispatcher backpressure (BP-02): local-queue only with a small shared queue
+# (capacity 4) so that queue-full reaches the publisher while the dispatcher
+# saturates the concurrency limit.
+#
+# The local-queue capacity is shared by the dispatcher transport and the
+# publisher channel; ChannelConfiguration rejects a mismatch, so both declare
+# the same value (see 03-environment.md §6.6).
+event-flow:
+  publisher:
+    # Queue-full must be visible immediately as a failed SendResult, not hidden
+    # behind the transport retry backoff.
+    retry:
+      enabled: false
+    logging:
+      enabled: false
+    channels:
+      - name: internal
+        transports:
+          - name: local-queue
+            capacity: 4
+  dispatcher:
+    logging:
+      enabled: false
+    transports:
+      - name: local-queue
+        capacity: 4

@@ -1,0 +1,25 @@
+# Dispatcher backpressure (BP-01/03/04/05/06/07/08): local-queue only with a
+# roomy shared queue (capacity 64).
+#
+# The local-queue capacity is shared by the dispatcher transport and the
+# publisher channel; ChannelConfiguration rejects a mismatch, so both declare
+# the same value (see 03-environment.md §6.6).
+event-flow:
+  publisher:
+    # Queue-full must be visible immediately as a failed SendResult, not hidden
+    # behind the transport retry backoff.
+    retry:
+      enabled: false
+    logging:
+      enabled: false
+    channels:
+      - name: internal
+        transports:
+          - name: local-queue
+            capacity: 64
+  dispatcher:
+    logging:
+      enabled: false
+    transports:
+      - name: local-queue
+        capacity: 64

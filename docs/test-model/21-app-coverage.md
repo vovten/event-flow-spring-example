@@ -22,15 +22,17 @@ This is **not** JaCoCo line/branch coverage. Instrumental coverage was not run; 
 
 | Metric | Value |
 |---|---:|
-| Java files in `src/main/java` | 23 |
+| Java files in `src/main/java` | 24 |
 | Resource files in `src/main/resources` | 4 |
-| Total files | 27 |
-| Files with at least one scenario | 27 |
+| Total files | 28 |
+| Files with at least one scenario | 28 |
 | File coverage | 100% |
 | Leaf configuration keys with a scenario | all (see §4a) |
-| Scenario IDs (all documents) | 191 |
+| Scenario IDs (all documents) | 203 |
 | Of these, Orders API | 22 (`API-01..22`) |
 | Of these, application components | 22 (`APP-01..22`) |
+| Of these, dispatcher backpressure | 9 (`BP-01..09`) |
+| Of these, Kafka backpressure | 3 (`BP-KAF-01..03`) |
 | `BLOCKED` by environment/code | 1 main: `APP-02` (manual config); plus fixture gaps |
 
 ---
@@ -62,6 +64,7 @@ This is **not** JaCoCo line/branch coverage. Instrumental coverage was not run; 
 | 21 | `.../RetryTestController.java` | retry API | `APP-17`, `APP-18`, `RT-L-*`, `RT-D-*` | E2E |
 | 22 | `.../TypePolicyRetryDemoListener.java` | type-level policy | `APP-15`, `RT-L-05`, `RT-D-03` | E2E |
 | 23 | `.../OutboxFixtureController.java` | outbox commit/rollback/duplicate/crash fixtures | `OUT-01..OUT-07` | E2E (+`kill -9`) |
+| 24 | `.../BackpressureFixtureController.java` | dispatcher burst + origin-timing fixtures | `BP-01..BP-09` | E2E (BLOCKED until library rebuild) |
 
 ---
 
@@ -135,8 +138,12 @@ Every leaf runtime configuration key has a scenario or an explicit mark.
 | `...retry.max-delay` | `RT-D-01` |
 | `...retry.jitter` | `RT-L-13`, `RT-L-14` |
 | `...retry.policies.custom-order-policy.*` | `RT-L-06`, `CFG-04` |
-| `dispatcher.transports[0]` (local-queue) | `API-21` |
-| `dispatcher.transports[1]` (kafka, topics, servers) | `KAF-01`, `CFG-07`, `CFG-08` |
+| `dispatcher.thread-pool.concurrency-limit` | `BP-01..BP-09` |
+| `dispatcher.thread-pool.overload-policy` | `BP-06..BP-09` |
+| `dispatcher.transports[0]` (local-queue) | `API-21`, `BP-01..BP-09` |
+| `dispatcher.transports[1]` (kafka, topics, servers, consumer-group) | `KAF-01`, `CFG-07`, `CFG-08`, `BP-KAF-*` |
+| `...transports[1].max-in-flight-records-per-partition` | `BP-KAF-01`, `BP-KAF-02` |
+| `...transports[1].max-buffered-records-per-partition` | `BP-KAF-01`, `BP-KAF-02` |
 | durable: `retry.interval`, `ack-timeout` | `RT-DEL-03/04`, `RT-D-17` |
 | durable: `delivery.enabled/max-retries/...` | `RT-DEL-*` |
 | durable: `processing.enabled/max-attempts/...` | `RT-D-*` |

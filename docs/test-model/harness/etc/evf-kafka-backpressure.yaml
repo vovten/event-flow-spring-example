@@ -1,0 +1,39 @@
+# Kafka backpressure (BP-KAF-*): isolated topic/group via ${EVF_TOPIC}/${EVF_GROUP}
+# and per-partition limits via ${EVF_MAX_IN_FLIGHT}/${EVF_MAX_BUFFERED}.
+#
+# The same topic is used by the publisher (external channel) and the dispatcher
+# (Kafka in-transport), so a single instance produces and consumes the fixture
+# events. Use a one-partition topic for deterministic pause/resume.
+event-flow:
+  publisher:
+    retry:
+      enabled: false
+    logging:
+      enabled: false
+    channels:
+      - name: internal
+        transports:
+          - name: local-queue
+      - name: external
+        transports:
+          - name: kafka
+            servers: localhost:9092
+            topics: ${EVF_TOPIC}
+            serialization: myJson
+            key: bean:customKafkaKeyResolver
+      - name: broadcast
+        transports:
+          - name: broadcast-kafka
+            servers: localhost:9092
+            topics: ${EVF_TOPIC}
+  dispatcher:
+    logging:
+      enabled: false
+    transports:
+      - name: local-queue
+      - name: kafka
+        servers: localhost:9092
+        topics: ${EVF_TOPIC}
+        consumer-group: ${EVF_GROUP}
+        max-in-flight-records-per-partition: ${EVF_MAX_IN_FLIGHT:2}
+        max-buffered-records-per-partition: ${EVF_MAX_BUFFERED:4}

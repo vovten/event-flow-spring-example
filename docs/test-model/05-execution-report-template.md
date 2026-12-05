@@ -222,6 +222,33 @@ docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
 | OUT-07 | P0 | duplicate eventId in one TX: no PG abort, one row | | | SQL + log |
 | OUT-08 | P1 | step-5 upsert-capability | | | N/A until step 5 |
 
+### 4.14. Dispatcher backpressure (`26-dispatcher-backpressure.md`)
+
+| ID | P | Expectation | Actual | Status | Evidence |
+|---|---|---|---|---|---|
+| BP-01 | P0 | `limit=4`: bounded waves, 12/12 handled, ~3 s | | | burst + `/state` |
+| BP-02 | P0 | small queue: rejected > 0, accepted bounded, no loss of accepted | | | burst JSON |
+| BP-03 | P0 | `TRANSPORT` blocks, `INTERNAL` does not | | | dispatch JSON |
+| BP-04 | P1 | permits released and reused | | | burst + `/state` |
+| BP-05 | P1 | `limit=0`: all 12 concurrent (< 2.3 s) | | | burst + `/state` |
+| BP-06 | P1 | startup logs policy and unlimited WARN | | | log |
+| BP-07 | P1 | `REJECT`: < 500 ms, `OVERLOAD`, `attempts=1` | | | dispatch JSON |
+| BP-08 | P1 | `REJECT`: exactly `limit` handlers, no amplification | | | `/state` |
+| BP-09 | P1 | `REJECT` + `limit=0` fails startup | | | log |
+
+> `BP-01/02/06..09` are `BLOCKED` until `event-flow` is rebuilt from
+> `e698bea`+`19bfbf2`; the harness prints `library capabilities:`.
+
+### 4.15. Kafka backpressure (`27-kafka-backpressure.md`)
+
+| ID | P | Expectation | Actual | Status | Evidence |
+|---|---|---|---|---|---|
+| BP-KAF-01 | P0 | in-flight pause/resume, all handled, offsets ≥ N, no rebalance | | | DEBUG log + offsets |
+| BP-KAF-02 | P1 | `BLOCK`+limit: pause/resume, all handled, no rebalance | | | DEBUG log + offsets |
+| BP-KAF-03 | P1 | `REJECT`: only `limit` handlers run, no amplification, no rebalance | | | `/state` + log |
+
+> `BP-KAF-03` is `BLOCKED` without the `REJECT` policy + `TRANSPORT` wiring.
+
 ---
 
 ## 5. Coverage of fixes and defects
