@@ -27,6 +27,7 @@ python3 harness/run_stage_cd.py  # LIF-10 pool=1, KAF-02/04
 python3 harness/run_stage_e.py   # CFG series, APP-14, STO-13
 python3 harness/run_stage_f.py   # OBS series, STO-08/10
 python3 harness/run_manual_retry_bridge.py  # RT-MF-01..10 (1.4.0 bridge, isolated tables)
+python3 harness/run_outbox.py               # OUT-01..07 (outbox 2.0.0, kill -9 crash window)
 ```
 
 Each script writes verdicts to `$EVF_RUN/results/*.tsv` and application logs
@@ -45,6 +46,7 @@ to `$EVF_RUN/logs/`.
 | Serialization + store | `run_ser_sto_2.py`, `run_dialects.py`, `run_final_checks.py` |
 | Config fail-fast | `run_cfg_failfast.py`, `run_cfg_fixups.py` |
 | Manual retry flag bridge | `run_manual_retry_bridge.py` |
+| Transactional outbox | `run_outbox.py` |
 | Full stages (2026-11-29 run) | `run_stage_a.py`, `run_stage_b.py`, `run_stage_b2.py`, `run_stage_cd.py`, `run_stage_e.py`, `run_stage_f.py`, `run_obs_fixups.py` |
 
 ## Port map (defaults inside the scripts)
@@ -55,6 +57,7 @@ to `$EVF_RUN/logs/`.
 | 8081 / 8082 | isolated-Kafka instance (KAF, SER/STO) |
 | 8085 / 8086 / 8087 | self-managed override instances (RT-L, RT-D, RT-DEL) |
 | 8096 / 8097 | manual retry flag bridge (RT-MF-01..10) |
+| 8098 / 8099 | transactional outbox (OUT-01..07; 8099 = legacy wrapper) |
 | 8088 | dialect instances (MySQL/MSSQL/H2) |
 | 8090–8095 | CFG fail-fast / listener-less / concurrent-DDL instances |
 
@@ -69,3 +72,20 @@ to `$EVF_RUN/logs/`.
   scenarios that run under it.
 - `urllib.request.urlopen(url)` without `data` sends GET, not POST.
 - Start-up waits must poll `/actuator/health` after the "Started" log line.
+- The outbox crash window uses `OutboxFixtureController`'s post-commit delay:
+  commit callbacks run in registration order, so the delay (registered before
+  `publish`) blocks the outbox dispatch (registered during `publish`). Kill `-9`
+  during the delay and restart with `new-event-timeout=3s`.
+- `kill -9` needs the real java pid: `subprocess.Popen(..., start_new_session=True)`
+  exposes it as `proc.pid`; `os.kill(proc.pid, SIGKILL)`.
+- The `fixtures` profile freezes nothing: its `retry.interval=1s` also drives the
+  watchdog. Do not set `retry.interval=1h` to observe `PUBLISH_TIMEOUT` — it
+  freezes the watchdog too; use the watchdog log line plus the retry row.
+- Outbox property: `event-flow.publisher.outbox-enabled` (not `outbox.enabled`).
+- Stage A needs the external default instance to log lifecycle acks at DEBUG:
+  `--logging.level.io.github.vovten.eventflow.lifecycle.EventLifecycleDispatcher=DEBUG`
+  (LIF-01/LIF-02). The store-updater thread logs only at DEBUG too — use
+  `jcmd <pid> Thread.print` as the oracle instead of the log text.
+- The External event listener is reached through Kafka; after a restarted
+  instance a consumer-group rebalance can delay consumption by ~30 s, so waits
+  for `ExternalOrderCreatedEvent` log lines need a ≥60 s window.

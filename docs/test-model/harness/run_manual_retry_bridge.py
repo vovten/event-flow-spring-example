@@ -3,7 +3,7 @@
 The script starts isolated application instances against unique PostgreSQL
 tables, manipulates ``event_store.retry`` directly and verifies the resulting
 ``event_retry`` rows. It expects the application jar to be built against
-event-flow 1.4.0 (the bridge is absent in 1.3.1).
+event-flow 2.0.0 (the bridge was introduced in 1.4.0).
 
 Usage:
     export EVF_RUN=docs/test-model/runs/<date>_<name>

@@ -5,8 +5,9 @@
 **Covers:** manual retry via SQL flag, `retry_count` preservation, `event_retry` creation/revival, service isolation, two-instance idempotency.
 
 > **Library prerequisite:** these scenarios require an `event-flow` build that contains
-> `ManualRetryFlagBridge` (1.4.0). The example depends on `event-flow-spring` 1.4.0;
-> rebuild it after installing the library. See `03-environment.md` §2.
+> `ManualRetryFlagBridge` (introduced in 1.4.0; current build is 2.0.0). The example
+> depends on `event-flow-spring` 2.0.0; rebuild it after installing the library.
+> See `03-environment.md` §2.
 >
 > **Harness:** `harness/run_manual_retry_bridge.py` automates `RT-MF-01..10` on
 > isolated tables and ports 8096/8097.

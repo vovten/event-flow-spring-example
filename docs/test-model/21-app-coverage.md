@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-16
 **Application:** `event-flow-spring-example` 0.0.1
-**Library:** `event-flow` 1.4.0 (`feature/manual-retry-flag-bridge`)
+**Library:** `event-flow` 2.0.0 (transactional outbox, `OUT-*`); earlier scenarios were authored against 1.4.0
 
 ---
 
@@ -22,13 +22,13 @@ This is **not** JaCoCo line/branch coverage. Instrumental coverage was not run; 
 
 | Metric | Value |
 |---|---:|
-| Java files in `src/main/java` | 22 |
+| Java files in `src/main/java` | 23 |
 | Resource files in `src/main/resources` | 4 |
-| Total files | 26 |
-| Files with at least one scenario | 26 |
+| Total files | 27 |
+| Files with at least one scenario | 27 |
 | File coverage | 100% |
 | Leaf configuration keys with a scenario | all (see §4a) |
-| Scenario IDs (all documents) | 183 |
+| Scenario IDs (all documents) | 191 |
 | Of these, Orders API | 22 (`API-01..22`) |
 | Of these, application components | 22 (`APP-01..22`) |
 | `BLOCKED` by environment/code | 1 main: `APP-02` (manual config); plus fixture gaps |
@@ -61,6 +61,7 @@ This is **not** JaCoCo line/branch coverage. Instrumental coverage was not run; 
 | 20 | `.../RetryDemoListener.java` | default listener | `APP-03`, `RT-L-01`, `RT-D-01` | E2E |
 | 21 | `.../RetryTestController.java` | retry API | `APP-17`, `APP-18`, `RT-L-*`, `RT-D-*` | E2E |
 | 22 | `.../TypePolicyRetryDemoListener.java` | type-level policy | `APP-15`, `RT-L-05`, `RT-D-03` | E2E |
+| 23 | `.../OutboxFixtureController.java` | outbox commit/rollback/duplicate/crash fixtures | `OUT-01..OUT-07` | E2E (+`kill -9`) |
 
 ---
 
@@ -99,6 +100,9 @@ Every leaf runtime configuration key has a scenario or an explicit mark.
 | `publisher.lifecycle.retry.interval` | `RT-DEL-03`, `RT-D-17` |
 | `publisher.lifecycle.retry.ack-timeout` | `RT-DEL-03`, `RT-DEL-04` |
 | `publisher.lifecycle.retry.batch-size` | `CFG-21` |
+| `publisher.outbox-enabled` | `OUT-01..OUT-07` (default `true`), `OUT-06` (legacy `false`) |
+| `publisher.lifecycle.retry.new-event-timeout` | `OUT-03`, `OUT-04` |
+| `fixture.outbox.biz-table` (fixtures only) | `OUT-01..OUT-07` |
 | `publisher.lifecycle.retry.table-name` | `LIF-13`, `STO-01` |
 | `...retry.delivery.enabled` | `CFG-01`, `CFG-02`, `RT-DEL-01` |
 | `...retry.delivery.max-retries` | `RT-DEL-07` |

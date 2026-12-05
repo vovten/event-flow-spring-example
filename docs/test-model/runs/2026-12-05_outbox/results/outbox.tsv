@@ -1,0 +1,8 @@
+OUT-01	PASS	http=200 status=H retryRows=0 biz=True listener=1
+OUT-02	PASS	http=500 storeRows=0 biz=False listener=0
+OUT-05	PASS	http=200 statuses=H listener=1
+OUT-07	PASS	http=200 rows=1 status=H listener=1 (duplicate delivery dropped by the idempotent dispatcher)
+OUT-03	PASS	beforeKill=('N', '0', True) afterKill=('N', '0', True) watchdogLog=True status=H retryRows=0 listener=1
+OUT-04	PASS	freshRows=0 staleRows=[True]
+OUT-06	PASS	publisher=TransactionalEventPublisher storeRows=0 biz=True (legacy crash window loses the event)
+OUT-08	NOT APPLICABLE	step 5 (upsert-capability) is not merged

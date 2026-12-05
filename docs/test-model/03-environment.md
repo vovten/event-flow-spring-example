@@ -5,7 +5,7 @@
 **Java:** 21
 **Maven:** 3.8.7
 **Application:** `event-flow-spring-example` 0.0.1, Spring Boot 3.2.3
-**Library:** `event-flow` 1.4.0, branch `feature/manual-retry-flag-bridge`
+**Library:** `event-flow` 2.0.0 (transactional outbox, `OUT-*`); earlier scenarios were authored against 1.4.0
 
 ---
 
@@ -26,9 +26,13 @@
 ```bash
 cd /home/vovten/Projects/event-flow
 git status --short
-git branch --show-current          # feature/manual-retry-flag-bridge
-mvn -q -DskipTests install
+git branch --show-current
+mvn -q -DskipTests install         # installs event-flow-core/spring 2.0.0
 ```
+
+The `OUT-*` scenarios require 2.0.0: `OutboxTransactionalEventPublisher` and the
+`NEW` watchdog recovery are absent in 1.4.0. The example `pom.xml` must point at
+`event-flow-spring` 2.0.0.
 
 For a full library check:
 
@@ -36,17 +40,17 @@ For a full library check:
 mvn -q clean verify
 ```
 
-Expectation: `event-flow-core` and `event-flow-spring` installed as `1.4.0`.
+Expectation: `event-flow-core` and `event-flow-spring` installed as `2.0.0`.
 
 ### 2.1. Checking the installed version
 
 ```bash
-ls -l ~/.m2/repository/io/github/vovten/event-flow-core/1.4.0/
-ls -l ~/.m2/repository/io/github/vovten/event-flow-spring/1.4.0/
+ls -l ~/.m2/repository/io/github/vovten/event-flow-core/2.0.0/
+ls -l ~/.m2/repository/io/github/vovten/event-flow-spring/2.0.0/
 ```
 
-The `RT-MF-*` scenarios require this version: `ManualRetryFlagBridge` is absent
-in 1.3.1. The application `pom.xml` must point at `event-flow-spring` 1.4.0.
+The `RT-MF-*` and `OUT-*` scenarios require 2.0.0. The application `pom.xml`
+must point at `event-flow-spring` 2.0.0.
 
 ---
 
@@ -66,13 +70,13 @@ unzip -l target/event-flow-spring-example-0.0.1.jar \
   | grep -E 'event-flow-(core|spring)'
 ```
 
-Expectation: `event-flow-core-1.4.0.jar`, `event-flow-spring-1.4.0.jar`, the date is after the library build.
+Expectation: `event-flow-core-2.0.0.jar`, `event-flow-spring-2.0.0.jar`, the date is after the library build.
 
 Additionally:
 
 ```bash
 unzip -p target/event-flow-spring-example-0.0.1.jar \
-  BOOT-INF/lib/event-flow-core-1.4.0.jar > /tmp/ef-core.jar
+  BOOT-INF/lib/event-flow-core-2.0.0.jar > /tmp/ef-core.jar
 unzip -p /tmp/ef-core.jar META-INF/maven/io.github.vovten/event-flow-core/pom.properties
 ```
 
@@ -194,7 +198,29 @@ java -jar target/event-flow-spring-example-0.0.1.jar \
   --event-flow.dispatcher.processing-retry.jitter=0.0
 ```
 
-### 5.4. Debug logs
+### 5.4. Outbox (fixtures + isolated tables)
+
+```bash
+java -jar target/event-flow-spring-example-0.0.1.jar \
+  --spring.profiles.active=fixtures \
+  --server.port=8098 \
+  --event-flow.publisher.lifecycle.store.table-name=evf_out_store_<run> \
+  --event-flow.publisher.lifecycle.retry.table-name=evf_out_retry_<run> \
+  --fixture.outbox.biz-table=evf_out_biz_<run> \
+  --event-flow.publisher.lifecycle.retry.new-event-timeout=3s
+```
+
+Checks:
+
+```bash
+curl -s localhost:8098/api/fixture/wiring   # publisher: OutboxTransactionalEventPublisher
+```
+
+The outbox is enabled by default for `transactional=true` + lifecycle; disable it
+with `--event-flow.publisher.outbox-enabled=false` to compare the legacy wrapper
+(`TransactionalEventPublisher`).
+
+### 5.5. Debug logs
 
 ```bash
 java -jar target/event-flow-spring-example-0.0.1.jar \
@@ -203,7 +229,7 @@ java -jar target/event-flow-spring-example-0.0.1.jar \
   --logging.level.io.github.vovten.eventflow.transport=DEBUG
 ```
 
-### 5.5. Startup check
+### 5.6. Startup check
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' \
@@ -257,7 +283,15 @@ Spring Boot accepts overrides via `--key=value`.
 --event-flow.dispatcher.processing-retry.retry-on[0]=java.lang.IllegalStateException
 ```
 
-### 6.4. Durable
+### 6.4. Outbox
+
+```bash
+--event-flow.publisher.outbox-enabled=false
+--event-flow.publisher.lifecycle.retry.new-event-timeout=3s
+--fixture.outbox.biz-table=evf_out_biz_<run>
+```
+
+### 6.5. Durable
 
 ```bash
 --event-flow.publisher.lifecycle.retry.delivery.enabled=true
@@ -268,7 +302,7 @@ Spring Boot accepts overrides via `--key=value`.
 --event-flow.publisher.lifecycle.retry.processing.max-attempts=2
 ```
 
-### 6.5. Local queue capacity
+### 6.6. Local queue capacity
 
 ```bash
 --event-flow.dispatcher.transports[0].capacity=1
@@ -279,7 +313,7 @@ has a different value, startup fails with a capacity mismatch message.
 Therefore, with `capacity=1`, also set `capacity: 1` in
 `event-flow.publisher.channels[0].transports[0]` (via an additional YAML).
 
-### 6.6. Another DB
+### 6.7. Another DB
 
 ```bash
 java -jar target/event-flow-spring-example-0.0.1.jar \

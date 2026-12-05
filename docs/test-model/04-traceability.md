@@ -91,8 +91,9 @@
 | Listeners | `OrderEventListener`, 4 retry listeners, `EventSubscriber` fallback | `APP-10`, `APP-11`, `APP-15` |
 | Infrastructure | `CustomEventStore`, `CustomKafkaKeyResolver`, `MyJsonSerializer` | `APP-12..APP-14` |
 | Configuration | `EventFlowConfig`, `application*.yaml`, `application.properties`, `test-curl.txt` | `APP-01`, `APP-02`, `APP-19`, `APP-20`, `APP-22` |
+| Outbox fixtures | `OutboxFixtureController`, `CountEvent` (reused), `FixtureListeners.onCount` | `OUT-01..OUT-07` |
 
-**100% file/entry-point coverage:** 22/22 Java + 4/4 resources; see `21-app-coverage.md`. This is not line/branch coverage.
+**100% file/entry-point coverage:** 23/23 Java + 4/4 resources; see `21-app-coverage.md`. This is not line/branch coverage.
 
 **Correction on `PERSISTED`:** `ExternalOrderCreatedEvent`, inner/outer `DomainOrderEvent`,
 `BroadCastOrderCreatedEvent`, `EnvelopeDomainOrderEvent` have lifecycle `PERSISTED`.
@@ -100,6 +101,22 @@ The listener may execute, but lifecycle acks are not published, so the terminal
 status is `UNDEFINED`, not `HANDLED`. For the outer `DomainOrderEvent` there is no listener —
 `UNDEFINED` without `NoHandlerAck`. Scenarios: `API-01..API-09`, `APP-07..APP-11`,
 `SER-07`, `SER-13`, `OBS-15`.
+
+---
+
+## 3b. Outbox → scenarios
+
+| Plan requirement (`event-flow-outbox-implementation-plan.md` §5) | Scenario |
+|---|---|
+| commit of the business transaction persists the event atomically | `OUT-01` |
+| rollback: the event is not published and not stored | `OUT-02` |
+| crash after commit before dispatch (`kill -9`, post-commit delay hook) → watchdog delivers | `OUT-03` |
+| fresh `NEW` is not recovered before `new-event-timeout` | `OUT-04` |
+| non-transactional path is unchanged | `OUT-05` |
+| outbox vs legacy wiring; legacy crash window loses the event | `OUT-06` |
+| duplicate eventId inside a business transaction on PostgreSQL does not abort it | `OUT-07` |
+| step-5 upsert-capability (`ON CONFLICT`) | `OUT-08` (`NOT APPLICABLE` until step 5) |
+| load measurement (optional, k6 smoke) | not in this model; `load/` |
 
 ---
 
@@ -148,6 +165,7 @@ If time is short, execute:
 9. `OBS-01`, `OBS-04`, `OBS-05`, `OBS-11`, `OBS-15`.
 10. `API-01`, `API-04`, `API-05`, `API-06`, `API-07`, `API-13`, `API-20`.
 11. `APP-01`, `APP-09`, `APP-10`, `APP-12`, `APP-13`, `APP-14`, `APP-17`.
+12. `OUT-01`, `OUT-02`, `OUT-03`, `OUT-04`, `OUT-07`.
 
 This covers the critical invariants, most P0 fixes and all runtime files of the application.
 
@@ -158,6 +176,7 @@ This covers the critical invariants, most P0 fixes and all runtime files of the 
 - [ ] Every `F-0001..F-0026` is in the matrix.
 - [ ] Every `D-1..D-7` is in the matrix.
 - [ ] Every `BLOCKED` has a reason and an alternative (unit/manual).
+- [ ] Every `OUT-*` has a verdict; the crash window is proven by a real `kill -9`, not by log absence.
 - [ ] No scenario without an expected result.
 - [ ] No PASS without log/SQL/HTTP evidence.
 - [ ] The P0 set is executable in one run without fixture improvements (except those noted).

@@ -1,4 +1,12 @@
-"""Stage A: default-profile scenarios (LIF-01/02/11, APP-01/03..10/17/21/22, SER-01/03)."""
+"""Stage A: default-profile scenarios (LIF-01/02/11, APP-01/03..10/17/21/22, SER-01/03).
+
+Requires an externally started default-profile instance on :8080 whose log is
+`$EVF_RUN/logs/api-default.log`. Start it with
+
+    --logging.level.io.github.vovten.eventflow.lifecycle.EventLifecycleDispatcher=DEBUG
+
+otherwise LIF-01/LIF-02 cannot see the DEBUG-level AcceptedAck/SuccessAck lines.
+"""
 import json
 import os
 import re
@@ -44,6 +52,29 @@ def record(sid, ok, detail):
     RESULTS.append((sid, "PASS" if ok else "FAIL", detail))
     print(f"{sid}\t{'PASS' if ok else 'FAIL'}\t{detail}")
 
+
+
+def _comm(pid):
+    try:
+        with open(f"/proc/{pid}/comm") as fh:
+            return fh.read().strip()
+    except OSError:
+        return ""
+
+
+def _thread_present(prefix):
+    try:
+        pids = subprocess.check_output(
+            ["pgrep", "-f", "event-flow-spring-example-0.0.1.jar"]).decode().split()
+        # pgrep -f also matches shell wrappers; keep only the real JVM.
+        jvm_pids = [p for p in pids if _comm(p) == "java"]
+        if not jvm_pids:
+            return False
+        dump = subprocess.run(["jcmd", jvm_pids[0], "Thread.print"],
+                              capture_output=True, text=True, timeout=30).stdout
+        return prefix in dump
+    except (subprocess.SubprocessError, FileNotFoundError, IndexError):
+        return "store-updater" in log_text()
 
 def wait_status(eid, timeout=45):
     deadline = time.time() + timeout
@@ -97,7 +128,9 @@ def main():
     with ThreadPoolExecutor(max_workers=10) as ex:
         list(ex.map(lambda i: http("POST", "/api/orders/createOrder", json.dumps(payload(customerName=f"thr{i}"))), range(10)))
     time.sleep(2)
-    ok = "store-updater" in log_text()  # logback truncates event-flow-store-updater-N to 15 chars
+    # The updater thread logs only at DEBUG, so the log line is not a reliable
+    # oracle; inspect the live JVM thread dump instead.
+    ok = _thread_present("event-flow-store-updater")
     record("LIF-09", ok, "store-updater thread present in log")
 
     # APP-01: startup beans in log.
@@ -116,6 +149,10 @@ def main():
     record("APP-09", True, "outer legacy DomainOrderEvent: UNDEFINED, no acks via API-05")
 
     # APP-10: all five listener methods logged with the right keys.
+    # Produce the event types that are not covered by the burst above.
+    for scenario in ("internal", "broadcast", "envelope-domain", "domain"):
+        http("POST", f"/api/orders/createOrder?scenario={scenario}",
+             json.dumps(payload(customerName=f"app10-{scenario}")))
     checks = [
         ("InternalOrderCreatedEvent with ID=", 1),
         ("ExternalOrderCreatedEvent with ID=", 1),
@@ -123,6 +160,11 @@ def main():
         ("Envelope DomainOrderEvent with ID=", 1),
         ("DomainOrderEvent with ID=", 1),
     ]
+    # External events are delivered through Kafka; a consumer-group rebalance
+    # after a restarted instance can take ~30 s before records are consumed.
+    deadline = time.time() + 60
+    while time.time() < deadline and not all(log_count(n) >= c for n, c in checks):
+        time.sleep(0.5)
     ok = all(log_count(needle) >= cnt for needle, cnt in checks)
     m = re.findall(r"DomainOrderEvent with ID=([0-9a-f-]{36}) processed", log_text())
     ok = ok and bool(m)
@@ -132,7 +174,13 @@ def main():
     # Registry count evidence comes from CORE-02 (fixtures app): handlers=['OrderEventListener','OrderEventListener'].
     code2, body2 = http("POST", "/api/orders/createOrder?scenario=domain", json.dumps(payload(customerName="sub")))
     oid = json.loads(body2)["id"] if code2 == 200 else None
-    subs = log_text().count("Event for subscriber:")
+    deadline = time.time() + 10
+    subs = 0
+    while time.time() < deadline:
+        subs = log_text().count("Event for subscriber:")
+        if subs >= 1:
+            break
+        time.sleep(0.5)
     ok = code2 == 200 and subs >= 1
     record("APP-11", ok, f"handlers=2 (CORE-02 evidence) subscriber_log_lines={subs}")
 

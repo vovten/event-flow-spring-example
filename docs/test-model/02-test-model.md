@@ -1,7 +1,7 @@
 # Test model
 
 **Purpose:** unified concepts, formulas, and oracles for all scenarios.
-**Version under test:** `event-flow` 1.4.0 (`feature/manual-retry-flag-bridge`).
+**Version under test:** `event-flow` 2.0.0 (transactional outbox; the retry model was authored against 1.4.0).
 
 ---
 
@@ -97,6 +97,21 @@ Consequence: all retries are local; after the budget is exhausted the event beco
 | ack timeout | 60s |
 
 Consequence: the default policy is durable-only; type/method/custom keep their annotation policies (local > 0) unless there is a config override.
+
+### 2.3a. `fixtures`
+
+| Parameter | Value |
+|---|---|
+| publisher outbox | enabled by default (`outbox-enabled=true`) |
+| event/retry tables | `event_store_pub` / `event_retry_pub` (overridden per run for `OUT-*`) |
+| delivery retry | enabled, `max-retries=2`, `retry-delay=500ms` |
+| scheduler interval / ack timeout | 1s / 5s |
+| processing retry | disabled |
+| `newEventTimeout` | overridden per run (`3s` for `OUT-*`) |
+
+Consequence: only effective together with the publisher configuration from
+`application.yaml` (`transactional=true`, lifecycle enabled); the outbox
+scenarios also add a per-run business table (`fixture.outbox.biz-table`).
 
 ### 2.3. Effective policy by listeners
 
@@ -253,7 +268,8 @@ For scenarios with `jitter=0`, the exact value is checked; for `jitter>0` — th
 | INV-07 | `PENDING`/`DEAD` have no claim fields. |
 | INV-08 | `attempt >= 1`. |
 | INV-09 | `reason` is one of the `RetryReason` values. |
-| INV-10 | `retry_count` grows only on an automatic transition to `NEW` (durable re-publish); manual retry via REST or the legacy `retry` flag preserves it. |
+| INV-10 | `retry_count` grows only on an automatic transition to `NEW` (durable re-publish or an in-transaction `NEW -> NEW` reset); manual retry via REST or the legacy `retry` flag preserves it. |
+| INV-30 | A business row and the `event_store` row of an outbox publish are committed or rolled back together (same Spring transaction). |
 
 ### 5.2. Behavior
 
@@ -278,6 +294,11 @@ For scenarios with `jitter=0`, the exact value is checked; for `jitter>0` — th
 | INV-27 | The bridge creates or revives exactly one retry row as `PENDING attempt=1` and does not clear the flag. |
 | INV-28 | The bridge never modifies an `IN_PROGRESS` row and never creates a duplicate for it. |
 | INV-29 | The bridge selects only events of its own service. |
+| INV-31 | After commit the outbox dispatches the persisted event without repeating store persistence; a crash between commit and dispatch leaves a committed `NEW` row. |
+| INV-32 | A `NEW` row younger than `new-event-timeout` is never recovered; a stale `NEW` row yields a `DELIVERY` retry with reason `PUBLISH_TIMEOUT`. |
+| INV-33 | Without an active transaction the outbox delegates to the wrapped chain; persistence and dispatch follow the legacy rules. |
+| INV-34 | With `outbox-enabled=false` the legacy wrapper persists after commit: a crash in that window loses the event while the business row stays committed. |
+| INV-35 | A duplicate eventId inside one business transaction is resolved with `findById-first`: no failed `INSERT`, so PostgreSQL does not abort the transaction. |
 
 ---
 
@@ -297,6 +318,11 @@ For scenarios with `jitter=0`, the exact value is checked; for `jitter>0` — th
 ### 6.2. SQL
 
 ```sql
+-- outbox: бизнес-строка и событие фиксируются атомарно
+SELECT count(*) FROM outbox_biz WHERE biz_key = :event_id;
+SELECT count(*) FROM event_store WHERE event_id = :event_id;
+SELECT status, retry, retry_count FROM event_store WHERE event_id = :event_id;
+
 -- событие
 SELECT event_id, event_type, status, retry_count, retry,
        created_at, updated_at, error_details
@@ -352,7 +378,8 @@ Logs are not the only evidence if a DB/offsets are available.
 ### 7.1. Identifiers
 
 - `testId` — UUID, created by the controller;
-- `eventId` — UUID, created by the controller;
+- `eventId` — UUID, created by the controller; for `OUT-*` it is supplied by the harness so the row can be correlated before commit;
+- `marker` — unique fixture correlation marker (`count:<marker>` counter);
 - `processId` — UUID, for the orders API;
 - `orderId` — `AtomicLong`, starts from 1 when the application starts.
 

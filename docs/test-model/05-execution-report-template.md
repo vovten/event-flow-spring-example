@@ -15,7 +15,7 @@
 | `event-flow` commit | |
 | `event-flow-spring-example` commit | |
 | Merge-base | `684fc7eade3b0aa0fb389312411099c5cf9483e4` |
-| Artifact version | `1.4.0` / `0.0.1` |
+| Artifact version | `2.0.0` / `0.0.1` |
 | Java | `java -version` |
 | Maven | `mvn -version` |
 | OS | |
@@ -41,7 +41,7 @@ java -version
 
 ```bash
 unzip -p target/event-flow-spring-example-0.0.1.jar \
-  BOOT-INF/lib/event-flow-core-1.4.0.jar > /tmp/core.jar
+  BOOT-INF/lib/event-flow-core-2.0.0.jar > /tmp/core.jar
 unzip -l /tmp/core.jar | grep -E 'AckHandler|RetrySchedulerSupport|EventSerializerFactory'
 ```
 
@@ -208,6 +208,19 @@ docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
 | RT-MF-08 | P1 | PUBLISHED → DELIVERY | | | SQL |
 | RT-MF-09 | P2 | other service not consumed | | | SQL |
 | RT-MF-10 | P2 | two instances, one row | | | SQL |
+
+### 4.13. Transactional outbox (`25-outbox.md`)
+
+| ID | P | Expectation | Actual | Status | Evidence |
+|---|---|---|---|---|---|
+| OUT-01 | P0 | commit: biz + store atomic, dispatch after commit, `H` | | | SQL + wiring |
+| OUT-02 | P0 | rollback: no biz row, no store row, no dispatch | | | SQL + HTTP 500 |
+| OUT-03 | P0 | `kill -9` after commit → `NEW` → watchdog `DELIVERY` → `H` | | | SQL + watchdog log |
+| OUT-04 | P0 | fresh `NEW` not recovered; stale `NEW` recovered | | | SQL + log |
+| OUT-05 | P1 | non-transactional publish unchanged | | | SQL |
+| OUT-06 | P1 | outbox vs legacy wiring; legacy crash loses the event | | | `/wiring` + SQL |
+| OUT-07 | P0 | duplicate eventId in one TX: no PG abort, one row | | | SQL + log |
+| OUT-08 | P1 | step-5 upsert-capability | | | N/A until step 5 |
 
 ---
 
