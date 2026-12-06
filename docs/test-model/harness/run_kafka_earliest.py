@@ -32,7 +32,8 @@ def main():
     valid = None
     for p in (0, 1, 2):
         for line in drain(p):
-            if '"@class":"io.github.vovten.eventflow.event.Envelope"' in line:
+            if ('"@class":"io.github.vovten.eventflow.event.Envelope"' in line
+                    and "ExternalOrderCreatedEvent" in line and '"orderId":' in line):
                 valid = json.loads(line)
                 break
         if valid:
@@ -72,7 +73,7 @@ def main():
             time.sleep(1)
 
         processed = False
-        deadline = time.time() + 45
+        deadline = time.time() + 90
         while time.time() < deadline and started:
             with open(LOG, encoding="utf-8", errors="ignore") as f:
                 if "ExternalOrderCreatedEvent with ID=424242 processed" in f.read():

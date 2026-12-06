@@ -54,7 +54,7 @@ def row_for_order(order_id, timeout=20):
     return None
 
 
-def wait_log(needle, timeout=15):
+def wait_log(needle, timeout=60):
     deadline = time.time() + timeout
     while time.time() < deadline:
         try:

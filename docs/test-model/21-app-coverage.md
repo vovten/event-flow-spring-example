@@ -28,7 +28,7 @@ This is **not** JaCoCo line/branch coverage. Instrumental coverage was not run; 
 | Files with at least one scenario | 28 |
 | File coverage | 100% |
 | Leaf configuration keys with a scenario | all (see §4a) |
-| Scenario IDs (all documents) | 203 |
+| Scenario IDs (all documents) | 262 (unique IDs observed in the 2026-12-06 full run) |
 | Of these, Orders API | 22 (`API-01..22`) |
 | Of these, application components | 22 (`APP-01..22`) |
 | Of these, dispatcher backpressure | 9 (`BP-01..09`) |

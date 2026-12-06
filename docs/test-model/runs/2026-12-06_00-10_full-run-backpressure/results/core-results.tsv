@@ -1,0 +1,19 @@
+CORE-01	PASS	["FixtureListeners"]
+CORE-02	PASS	handlers=['OrderEventListener', 'OrderEventListener']
+CORE-03	PASS	handlers=['FixtureListeners', 'FixtureListeners']
+CORE-04	PASS	status=HANDLED state={'multiASuccess:3799f1e9-b945-4613-9314-1f628378d31c': 1, 'multiBSuccess:3799f1e9-b945-4613-9314-1f628378d31c': 1}
+CORE-05	PASS	status=HANDLED state={'partialFailingSuccess:88499918-9ee0-4ad5-82f9-02b4868084df': 1, 'partialHealthy:88499918-9ee0-4ad5-82f9-02b4868084df': 1}
+CORE-06	PASS	status=DEAD error=No handler resolved for event type: io.github.vovten.eventfl
+CORE-07	PASS	io.github.vovten.eventflow.publisher.OutboxTransactionalEventPublisher
+CORE-08	PASS	io.github.vovten.eventflow.lifecycle.EventLifecycleDispatcher
+CORE-09	PASS	count=1 status=HANDLED
+CORE-10	PASS	accepted=ACCEPTED handled=HANDLED
+CORE-11	PASS	HANDLED
+CORE-12	PASS	NEW
+CORE-13	PASS	FAILED
+CORE-14	PASS	DEAD
+CORE-15	PASS	status=HANDLED count=1
+CORE-16	PASS	mid=ACCEPTED final=HANDLED
+CORE-17	PASS	mid=ACCEPTED final=HANDLED
+CORE-19	PASS	http=200 body={'status': 'UP'}
+CORE-20	PASS	http=404 -> N/A (no custom metrics)

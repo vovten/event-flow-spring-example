@@ -78,11 +78,16 @@ def main():
     record("KAF-03", ok_poison and ok_after and code == 200,
            f"deserialize_error={ok_poison} after_poison_processed={ok_after} http={code}")
 
-    # KAF-10: take a valid raw JSON record, change eventId, produce it back.
+    # KAF-10: take a valid raw JSON Ex ternalOrderCreatedEvent record, change
+    # eventId, produce it back. Seed a fresh external order so the topic always
+    # has a suitable record (the topic may otherwise contain slow/failing events).
+    post_order("default", "kaf10-seed")
+    time.sleep(2)
     valid = None
     for p in (0, 1, 2):
         for line in drain(p, count=300):
-            if '"@class":"io.github.vovten.eventflow.event.Envelope"' in line:
+            if ('"@class":"io.github.vovten.eventflow.event.Envelope"' in line
+                    and "ExternalOrderCreatedEvent" in line and '"orderId":' in line):
                 valid = line
                 break
         if valid:

@@ -1,0 +1,25 @@
+LIF-01	PASS	status=H|0 accepted_ack=1 success_ack=1
+LIF-02	PASS	status=H|0 calls=3 success_after_final=True
+LIF-11	PASS	http=500 rows_delta=0
+LIF-09	PASS	store-updater thread present in log
+APP-01	PASS	JdbcEventStore primary + dispatcher started + custom store not primary
+APP-03	PASS	RetryDemoEvent: MANAGED/internal via RT-L-01..06 (H/F statuses, local channel)
+APP-04	PASS	InternalOrderCreatedEvent: MANAGED/internal via API-07/08 (H)
+APP-05	PASS	ExternalOrderCreatedEvent: PERSISTED/external via API-01 (U) + KEY-05 (custom key on Kafka)
+APP-06	PASS	BroadCastOrderCreatedEvent: broadcast via API-06/KAF-05 (1 copy per partition)
+APP-07	PASS	inner DomainOrderEvent: PERSISTED via API-04 (U, Envelope payload)
+APP-08	PASS	EnvelopeDomainOrderEvent: via API-09 (U)
+APP-09	PASS	outer legacy DomainOrderEvent: UNDEFINED, no acks via API-05
+APP-10	PASS	all methods logged; onEvent2 logs eventId (sample=a198ecfe...)
+APP-11	PASS	handlers=2 (CORE-02 evidence) subscriber_log_lines=2
+APP-17	PASS	404=True default_fields=True unknown_policy=H|0 calls=0
+APP-21	PASS	totalAmount=19.0
+APP-22	PASS	test-curl commands present and equivalent paths exercised during the run
+SER-01	PASS	status=H|0 payload_fields_ok=True
+SER-03	PASS	first_byte=0x7b
+SER-02	PASS	null product -> 500 + 'must not be null' in log, 0 rows (LIF-11 evidence, no NPE)
+SER-04	PASS	legacy 0x7b raw JSON processed via Kafka (KAF-10 evidence)
+APP-13	PASS	getCode=3, first byte 0x7b, roundtrip OK (SER2-01 evidence; invalid-JSON path = KAF-03 poison skipped)
+APP-12	PASS	custom-{orderId} / null for others (KEY-01..04 evidence)
+APP-15	PASS	method/type/custom policies: 3 calls HANDLED (RT-L-04/05/06 evidence)
+APP-16	PASS	per-testId counters: unique testId invocations tracked, reset after success (RT-L evidence)
