@@ -18,17 +18,17 @@ public class PublicationListeners {
         this.state = state;
     }
 
-    @EventListener(PojoCountPayload.class)
+    @EventListener
     public void onPojo(Envelope<PojoCountPayload> envelope) {
         state.increment("pojo:" + envelope.payload().marker());
     }
 
-    @EventListener(AnnotatedCountEvent.class)
+    @EventListener
     public void onAnnotated(Envelope<AnnotatedCountEvent> envelope) {
         state.increment("annotated:" + envelope.payload().marker());
     }
 
-    @EventListener(AllChannelsEvent.class)
+    @EventListener
     public void onAllChannels(Envelope<AllChannelsEvent> envelope) {
         state.increment("all:" + envelope.payload().marker());
     }

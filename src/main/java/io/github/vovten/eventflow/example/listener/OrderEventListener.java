@@ -58,7 +58,7 @@ public class OrderEventListener implements EventSubscriber {
      *
      * @param event the broadcast order created event
      */
-    @EventListener(EnvelopeDomainOrderEvent.class)
+    @EventListener
     public void onEvent(Envelope<EnvelopeDomainOrderEvent> event) {
         EnvelopeDomainOrderEvent payload = event.payload();
         String msg = String.format("Envelope DomainOrderEvent with ID=%s processed", payload.orderId());
@@ -70,7 +70,7 @@ public class OrderEventListener implements EventSubscriber {
      *
      * @param event the broadcast order created event
      */
-    @EventListener(DomainOrderEvent.class)
+    @EventListener
     public void onEvent2(Envelope<DomainOrderEvent> event) {
         String msg = String.format("DomainOrderEvent with ID=%s processed", event.eventId());
         logger.info(msg);

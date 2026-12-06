@@ -1,6 +1,6 @@
 package io.github.vovten.eventflow.example.fixture;
 
-import io.github.vovten.eventflow.event.AbstractTraceableEvent;
+import io.github.vovten.eventflow.example.event.AbstractTraceableEvent;
 import io.github.vovten.eventflow.lifecycle.EventLifecycle;
 
 /**

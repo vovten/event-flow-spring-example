@@ -3,8 +3,8 @@ package com.custom;
 import io.github.vovten.eventflow.channel.BroadcastEventChannel;
 import io.github.vovten.eventflow.channel.EventChannel;
 import io.github.vovten.eventflow.channel.InternalEventChannel;
-import io.github.vovten.eventflow.event.AbstractTraceableEvent;
 import io.github.vovten.eventflow.event.Event;
+import io.github.vovten.eventflow.example.event.AbstractTraceableEvent;
 
 import java.util.List;
 

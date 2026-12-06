@@ -5,6 +5,8 @@ import io.github.vovten.eventflow.serialization.EventSerializer;
 import io.github.vovten.eventflow.util.EventUtils;
 import org.springframework.stereotype.Component;
 
+import java.nio.charset.StandardCharsets;
+
 /**
  * Custom JSON serializer for event serialization.
  * Implements the EventSerializer interface to provide JSON-based serialization
@@ -15,7 +17,7 @@ public class MyJsonSerializer implements EventSerializer {
 
     @Override
     public byte[] serialize(Event event) {
-        return event.asJson().getBytes();
+        return EventUtils.toJson(event).getBytes(StandardCharsets.UTF_8);
     }
 
     @Override

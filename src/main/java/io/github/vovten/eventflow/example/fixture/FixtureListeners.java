@@ -19,24 +19,24 @@ public class FixtureListeners {
         this.state = state;
     }
 
-    @EventListener(FailingKafkaEvent.class)
+    @EventListener
     public void onFailingKafka(Envelope<FailingKafkaEvent> envelope) {
         throw new IllegalStateException("failing Kafka fixture " + envelope.payload().marker());
     }
 
-    @EventListener(SlowEvent.class)
+    @EventListener
     public void onSlow(Envelope<SlowEvent> envelope) {
         sleep(envelope.payload().delayMs());
         state.increment("slow:" + envelope.eventId());
     }
 
-    @EventListener(ExternalSlowEvent.class)
+    @EventListener
     public void onExternalSlow(Envelope<ExternalSlowEvent> envelope) {
         sleep(envelope.payload().delayMs());
         state.increment("externalSlow:" + envelope.eventId());
     }
 
-    @EventListener(HangEvent.class)
+    @EventListener
     public void onHang(Envelope<HangEvent> envelope) {
         state.awaitHang();
         state.increment("hang:" + envelope.eventId());
@@ -47,22 +47,22 @@ public class FixtureListeners {
         state.increment("count:" + event.marker());
     }
 
-    @EventListener(MultiFailEvent.class)
+    @EventListener
     public void onMultiFailA(Envelope<MultiFailEvent> envelope) {
         failUntilBudget("multiA", envelope, envelope.payload().failuresBeforeSuccess());
     }
 
-    @EventListener(MultiFailEvent.class)
+    @EventListener
     public void onMultiFailB(Envelope<MultiFailEvent> envelope) {
         failUntilBudget("multiB", envelope, envelope.payload().failuresBeforeSuccess());
     }
 
-    @EventListener(PartialFailEvent.class)
+    @EventListener
     public void onPartialHealthy(Envelope<PartialFailEvent> envelope) {
         state.increment("partialHealthy:" + envelope.eventId());
     }
 
-    @EventListener(PartialFailEvent.class)
+    @EventListener
     public void onPartialFailing(Envelope<PartialFailEvent> envelope) {
         failUntilBudget("partialFailing", envelope, envelope.payload().failuresBeforeSuccess());
     }
