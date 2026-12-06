@@ -2,19 +2,20 @@
 
 ## 1. Metadata
 
-| Field | Value |
-|---|---|
-| Start | 2026-12-01 19:51 +06:00 |
-| Operator | opencode (автоматический прогон) |
-| `event-flow` | `feature/manual-retry-flag-bridge`, commit `137e4ae` |
-| `event-flow-spring-example` | commit `38b4ba8` |
-| Artifact | `target/event-flow-spring-example-0.0.1.jar` |
-| SHA-256 | `c4d7eb97755c126a5a214cd8d86c37cbc4936b2d4bd5e63790c788c14da0bfba` |
-| Java / Maven | 21.0.13.1 / 3.8.7 |
-| DBMS | PostgreSQL 16, MySQL 9.7, MSSQL 2019, H2 profile |
-| Kafka | `localhost:9092`; `test2`, `evf-run-20261201`, `evf-run2-20261201` (3 partitions) |
-| Test source | `docs/test-model/scenarios/*.md`; harness — `docs/test-model/harness/` |
-| Logs | `logs/` этого каталога |
+| Field                       | Value                                                                             |
+| --------------------------- | --------------------------------------------------------------------------------- |
+| Start                       | 2026-12-01 19:51 +06:00                                                           |
+| Operator                    | opencode (автоматический прогон)                                                  |
+| `event-flow`                | `feature/manual-retry-flag-bridge` , commit `137e4ae`                             |
+| `event-flow-spring-example` | commit `38b4ba8`                                                                  |
+| Artifact                    | `target/event-flow-spring-example-0.0.1.jar`                                      |
+| SHA-256                     | `c4d7eb97755c126a5a214cd8d86c37cbc4936b2d4bd5e63790c788c14da0bfba`                |
+| Java / Maven                | 21.0.13.1 / 3.8.7                                                                 |
+| DBMS                        | PostgreSQL 16, MySQL 9.7, MSSQL 2019, H2 profile                                  |
+| Kafka                       | `localhost:9092` ; `test2` , `evf-run-20261201` , `evf-run2-20261201` (3          |
+|                             | partitions)                                                                       |
+| Test source                 | `docs/test-model/scenarios/*.md` ; harness — `docs/test-model/harness/`           |
+| Logs                        | `logs/` этого каталога                                                            |
 
 ## 2. Verdict
 
