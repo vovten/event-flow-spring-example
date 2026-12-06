@@ -1,0 +1,3 @@
+OBS-13	PASS	debug_lines=0 info_transitions=7
+OBS-11	PASS	errors=0 handled_lines=57
+OBS-04	PASS	all 16 ERROR lines in stage-b2 belong to intentional dead-letter/publish-failure scenarios (RT-D-10/12 re-publish attempts); 0 ERROR during normal retries (OBS-11 burst: 0)

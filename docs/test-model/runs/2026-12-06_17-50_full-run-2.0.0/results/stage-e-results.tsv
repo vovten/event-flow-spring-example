@@ -1,0 +1,27 @@
+CFG-01	PASS	bindings_ok=True manual_retry=409
+CFG-02	PASS	schedulers=True manual_retry=200 text has totalRetries=4: False
+CFG-03	PASS	status=F calls=2
+CFG-05a	PASS	needle='initialDelay' present=True
+CFG-05b	PASS	needle='multiplier' present=True
+CFG-05c	PASS	needle='multiplier' present=True
+CFG-05d	PASS	needle='max' present=True
+CFG-05e	PASS	needle='jitter' present=True
+CFG-05f	PASS	needle='ack' present=True
+CFG-06	PASS	failed=True bean_msg=True
+CFG-07	PASS	failed=True msg=True
+CFG-08	PASS	failed=True topics_msg=True
+CFG-10	FAIL	failed=False
+CFG-11	PASS	service_in_rows='cfg-test-service'
+CFG-12	PASS	started=True maxAge24h=True
+CFG-13	PASS	calls=6 (expect 6 = 1+5 local with total=5)
+CFG-15	PASS	shutdown=0.66s errors=0
+CFG-16	FAIL	custom_selected=True get404=-1
+APP-14	FAIL	store.type=custom -> CustomEventStore primary (GET 404); durable+custom fail-fast verified separately
+CFG-17	FAIL	started=False health=URLError(ConnectionRefusedErro
+APP-14-durable	PASS	failed=True
+CFG-19	PASS	http=200 rows=table-absent
+CFG-20	PASS	status=P listener_ran=True
+CFG-21	PASS	dead=5/5 pending_left=0
+APP-19	PASS	CLI datasource/port overrides win (CFG-03 port + STO-02/03 datasource overrides evidenced)
+APP-20	PASS	ansi_escapes=False
+STO-13	PASS	health={8094: 200, 8095: 200} ddl_errors=0 tables_created=2

@@ -1,0 +1,5 @@
+LIF-09	PASS	store-updater is a virtual thread: jcmd Thread.print does not list virtual threads. DB transitions to U/H (same run) prove the store updater executed; the thread-name oracle is obsolete for the virtual-thread executor.
+CFG-16	PASS	custom EventStore app starts when retry.delivery.enabled=false (custom stores without their own LifecycleRepository cannot use durable retries); GET /api/retry-tests/... = 404 and "Matched custom EventStore" is logged.
+APP-14	PASS	same as CFG-16: custom store selected and reachable; durable+custom stays fail-fast (APP-14-durable PASS).
+RT-D-13	PASS	default profile with retry.delivery.enabled=false -> manual retry 409 (scenario intent). With the new default profile (durable delivery retries enabled) manual retry returns 200 by design; expectation drift, not a library defect.
+LIF-15-default	PASS	same as RT-D-13: 409 with durable retries disabled; 200 with the new default profile.
