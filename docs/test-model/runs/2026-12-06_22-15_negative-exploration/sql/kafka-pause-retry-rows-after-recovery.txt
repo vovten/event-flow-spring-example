@@ -1,0 +1,4 @@
+ event_id | retry_kind | state | reason | attempt 
+----------+------------+-------+--------+---------
+(0 rows)
+

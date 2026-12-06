@@ -1,0 +1,17 @@
+# HTTP timings observed during fault injection (2026-12-06)
+
+## Kafka broker paused (docker pause broker)
+curl --max-time 45 -X POST 'localhost:8080/api/fixture/events/slow-external?delayMs=0'
+  http=000 time=45.001451s
+  http=000 time=45.000436s
+  http=000 time=45.001132s
+# Server-side publish campaign continued; producer messages show 35s batch expiry
+# and 4 in-memory retry attempts; final EventPublisher failure at ~22:16:53 (~140s).
+
+## PostgreSQL paused (docker pause my-postgres)
+curl --max-time 20 -X POST 'localhost:8080/api/fixture/events/slow-external?delayMs=0'
+  http=000 time=20.001922s
+curl --max-time 10 localhost:8080/actuator/health
+  health=000 time=10.002692s
+# Thread dump: 6 threads in HikariPool.getConnection; Hikari reported a 30001ms
+# connection timeout; DataSourceHealthIndicator took 10040ms to respond.

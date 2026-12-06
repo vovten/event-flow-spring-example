@@ -1,0 +1,22 @@
+# Fault-injection commands used for the negative exploration
+
+# Application (isolated Kafka topic) was started with:
+#   --spring.profiles.active=fixtures
+#   --spring.config.additional-location=file:/tmp/evf-isolated.yaml
+#   --event-flow.publisher.lifecycle.store.table-name=event_store_neg_kafka_20261206221341
+#   --event-flow.publisher.lifecycle.retry.table-name=event_retry_neg_kafka_20261206221341
+#   --event-flow.publisher.lifecycle.retry.processing.enabled=true
+
+docker pause broker
+curl --max-time 45 -X POST 'localhost:8080/api/fixture/events/slow-external?delayMs=0'
+docker unpause broker
+
+docker stop broker
+curl --max-time 5 -X POST 'localhost:8080/api/fixture/events/slow-external?delayMs=0'
+docker start broker
+
+docker pause my-postgres
+curl --max-time 20 -X POST 'localhost:8080/api/fixture/events/slow-external?delayMs=0'
+curl --max-time 10 localhost:8080/actuator/health
+jcmd <app-pid> Thread.print > db-pause-thread-dump.txt
+docker unpause my-postgres
