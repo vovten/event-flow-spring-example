@@ -240,6 +240,18 @@ def out_07(port):
            "(duplicate delivery dropped by the idempotent dispatcher)")
 
 
+def out_08(port):
+    code, body = http(port, "POST", "/api/fixture/outbox/upsert-probe")
+    data = json.loads(body) if code == 200 else {}
+    passed = code == 200 and data.get("supported") is True \
+        and data.get("firstInsert") is True and data.get("secondInsert") is False \
+        and data.get("stored") is True and data.get("cleanedUp") is True
+    record("OUT-08", passed,
+           f"supported={data.get('supported')} first={data.get('firstInsert')} "
+           f"second={data.get('secondInsert')} stored={data.get('stored')} "
+           f"cleaned={data.get('cleanedUp')} (atomic insert-or-ignore)")
+
+
 def out_03(port, proc):
     event_id, process_id = new_ids()
     marker = f"out-03-{event_id}"
@@ -310,6 +322,7 @@ def main():
             out_02(8098)
             out_05(8098)
             out_07(8098)
+            out_08(8098)
             out_03(8098, proc)
         finally:
             stop_app(proc)
@@ -326,7 +339,6 @@ def main():
         finally:
             kill_app(proc) if proc.poll() is None else None
 
-        RESULTS.append(("OUT-08", "NOT APPLICABLE", "step 5 (upsert-capability) is not merged"))
     finally:
         results_path = os.path.join(RUN, "results", "outbox.tsv")
         with open(results_path, "w", encoding="utf-8") as f:

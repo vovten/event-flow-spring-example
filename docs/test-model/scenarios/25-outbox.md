@@ -82,7 +82,7 @@ q() { docker exec -i my-postgres psql -U vova -d eventflow -t -A -F'|' -c "$1"; 
 | OUT-05 | P1 | non-transactional path unchanged | `publish/direct` (fixture, no TX) | 200; `H`; no `NEW` residue |
 | OUT-06 | P1 | outbox vs legacy wiring (differential) | second instance `outbox-enabled=false` + crash window | outbox on: `OutboxTransactionalEventPublisher`, store row survives; legacy: `TransactionalEventPublisher`, biz row committed but store row absent (event lost) |
 | OUT-07 | P0 | duplicate eventId inside one TX on PG | `outbox/commit-duplicate` | 200 (no `current transaction is aborted`); one store row `H`; idempotent dispatcher drops the second delivery; listener `1` |
-| OUT-08 | P1 | upsert-capability (`ON CONFLICT` step 5) | — | `NOT APPLICABLE` while step 5 is not merged; P0 uses `findById-first` |
+| OUT-08 | P1 | upsert-capability (`saveOrIgnore` / `ON CONFLICT`) | `outbox/upsert-probe` | `supported=true`; first insert `true`, duplicate `false`; one row remains; cleanup succeeds |
 
 ---
 
@@ -234,10 +234,27 @@ q "SELECT count(*), max(status), max(retry_count) FROM evf_out_store_<stamp> WHE
 
 ### OUT-08. Upsert-capability (step 5)
 
-While step 5 (`saveOrIgnore` / `ON CONFLICT DO NOTHING`) is not merged, P0 uses
-`findById-first`. Record `NOT APPLICABLE` (plan §5, step 5) and re-run this
-scenario after the step-5 gate: a duplicate eventId must not abort a PostgreSQL
-transaction and must continue to the existing-row logic.
+`JdbcEventStore` probes `saveOrIgnore` against the real database after schema
+initialization. PostgreSQL (and H2 in PostgreSQL mode) uses
+`ON CONFLICT (event_id) DO NOTHING`; other dialects fall back to select-first.
+
+```bash
+curl -s -X POST "localhost:8098/api/fixture/outbox/upsert-probe"
+```
+
+**Expectation**
+
+```json
+{"supported":true,"firstInsert":true,"secondInsert":false,"stored":true,"cleanedUp":true}
+```
+
+- the atomic statement inserts once and reports the duplicate via the affected
+  row count (`false`), without a failed `INSERT`;
+- exactly one row exists between the two calls;
+- the probe removes its row so the watchdog does not see a stray `NEW` event.
+
+**Regression:** `supported=false` on PostgreSQL, a duplicate-key exception, or
+two rows — FAIL.
 
 ---
 

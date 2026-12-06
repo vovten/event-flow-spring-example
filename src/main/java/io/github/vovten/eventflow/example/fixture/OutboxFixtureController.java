@@ -2,6 +2,8 @@ package io.github.vovten.eventflow.example.fixture;
 
 import io.github.vovten.eventflow.channel.EventChannel;
 import io.github.vovten.eventflow.channel.InternalEventChannel;
+import io.github.vovten.eventflow.lifecycle.store.EventStore;
+import io.github.vovten.eventflow.lifecycle.store.StoredEvent;
 import io.github.vovten.eventflow.publisher.EventPublisher;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
@@ -50,14 +52,50 @@ public class OutboxFixtureController {
 
     private final EventPublisher publisher;
     private final JdbcTemplate jdbc;
+    private final EventStore store;
     private final String bizTable;
+    private final String storeTable;
+    private final String serviceName;
 
     public OutboxFixtureController(EventPublisher publisher,
                                    JdbcTemplate jdbc,
-                                   @Value("${fixture.outbox.biz-table:outbox_biz}") String bizTable) {
+                                   EventStore store,
+                                   @Value("${fixture.outbox.biz-table:outbox_biz}") String bizTable,
+                                   @Value("${event-flow.publisher.lifecycle.store.table-name:event_store}")
+                                   String storeTable,
+                                   @Value("${event-flow.publisher.lifecycle.service-name:my-microservice}")
+                                   String serviceName) {
         this.publisher = publisher;
         this.jdbc = jdbc;
+        this.store = store;
         this.bizTable = bizTable;
+        this.storeTable = storeTable;
+        this.serviceName = serviceName;
+    }
+
+    /**
+     * Verifies the atomic insert-or-ignore capability of the configured
+     * {@link EventStore} (outbox plan step 5 / {@code OUT-08}).
+     *
+     * @return capability flag, the first/second {@code saveOrIgnore} verdicts,
+     *         row presence and cleanup status
+     */
+    @PostMapping("/upsert-probe")
+    public Map<String, Object> upsertProbe() {
+        UUID eventId = UUID.randomUUID();
+        StoredEvent event = StoredEvent.newEvent(
+                eventId, "UpsertProbeEvent", serviceName, "{}", null);
+        boolean firstInsert = store.saveOrIgnore(event);
+        boolean secondInsert = store.saveOrIgnore(event);
+        boolean stored = store.findById(eventId).isPresent();
+        int removed = jdbc.update("DELETE FROM " + storeTable + " WHERE event_id = ?", eventId);
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("supported", store.supportsInsertOrIgnore());
+        result.put("firstInsert", firstInsert);
+        result.put("secondInsert", secondInsert);
+        result.put("stored", stored);
+        result.put("cleanedUp", removed == 1);
+        return result;
     }
 
     @PostConstruct

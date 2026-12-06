@@ -115,7 +115,7 @@ status is `UNDEFINED`, not `HANDLED`. For the outer `DomainOrderEvent` there is 
 | non-transactional path is unchanged | `OUT-05` |
 | outbox vs legacy wiring; legacy crash window loses the event | `OUT-06` |
 | duplicate eventId inside a business transaction on PostgreSQL does not abort it | `OUT-07` |
-| step-5 upsert-capability (`ON CONFLICT`) | `OUT-08` (`NOT APPLICABLE` until step 5) |
+| step-5 upsert-capability (`saveOrIgnore` / `ON CONFLICT`) | `OUT-08` |
 | load measurement (optional, k6 smoke) | not in this model; `load/` |
 
 ---

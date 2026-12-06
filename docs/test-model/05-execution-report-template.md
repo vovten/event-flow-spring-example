@@ -220,7 +220,7 @@ docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
 | OUT-05 | P1 | non-transactional publish unchanged | | | SQL |
 | OUT-06 | P1 | outbox vs legacy wiring; legacy crash loses the event | | | `/wiring` + SQL |
 | OUT-07 | P0 | duplicate eventId in one TX: no PG abort, one row | | | SQL + log |
-| OUT-08 | P1 | step-5 upsert-capability | | | N/A until step 5 |
+| OUT-08 | P1 | atomic `saveOrIgnore`: first insert, duplicate false, one row | | | probe JSON |
 
 ### 4.14. Dispatcher backpressure (`26-dispatcher-backpressure.md`)
 
