@@ -1,0 +1,5 @@
+
+GROUP                             TOPIC                       PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                                       HOST            CLIENT-ID
+evf-ackbatch-group-off-1796548745 evf-ackbatch-off-1796548745 0          52372           52372           0               consumer-evf-ackbatch-group-off-1796548745-1-0452a822-4072-4576-b68d-1ae6c77c8ce5 /192.168.1.39   consumer-evf-ackbatch-group-off-1796548745-1
+evf-ackbatch-group-off-1796548745 evf-ackbatch-off-1796548745 1          60338           60338           0               consumer-evf-ackbatch-group-off-1796548745-1-0452a822-4072-4576-b68d-1ae6c77c8ce5 /192.168.1.39   consumer-evf-ackbatch-group-off-1796548745-1
+evf-ackbatch-group-off-1796548745 evf-ackbatch-off-1796548745 2          48954           48954           0               consumer-evf-ackbatch-group-off-1796548745-1-0452a822-4072-4576-b68d-1ae6c77c8ce5 /192.168.1.39   consumer-evf-ackbatch-group-off-1796548745-1

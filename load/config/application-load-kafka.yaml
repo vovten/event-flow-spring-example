@@ -1,0 +1,62 @@
+# Load-test profile: external Kafka path (`scenario=default`).
+#
+# Applied as an additional config location on top of application.yaml:
+#   --spring.config.additional-location=file:load/config/application-load-kafka.yaml
+#
+# Isolated topic/group via EVF_TOPIC/EVF_GROUP. The same application produces
+# and consumes ExternalOrderCreatedEvent. Hikari pool stays 10 (same as the
+# internal baseline) so the two runs are comparable.
+event-flow:
+  publisher:
+    logging:
+      enabled: false
+    channels:
+      - name: internal
+        transports:
+          - name: local-queue
+      - name: external
+        transports:
+          - name: kafka
+            servers: localhost:9092
+            topics: ${EVF_TOPIC:test2}
+            serialization: myJson
+            key: bean:customKafkaKeyResolver
+      - name: broadcast
+        transports:
+          - name: broadcast-kafka
+            servers: localhost:9092
+            topics: ${EVF_TOPIC:test2}
+  dispatcher:
+    logging:
+      enabled: false
+    transports:
+      - name: local-queue
+      - name: kafka
+        servers: localhost:9092
+        topics: ${EVF_TOPIC:test2}
+        consumer-group: ${EVF_GROUP:event-flow-load-group}
+
+spring:
+  datasource:
+    hikari:
+      pool-name: LoadKafkaHikari
+      maximum-pool-size: 10
+      minimum-idle: 10
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    metrics:
+      enabled: true
+
+server:
+  tomcat:
+    mbeanregistry:
+      enabled: true
+
+logging:
+  level:
+    io.github.vovten: WARN
