@@ -4,8 +4,11 @@ event-flow:
     enabled: true
     transactional: true
     # In-memory transport retry (not the processing retry policy).
+    # Disabled: durable lifecycle delivery retries already cover publish failures,
+    # and retrying a Kafka send that timed out after 35 s multiplies the caller
+    # blocking time during a broker outage.
     retry:
-      enabled: true
+      enabled: false
       max-attempts: 3
     logging:
       enabled: true
