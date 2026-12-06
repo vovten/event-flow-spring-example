@@ -1,0 +1,5 @@
+               event_id               | retry_kind | state |    reason    | attempt 
+--------------------------------------+------------+-------+--------------+---------
+ 6ae78269-b1af-4077-a47b-5503e11f3107 | PROCESSING | DEAD  | CAP_EXCEEDED |      11
+(1 row)
+

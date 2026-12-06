@@ -1,0 +1,9 @@
+               event_id               |        event_type         | status | retry_count 
+--------------------------------------+---------------------------+--------+-------------
+ 1586e00e-fadf-493b-9a26-52d1e35edc48 | ExternalOrderCreatedEvent | U      |           0
+(1 row)
+
+ retry_kind | state | reason | attempt 
+------------+-------+--------+---------
+(0 rows)
+

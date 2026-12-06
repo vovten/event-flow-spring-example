@@ -1,0 +1,793 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.3)
+
+2026-12-06T22:34:41.386+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.example.EventFlowApplication     : Starting EventFlowApplication v0.0.1 using Java 21.0.13.1 with PID 345705 (/home/vovten/Projects/event-flow-spring-example/target/event-flow-spring-example-0.0.1.jar started by vovten in /home/vovten/Projects/event-flow-spring-example)
+2026-12-06T22:34:41.388+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.example.EventFlowApplication     : The following 1 profile is active: "fixtures"
+2026-12-06T22:34:42.561+06:00  INFO 345705 --- [event-flow-spring-example] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8081 (http)
+2026-12-06T22:34:42.571+06:00  INFO 345705 --- [event-flow-spring-example] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-06T22:34:42.571+06:00  INFO 345705 --- [event-flow-spring-example] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.19]
+2026-12-06T22:34:42.594+06:00  INFO 345705 --- [event-flow-spring-example] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-06T22:34:42.595+06:00  INFO 345705 --- [event-flow-spring-example] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1149 ms
+2026-12-06T22:34:42.767+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.c.SerializerConfiguration      : Registering 1 allowed event package(s) for secure deserialization
+2026-12-06T22:34:42.769+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.c.SerializerConfiguration      : Registered allowed event package: com.custom
+2026-12-06T22:34:42.770+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.CommonConfiguration     : Creating QueueProvider with capacity: 1000
+2026-12-06T22:34:42.795+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.c.SerializerConfiguration      : Registering 1 custom EventSerializer bean(s) (overwrite-builtins=false)
+2026-12-06T22:34:42.796+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.c.SerializerConfiguration      : Registered serializer 'myJsonSerializer' [code=0x3, name=myJson]
+2026-12-06T22:34:42.799+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.PublisherConfiguration  : Registered publisher transport factories: [kafka, broadcast-kafka, local-queue]
+2026-12-06T22:34:42.801+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.ChannelConfiguration    : Registered publisher transport factories: [kafka, broadcast-kafka, local-queue]
+2026-12-06T22:34:42.824+06:00  INFO 345705 --- [event-flow-spring-example] [           main] o.a.k.clients.producer.ProducerConfig    : ProducerConfig values: 
+	acks = -1
+	auto.include.jmx.reporter = true
+	batch.size = 131072
+	bootstrap.servers = [localhost:9092]
+	buffer.memory = 67108864
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-1
+	compression.type = snappy
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 35000
+	enable.idempotence = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 10
+	max.block.ms = 5000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 3
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.ByteArraySerializer
+
+2026-12-06T22:34:42.935+06:00  INFO 345705 --- [event-flow-spring-example] [           main] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-1] Instantiated an idempotent producer.
+2026-12-06T22:34:42.979+06:00  INFO 345705 --- [event-flow-spring-example] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.6.1
+2026-12-06T22:34:42.979+06:00  INFO 345705 --- [event-flow-spring-example] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 5e3c2b738d253ff5
+2026-12-06T22:34:42.979+06:00  INFO 345705 --- [event-flow-spring-example] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796574882977
+2026-12-06T22:34:42.987+06:00  INFO 345705 --- [event-flow-spring-example] [           main] o.a.k.clients.producer.ProducerConfig    : ProducerConfig values: 
+	acks = -1
+	auto.include.jmx.reporter = true
+	batch.size = 131072
+	bootstrap.servers = [localhost:9092]
+	buffer.memory = 67108864
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-2
+	compression.type = snappy
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 35000
+	enable.idempotence = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 10
+	max.block.ms = 5000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 3
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.ByteArraySerializer
+
+2026-12-06T22:34:42.988+06:00  INFO 345705 --- [event-flow-spring-example] [           main] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-2] Instantiated an idempotent producer.
+2026-12-06T22:34:42.992+06:00  INFO 345705 --- [event-flow-spring-example] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.6.1
+2026-12-06T22:34:42.992+06:00  INFO 345705 --- [event-flow-spring-example] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 5e3c2b738d253ff5
+2026-12-06T22:34:42.992+06:00  INFO 345705 --- [event-flow-spring-example] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796574882992
+2026-12-06T22:34:42.993+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.ChannelConfiguration    : Created 3 event channels: internal, external, broadcast
+2026-12-06T22:34:43.035+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.LifecycleConfiguration  : Creating JdbcEventStore: table=event_store_neg2_del_20261206223438, autoInit=true
+2026-12-06T22:34:43.053+06:00  INFO 345705 --- [event-flow-spring-example] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-06T22:34:43.284+06:00  INFO 345705 --- [event-flow-spring-example] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@7772d266
+2026-12-06T22:34:43.285+06:00  INFO 345705 --- [event-flow-spring-example] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-06T22:34:43.302+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.Metadata        : [Producer clientId=producer-2] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2026-12-06T22:34:43.302+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.Metadata        : [Producer clientId=producer-1] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2026-12-06T22:34:43.397+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.l.store.db.SchemaInitializer     : Event store schema initialized for table 'event_store_neg2_del_20261206223438' with UUID strategy NATIVE
+2026-12-06T22:34:43.401+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.LifecycleConfiguration  : Creating JdbcEventRetryStore: table=event_retry_neg2_del_20261206223438, autoInit=true
+2026-12-06T22:34:43.406+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] o.a.k.c.p.internals.TransactionManager   : [Producer clientId=producer-2] ProducerId set to 5000 with epoch 0
+2026-12-06T22:34:43.477+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.l.r.s.j.RetrySchemaInitializer   : Retry schema initialized for table 'event_retry_neg2_del_20261206223438' with UUID strategy NATIVE
+2026-12-06T22:34:43.485+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.PublisherConfiguration  : Configured publisher DB executor parallelism: 32
+2026-12-06T22:34:43.488+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.PublisherConfiguration  : Configuring EventPublisher with 3 channels: internal, external, broadcast
+2026-12-06T22:34:43.491+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.LifecycleConfiguration  : Creating AckWriteBatcher: maxBatchSize=100, flushInterval=PT0.01S, queueCapacity=10000, workers=1
+2026-12-06T22:34:43.504+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.PublisherConfiguration  : Configured EventPublisher with retry-aware EventLifecyclePublisher (service: my-microservice, requireAcceptedAck: true)
+2026-12-06T22:34:43.507+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] o.a.k.c.p.internals.TransactionManager   : [Producer clientId=producer-1] ProducerId set to 5001 with epoch 0
+2026-12-06T22:34:43.507+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.PublisherConfiguration  : Built EventPublisher with configuration: channels=3, retry=disabled, lifecycle=enabled, customDecorators=0
+2026-12-06T22:34:43.551+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.c.DispatcherConfiguration      : Registered dispatcher transport factories: [kafka, local-queue]
+2026-12-06T22:34:43.552+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.CommonConfiguration     : Creating dispatcher executor with virtual threads
+2026-12-06T22:34:43.558+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.RegistryConfiguration   : Creating SpringEventListenerRegistry with listener package: io.github.vovten.eventflow.example
+2026-12-06T22:34:43.560+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.RegistryConfiguration   : Creating SpringEventSubscriberRegistry
+2026-12-06T22:34:43.562+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.RegistryConfiguration   : Creating CompositeEventHandlerRegistry with 2 registries: spring-annotation[io.github.vovten.eventflow.example], spring-interface
+2026-12-06T22:34:43.564+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.c.DispatcherConfiguration      : Created dispatcher transport 'local-queue' (local-queue)
+2026-12-06T22:34:43.572+06:00  INFO 345705 --- [event-flow-spring-example] [           main] o.a.k.clients.consumer.ConsumerConfig    : ConsumerConfig values: 
+	allow.auto.create.topics = true
+	auto.commit.interval.ms = 5000
+	auto.include.jmx.reporter = true
+	auto.offset.reset = earliest
+	bootstrap.servers = [localhost:9092]
+	check.crcs = true
+	client.dns.lookup = use_all_dns_ips
+	client.id = consumer-evf-neg2-del-group-20261206223438-1
+	client.rack = 
+	connections.max.idle.ms = 540000
+	default.api.timeout.ms = 60000
+	enable.auto.commit = false
+	exclude.internal.topics = true
+	fetch.max.bytes = 52428800
+	fetch.max.wait.ms = 500
+	fetch.min.bytes = 524288
+	group.id = evf-neg2-del-group-20261206223438
+	group.instance.id = null
+	heartbeat.interval.ms = 3000
+	interceptor.classes = []
+	internal.leave.group.on.close = true
+	internal.throw.on.fetch.stable.offset.unsupported = false
+	isolation.level = read_uncommitted
+	key.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+	max.partition.fetch.bytes = 1048576
+	max.poll.interval.ms = 300000
+	max.poll.records = 1000
+	metadata.max.age.ms = 300000
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	session.timeout.ms = 45000
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	value.deserializer = class org.apache.kafka.common.serialization.ByteArrayDeserializer
+
+2026-12-06T22:34:43.600+06:00  INFO 345705 --- [event-flow-spring-example] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.6.1
+2026-12-06T22:34:43.600+06:00  INFO 345705 --- [event-flow-spring-example] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 5e3c2b738d253ff5
+2026-12-06T22:34:43.600+06:00  INFO 345705 --- [event-flow-spring-example] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796574883600
+2026-12-06T22:34:43.602+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.c.DispatcherConfiguration      : Created dispatcher transport 'kafka' (kafka)
+2026-12-06T22:34:43.606+06:00  WARN 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.c.DispatcherConfiguration      : Dispatcher concurrency-limit is 0 (unlimited): dispatcher backpressure is disabled. Virtual-thread executors accept an unbounded number of handler tasks; set event-flow.dispatcher.thread-pool.concurrency-limit to protect downstream systems.
+2026-12-06T22:34:43.606+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.c.DispatcherConfiguration      : Dispatcher overload policy: BLOCK (limit unlimited)
+2026-12-06T22:34:43.611+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.c.DispatcherConfiguration      : Wrapped EventDispatcher with EventLifecycleDispatcher (ack publisher available, resolver=LifecycleResolver$$Lambda/0x000076f8ac55d6c0)
+2026-12-06T22:34:43.611+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.c.DispatcherConfiguration      : Built EventDispatcher with configuration: transports=2, idempotent=enabled, logging=enabled, lifecycle=enabled
+2026-12-06T22:34:43.612+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.t.incoming.KafkaInTransport      : KafkaInTransport started, listening to topics: [evf-neg2-del-20261206223438]
+2026-12-06T22:34:43.612+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.d.UnifiedEventDispatcher         : EventDispatcher started with 2 transport(s): local-queue,kafka
+2026-12-06T22:34:43.613+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.clients.consumer.KafkaConsumer     : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Subscribed to topic(s): evf-neg2-del-20261206223438
+2026-12-06T22:34:43.619+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.Metadata        : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2026-12-06T22:34:43.620+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Discovered group coordinator 192.168.1.39:9092 (id: 2147483646 rack: null)
+2026-12-06T22:34:43.621+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] (Re-)joining group
+2026-12-06T22:34:43.634+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Request joining group due to: need to re-join with the given member-id: consumer-evf-neg2-del-group-20261206223438-1-51713b1f-e2ae-47ca-9aca-9a780b5939cd
+2026-12-06T22:34:43.634+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Request joining group due to: rebalance failed due to 'The group member needs to have a valid member id before actually entering a consumer group.' (MemberIdRequiredException)
+2026-12-06T22:34:43.634+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] (Re-)joining group
+2026-12-06T22:34:43.636+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Successfully joined group with generation Generation{generationId=1, memberId='consumer-evf-neg2-del-group-20261206223438-1-51713b1f-e2ae-47ca-9aca-9a780b5939cd', protocol='range'}
+2026-12-06T22:34:43.642+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Finished assignment for group at generation 1: {consumer-evf-neg2-del-group-20261206223438-1-51713b1f-e2ae-47ca-9aca-9a780b5939cd=Assignment(partitions=[evf-neg2-del-20261206223438-0, evf-neg2-del-20261206223438-1, evf-neg2-del-20261206223438-2])}
+2026-12-06T22:34:43.647+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Successfully synced group in generation Generation{generationId=1, memberId='consumer-evf-neg2-del-group-20261206223438-1-51713b1f-e2ae-47ca-9aca-9a780b5939cd', protocol='range'}
+2026-12-06T22:34:43.648+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Notifying assignor about the new Assignment(partitions=[evf-neg2-del-20261206223438-0, evf-neg2-del-20261206223438-1, evf-neg2-del-20261206223438-2])
+2026-12-06T22:34:43.649+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Adding newly assigned partitions: evf-neg2-del-20261206223438-0, evf-neg2-del-20261206223438-1, evf-neg2-del-20261206223438-2
+2026-12-06T22:34:43.657+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Found no committed offset for partition evf-neg2-del-20261206223438-0
+2026-12-06T22:34:43.657+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Found no committed offset for partition evf-neg2-del-20261206223438-1
+2026-12-06T22:34:43.657+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Found no committed offset for partition evf-neg2-del-20261206223438-2
+2026-12-06T22:34:43.665+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Resetting offset for partition evf-neg2-del-20261206223438-0 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=0}}.
+2026-12-06T22:34:43.666+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Resetting offset for partition evf-neg2-del-20261206223438-1 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=0}}.
+2026-12-06T22:34:43.666+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Resetting offset for partition evf-neg2-del-20261206223438-2 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=0}}.
+2026-12-06T22:34:43.883+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.LifecycleConfiguration  : Creating DeliveryRetryScheduler: interval=PT1S, ackTimeout=PT5S, retryDelay=PT0.5S, multiplier=2.0, jitter=0.5, maxRetryDelay=PT10M, maxRetries=2, batchSize=100, payloadRetryThreshold=3
+2026-12-06T22:34:43.887+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.l.retry.AbstractRetryScheduler   : Delivery retry scheduler started: interval=PT1S, ackTimeout=PT5S, maxRetries=2, batchSize=100
+2026-12-06T22:34:43.888+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.LifecycleConfiguration  : Creating ProcessingRetryScheduler: interval=PT1S, ackTimeout=PT5S, retryDelay=PT2S, multiplier=2.0, jitter=0.5, maxRetryDelay=PT10S, maxAttempts=10, batchSize=100, payloadRetryThreshold=3
+2026-12-06T22:34:43.889+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.l.retry.AbstractRetryScheduler   : Processing retry scheduler started: interval=PT1S, ackTimeout=PT5S, maxRetries=10, batchSize=100
+2026-12-06T22:34:43.891+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.lifecycle.retry.RetryWatchdog    : Retry watchdog started: interval=PT1S, deliveryAckTimeout=PT5S, processingAckTimeout=PT5S, deliveryEnabled=true, processingEnabled=true
+2026-12-06T22:34:43.892+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.LifecycleConfiguration  : Creating ManualRetryFlagBridge: interval=PT1S, batchSize=100, deliveryEnabled=true, processingEnabled=true
+2026-12-06T22:34:43.894+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.l.retry.ManualRetryFlagBridge    : Manual retry flag bridge started: interval=PT1S, batchSize=100, deliveryEnabled=true, processingEnabled=true
+2026-12-06T22:34:43.895+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.LifecycleConfiguration  : Creating AckHandler with service: my-microservice
+2026-12-06T22:34:43.897+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.LifecycleConfiguration  : Creating EventCleanupScheduler: interval=PT30S, maxAge=PT24H, batchSize=1000, pause=PT0.1S, deadLetterMaxAge=PT720H
+2026-12-06T22:34:43.898+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.lifecycle.EventCleanupScheduler  : Event cleanup scheduler started: interval=PT30S, maxAge=PT24H, batchSize=1000, pause=PT0.1S
+2026-12-06T22:34:44.042+06:00  INFO 345705 --- [event-flow-spring-example] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint(s) beneath base path '/actuator'
+2026-12-06T22:34:44.100+06:00  INFO 345705 --- [event-flow-spring-example] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8081 (http) with context path ''
+2026-12-06T22:34:44.137+06:00  INFO 345705 --- [event-flow-spring-example] [           main] i.g.v.e.example.EventFlowApplication     : Started EventFlowApplication in 3.195 seconds (process running for 3.577)
+2026-12-06T22:34:44.639+06:00  INFO 345705 --- [event-flow-spring-example] [nio-8081-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-06T22:34:44.640+06:00  INFO 345705 --- [event-flow-spring-example] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-06T22:34:44.641+06:00  INFO 345705 --- [event-flow-spring-example] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-12-06T22:34:44.847+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] i.g.v.e.publisher.LoggingEventPublisher  : {"event":{"status":"published","eventId":"db1e67b2-39c1-4cf1-aa61-d5021cc44b09","payload":"ExternalSlowEvent[delayMs=0, marker=fixture]","occurredAt":"2026-12-06T16:34:44.757510216Z","channels":["ExternalEventChannel"],"deliveredTo":["kafka-evf-neg2-del-20261206223438-p2"]},"@timestamp":"2026-12-06T16:34:44.789955927Z"}
+2026-12-06T22:34:45.235+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] i.g.v.e.d.LoggingEventDispatcher         : {"event":{"status":"handled","eventId":"db1e67b2-39c1-4cf1-aa61-d5021cc44b09","payload":"ExternalSlowEvent[delayMs=0, marker=fixture]","occurredAt":"2026-12-06T16:34:44.757510216Z","handlers":["FixtureListeners"],"durationMs":2},"deliveredFrom":"kafka-evf-neg2-del-20261206223438-p2","@timestamp":"2026-12-06T16:34:45.233066065Z"}
+2026-12-06T22:34:48.497+06:00  WARN 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.AbstractFetch        : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Received unknown topic or partition error in fetch for partition evf-neg2-del-20261206223438-1
+2026-12-06T22:34:48.500+06:00  WARN 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Error while fetching metadata with correlation id 25 : {evf-neg2-del-20261206223438=UNKNOWN_TOPIC_OR_PARTITION}
+2026-12-06T22:34:48.500+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Request joining group due to: cached metadata has changed from (version2: {evf-neg2-del-20261206223438=[NO_RACKS, NO_RACKS, NO_RACKS]}) at the beginning of the rebalance to (version3: {evf-neg2-del-20261206223438=[]})
+2026-12-06T22:34:48.501+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Revoke previously assigned partitions evf-neg2-del-20261206223438-0, evf-neg2-del-20261206223438-1, evf-neg2-del-20261206223438-2
+2026-12-06T22:34:48.502+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] (Re-)joining group
+2026-12-06T22:34:48.505+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Successfully joined group with generation Generation{generationId=2, memberId='consumer-evf-neg2-del-group-20261206223438-1-51713b1f-e2ae-47ca-9aca-9a780b5939cd', protocol='range'}
+2026-12-06T22:34:48.601+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.Metadata        : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Resetting the last seen epoch of partition evf-neg2-del-20261206223438-0 to 0 since the associated topicId changed from null to Ml4uyUbKQV-fZ7V4ydAiGw
+2026-12-06T22:34:48.601+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Finished assignment for group at generation 2: {consumer-evf-neg2-del-group-20261206223438-1-51713b1f-e2ae-47ca-9aca-9a780b5939cd=Assignment(partitions=[evf-neg2-del-20261206223438-0])}
+2026-12-06T22:34:48.603+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Successfully synced group in generation Generation{generationId=2, memberId='consumer-evf-neg2-del-group-20261206223438-1-51713b1f-e2ae-47ca-9aca-9a780b5939cd', protocol='range'}
+2026-12-06T22:34:48.603+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Notifying assignor about the new Assignment(partitions=[evf-neg2-del-20261206223438-0])
+2026-12-06T22:34:48.603+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Adding newly assigned partitions: evf-neg2-del-20261206223438-0
+2026-12-06T22:34:48.603+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Found no committed offset for partition evf-neg2-del-20261206223438-0
+2026-12-06T22:34:48.604+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Resetting offset for partition evf-neg2-del-20261206223438-0 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=0}}.
+2026-12-06T22:34:51.942+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] o.a.k.clients.producer.internals.Sender  : [Producer clientId=producer-1] Got error produce response with correlation id 9 on topic-partition evf-neg2-del-20261206223438-2, retrying (2 attempts left). Error: UNKNOWN_TOPIC_OR_PARTITION
+2026-12-06T22:34:51.943+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] o.a.k.clients.producer.internals.Sender  : [Producer clientId=producer-1] Received unknown topic or partition error in produce request on partition evf-neg2-del-20261206223438-2. The topic-partition may not exist or the user may not have Describe access to it
+2026-12-06T22:34:51.944+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.Metadata        : [Producer clientId=producer-1] Resetting the last seen epoch of partition evf-neg2-del-20261206223438-0 to 0 since the associated topicId changed from yHXfYEwmS36isIGF5r3hlA to Ml4uyUbKQV-fZ7V4ydAiGw
+2026-12-06T22:35:26.932+06:00 ERROR 345705 --- [event-flow-spring-example] [ad | producer-1] i.g.v.e.publisher.LoggingEventPublisher  : {"event":{"status":"failed","eventId":"fdc25182-e68f-4275-a97f-59d9f397efb1","payload":"ExternalSlowEvent[delayMs=0, marker=fixture]","occurredAt":"2026-12-06T16:34:51.926743014Z","channels":["ExternalEventChannel"],"deliveredTo":[],"failedOn":["kafka-evf-neg2-del-20261206223438-p2: Expiring 1 record(s) for evf-neg2-del-20261206223438-2:35000 ms has passed since batch creation"]},"@timestamp":"2026-12-06T16:34:51.930212321Z"}
+2026-12-06T22:35:26.938+06:00  WARN 345705 --- [event-flow-spring-example] [store-updater-2] i.g.v.e.l.EventLifecyclePublisher        : Event publication failed: fdc25182-e68f-4275-a97f-59d9f397efb1 — All 1 failed (delivery retry scheduled)
+2026-12-06T22:35:26.988+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] o.a.k.c.p.internals.TransactionManager   : [Producer clientId=producer-1] No inflight batches remaining for evf-neg2-del-20261206223438-2, last ack'd sequence for partition is 2, next sequence is 4. Going to bump epoch and reset sequence numbers.
+2026-12-06T22:35:26.988+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] o.a.k.c.p.internals.TransactionManager   : [Producer clientId=producer-1] ProducerId set to 5001 with epoch 1
+2026-12-06T22:36:02.959+06:00 ERROR 345705 --- [event-flow-spring-example] [ad | producer-1] i.g.v.e.publisher.LoggingEventPublisher  : {"event":{"status":"failed","eventId":"fdc25182-e68f-4275-a97f-59d9f397efb1","payload":"ExternalSlowEvent[delayMs=0, marker=fixture]","occurredAt":"2026-12-06T16:34:51.926743014Z","channels":["ExternalEventChannel"],"deliveredTo":[],"failedOn":["kafka-evf-neg2-del-20261206223438-p2: Expiring 1 record(s) for evf-neg2-del-20261206223438-2:35000 ms has passed since batch creation"]},"@timestamp":"2026-12-06T16:35:27.958767904Z"}
+2026-12-06T22:36:02.963+06:00  WARN 345705 --- [event-flow-spring-example] [store-updater-3] i.g.v.e.l.EventLifecyclePublisher        : Event publication failed: fdc25182-e68f-4275-a97f-59d9f397efb1 — All 1 failed
+2026-12-06T22:36:02.964+06:00  WARN 345705 --- [event-flow-spring-example] [store-updater-3] i.g.v.e.l.retry.AbstractRetryScheduler   : Delivery retry publish failed for event fdc25182-e68f-4275-a97f-59d9f397efb1 (attempt 2): All 1 failed
+2026-12-06T22:36:03.976+06:00 ERROR 345705 --- [event-flow-spring-example] [retry-scheduler] i.g.v.e.l.retry.RetrySchedulerSupport    : Dead-lettered DELIVERY retry for event fdc25182-e68f-4275-a97f-59d9f397efb1: delivery retry budget exhausted
+2026-12-06T22:36:59.746+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:36:59.747+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Cancelled in-flight FETCH request with correlation id 604 due to node 1 being disconnected (elapsed time since creation: 1ms, elapsed time since send: 1ms, request timeout: 30000ms)
+2026-12-06T22:36:59.746+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:36:59.747+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 2147483646 disconnected.
+2026-12-06T22:36:59.745+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:36:59.747+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node -1 disconnected.
+2026-12-06T22:36:59.747+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node -1 disconnected.
+2026-12-06T22:36:59.747+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.kafka.clients.FetchSessionHandler    : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Error sending fetch request (sessionId=269537434, epoch=539) to node 1:
+
+org.apache.kafka.common.errors.DisconnectException: null
+
+2026-12-06T22:36:59.749+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Group coordinator 192.168.1.39:9092 (id: 2147483646 rack: null) is unavailable or invalid due to cause: coordinator unavailable. isDisconnected: true. Rediscovery will be attempted.
+2026-12-06T22:36:59.750+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node -1 disconnected.
+2026-12-06T22:36:59.840+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:36:59.840+06:00  WARN 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:36:59.848+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:36:59.848+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:36:59.848+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:36:59.848+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:36:59.983+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:36:59.984+06:00  WARN 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:36:59.984+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.kafka.clients.FetchSessionHandler    : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Error sending fetch request (sessionId=269537434, epoch=INITIAL) to node 1:
+
+org.apache.kafka.common.errors.DisconnectException: null
+
+2026-12-06T22:36:59.999+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:36:59.999+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:36:59.999+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:00.000+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:00.185+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:00.186+06:00  WARN 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:00.200+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:00.200+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:00.200+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:00.200+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:00.537+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:00.537+06:00  WARN 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:00.652+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:00.652+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:00.702+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:00.702+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:01.388+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:01.389+06:00  WARN 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:01.389+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] o.a.kafka.clients.FetchSessionHandler    : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Error sending fetch request (sessionId=269537434, epoch=INITIAL) to node 1:
+
+org.apache.kafka.common.errors.DisconnectException: null
+
+2026-12-06T22:37:01.405+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:01.405+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:01.705+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:01.706+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:02.545+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:02.545+06:00  WARN 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:02.608+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:02.608+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:02.609+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:02.609+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:03.399+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:03.399+06:00  WARN 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:03.611+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:03.612+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:03.712+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:03.712+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:04.402+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:04.403+06:00  WARN 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:04.403+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] o.a.kafka.clients.FetchSessionHandler    : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Error sending fetch request (sessionId=269537434, epoch=INITIAL) to node 1:
+
+org.apache.kafka.common.errors.DisconnectException: null
+
+2026-12-06T22:37:04.614+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:04.614+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:04.614+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:04.614+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:05.256+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:05.257+06:00  WARN 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:05.566+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:05.566+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:05.767+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:05.767+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:06.208+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:06.209+06:00  WARN 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:06.209+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] o.a.kafka.clients.FetchSessionHandler    : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Error sending fetch request (sessionId=269537434, epoch=INITIAL) to node 1:
+
+org.apache.kafka.common.errors.DisconnectException: null
+
+2026-12-06T22:37:06.620+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:06.620+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:06.669+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:06.669+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:07.265+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:07.265+06:00  WARN 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:07.722+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:07.722+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:07.823+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:07.824+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:08.469+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:08.469+06:00  WARN 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:08.625+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:08.625+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:08.876+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:08.876+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:09.320+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:09.321+06:00  WARN 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:09.477+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:09.478+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:10.080+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:10.080+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:10.274+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:10.274+06:00  WARN 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:10.329+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:10.329+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:10.933+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:10.933+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:11.328+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:11.328+06:00  WARN 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:11.382+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:11.382+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:11.986+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:11.986+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:12.184+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:12.184+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:12.434+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:12.435+06:00  WARN 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:12.435+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.kafka.clients.FetchSessionHandler    : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Error sending fetch request (sessionId=269537434, epoch=INITIAL) to node 1:
+
+org.apache.kafka.common.errors.DisconnectException: null
+
+2026-12-06T22:37:13.087+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:13.087+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:13.139+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:13.140+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:13.538+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:13.538+06:00  WARN 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:13.538+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] o.a.kafka.clients.FetchSessionHandler    : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Error sending fetch request (sessionId=269537434, epoch=INITIAL) to node 1:
+
+org.apache.kafka.common.errors.DisconnectException: null
+
+2026-12-06T22:37:14.041+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:14.041+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:14.090+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:14.090+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:14.642+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:14.642+06:00  WARN 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:14.642+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] o.a.kafka.clients.FetchSessionHandler    : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Error sending fetch request (sessionId=269537434, epoch=INITIAL) to node 1:
+
+org.apache.kafka.common.errors.DisconnectException: null
+
+2026-12-06T22:37:15.094+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:15.095+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:15.292+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:15.293+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:15.544+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:15.544+06:00  WARN 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:15.545+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] o.a.kafka.clients.FetchSessionHandler    : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Error sending fetch request (sessionId=269537434, epoch=INITIAL) to node 1:
+
+org.apache.kafka.common.errors.DisconnectException: null
+
+2026-12-06T22:37:15.946+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:15.946+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:16.145+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:16.145+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:16.647+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:16.647+06:00  WARN 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:17.000+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:17.000+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:17.047+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:17.047+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:17.549+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:17.550+06:00  WARN 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:17.901+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:17.902+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:18.151+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:18.151+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:18.603+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:18.603+06:00  WARN 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:19.004+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:19.004+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:19.104+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:19.104+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:19.755+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:19.755+06:00  WARN 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:19.756+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] o.a.kafka.clients.FetchSessionHandler    : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Error sending fetch request (sessionId=269537434, epoch=INITIAL) to node 1:
+
+org.apache.kafka.common.errors.DisconnectException: null
+
+2026-12-06T22:37:19.857+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:19.857+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:20.108+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:20.108+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:20.660+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:20.660+06:00  WARN 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:20.660+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] o.a.kafka.clients.FetchSessionHandler    : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Error sending fetch request (sessionId=269537434, epoch=INITIAL) to node 1:
+
+org.apache.kafka.common.errors.DisconnectException: null
+
+2026-12-06T22:37:20.760+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:20.760+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:21.211+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:21.212+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:21.511+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:21.512+06:00  WARN 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:21.813+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:21.813+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:22.264+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:22.264+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:22.515+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:22.515+06:00  WARN 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:23.015+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:23.016+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:23.467+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:23.468+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:23.517+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:23.518+06:00  WARN 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:23.867+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:23.867+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:24.319+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:24.319+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:24.719+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:24.719+06:00  WARN 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:24.870+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:24.870+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:25.171+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:25.172+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:25.823+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:25.823+06:00  WARN 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:25.873+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:25.873+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:26.174+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:26.174+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:26.676+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:26.676+06:00  WARN 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:26.676+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] o.a.kafka.clients.FetchSessionHandler    : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Error sending fetch request (sessionId=269537434, epoch=INITIAL) to node 1:
+
+org.apache.kafka.common.errors.DisconnectException: null
+
+2026-12-06T22:37:26.826+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:26.826+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:27.328+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:27.328+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:27.579+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:27.579+06:00  WARN 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:27.579+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] o.a.kafka.clients.FetchSessionHandler    : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Error sending fetch request (sessionId=269537434, epoch=INITIAL) to node 1:
+
+org.apache.kafka.common.errors.DisconnectException: null
+
+2026-12-06T22:37:27.929+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:27.929+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:28.433+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:28.433+06:00  WARN 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:28.481+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:28.481+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:28.982+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:28.982+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:29.434+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:29.434+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:29.535+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:29.535+06:00  WARN 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:30.085+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:30.085+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:30.537+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:30.537+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:30.737+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:30.738+06:00  WARN 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:30.987+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:30.988+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:31.440+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:31.440+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:31.889+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:31.890+06:00  WARN 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:32.140+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:32.140+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:32.543+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:32.543+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:32.891+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:32.891+06:00  WARN 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:32.891+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] o.a.kafka.clients.FetchSessionHandler    : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Error sending fetch request (sessionId=269537434, epoch=INITIAL) to node 1:
+
+org.apache.kafka.common.errors.DisconnectException: null
+
+2026-12-06T22:37:33.042+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:33.042+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:33.395+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:33.396+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:34.044+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:34.045+06:00  WARN 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:34.196+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:34.196+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:34.448+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:34.448+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:35.196+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:35.197+06:00  WARN 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:35.197+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] o.a.kafka.clients.FetchSessionHandler    : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Error sending fetch request (sessionId=269537434, epoch=INITIAL) to node 1:
+
+org.apache.kafka.common.errors.DisconnectException: null
+
+2026-12-06T22:37:35.199+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:35.199+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:35.651+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:35.651+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:36.050+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:36.050+06:00  WARN 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:36.402+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:36.402+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:36.654+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:36.654+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:36.953+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:36.953+06:00  WARN 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:37.555+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:37.555+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:37.707+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:37.707+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:38.006+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:38.006+06:00  WARN 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:38.608+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:38.609+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:38.710+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:38.710+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:38.809+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:38.809+06:00  WARN 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:39.561+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:39.561+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:39.763+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:39.763+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:40.011+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:40.011+06:00  WARN 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:40.563+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:40.563+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:40.916+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:40.916+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:41.215+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:41.216+06:00  WARN 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:41.216+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] o.a.kafka.clients.FetchSessionHandler    : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Error sending fetch request (sessionId=269537434, epoch=INITIAL) to node 1:
+
+org.apache.kafka.common.errors.DisconnectException: null
+
+2026-12-06T22:37:41.765+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:41.766+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:41.970+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:41.970+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:42.418+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:42.418+06:00  WARN 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:42.418+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] o.a.kafka.clients.FetchSessionHandler    : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Error sending fetch request (sessionId=269537434, epoch=INITIAL) to node 1:
+
+org.apache.kafka.common.errors.DisconnectException: null
+
+2026-12-06T22:37:42.768+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:42.768+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:42.971+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:42.971+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:43.270+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:43.270+06:00  WARN 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:43.871+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:43.871+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:44.024+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:44.024+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:44.474+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:44.474+06:00  WARN 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:44.974+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:44.974+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:45.227+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:45.227+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:45.576+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:45.576+06:00  WARN 345705 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:46.027+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Node 1 disconnected.
+2026-12-06T22:37:46.027+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-2] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:46.179+06:00  INFO 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Node 1 disconnected.
+2026-12-06T22:37:46.179+06:00  WARN 345705 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-1] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:46.528+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Node 1 disconnected.
+2026-12-06T22:37:46.528+06:00  WARN 345705 --- [event-flow-spring-example] [-20261206223438] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Connection to node 1 (/192.168.1.39:9092) could not be established. Broker may not be available.
+2026-12-06T22:37:46.528+06:00  INFO 345705 --- [event-flow-spring-example] [-20261206223438] o.a.kafka.clients.FetchSessionHandler    : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Error sending fetch request (sessionId=269537434, epoch=INITIAL) to node 1:
+
+org.apache.kafka.common.errors.DisconnectException: null
+
+2026-12-06T22:37:47.583+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Discovered group coordinator 192.168.1.39:9092 (id: 2147483646 rack: null)
+2026-12-06T22:41:42.168+06:00  INFO 345705 --- [event-flow-spring-example] [ionShutdownHook] i.g.v.e.lifecycle.EventCleanupScheduler  : Event cleanup scheduler stopped
+2026-12-06T22:41:42.169+06:00  INFO 345705 --- [event-flow-spring-example] [ionShutdownHook] i.g.v.e.l.retry.ManualRetryFlagBridge    : Manual retry flag bridge stopped
+2026-12-06T22:41:42.169+06:00  INFO 345705 --- [event-flow-spring-example] [ionShutdownHook] i.g.v.e.lifecycle.retry.RetryWatchdog    : Retry watchdog stopped
+2026-12-06T22:41:42.169+06:00  INFO 345705 --- [event-flow-spring-example] [ionShutdownHook] i.g.v.e.l.retry.AbstractRetryScheduler   : Processing retry scheduler stopped
+2026-12-06T22:41:42.169+06:00  INFO 345705 --- [event-flow-spring-example] [ionShutdownHook] i.g.v.e.l.retry.AbstractRetryScheduler   : Delivery retry scheduler stopped
+2026-12-06T22:41:42.170+06:00  INFO 345705 --- [event-flow-spring-example] [ionShutdownHook] i.g.v.e.d.UnifiedEventDispatcher         : Stopping UnifiedEventDispatcher...
+2026-12-06T22:41:42.170+06:00  INFO 345705 --- [event-flow-spring-example] [ionShutdownHook] i.g.v.e.t.i.LocalQueueInTransport        : LocalQueueDispatcherTransport stopped
+2026-12-06T22:41:42.171+06:00  INFO 345705 --- [event-flow-spring-example] [ionShutdownHook] i.g.v.e.t.incoming.KafkaInTransport      : Stopping KafkaInTransport...
+2026-12-06T22:41:42.173+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Revoke previously assigned partitions evf-neg2-del-20261206223438-0
+2026-12-06T22:41:42.173+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Member consumer-evf-neg2-del-group-20261206223438-1-51713b1f-e2ae-47ca-9aca-9a780b5939cd sending LeaveGroup request to coordinator 192.168.1.39:9092 (id: 2147483646 rack: null) due to the consumer is being closed
+2026-12-06T22:41:42.173+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Resetting generation and member id due to: consumer pro-actively leaving the group
+2026-12-06T22:41:42.173+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-evf-neg2-del-group-20261206223438-1, groupId=evf-neg2-del-group-20261206223438] Request joining group due to: consumer pro-actively leaving the group
+2026-12-06T22:41:42.474+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-06T22:41:42.474+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-06T22:41:42.474+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-06T22:41:42.475+06:00  INFO 345705 --- [event-flow-spring-example] [pool-2-thread-1] o.a.kafka.common.utils.AppInfoParser     : App info kafka.consumer for consumer-evf-neg2-del-group-20261206223438-1 unregistered
+2026-12-06T22:41:42.476+06:00  INFO 345705 --- [event-flow-spring-example] [ionShutdownHook] i.g.v.e.t.incoming.KafkaInTransport      : KafkaInTransport stopped
+2026-12-06T22:41:42.476+06:00  INFO 345705 --- [event-flow-spring-example] [ionShutdownHook] i.g.v.e.d.UnifiedEventDispatcher         : UnifiedEventDispatcher stopped
+2026-12-06T22:41:42.476+06:00  INFO 345705 --- [event-flow-spring-example] [ionShutdownHook] i.g.v.e.d.IdempotentEventDispatcher      : Cache stats: CacheStats{hitCount=0, missCount=0, loadSuccessCount=0, loadFailureCount=0, totalLoadTime=0, evictionCount=0, evictionWeight=0}
+2026-12-06T22:41:42.481+06:00  INFO 345705 --- [event-flow-spring-example] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-06T22:41:42.484+06:00  INFO 345705 --- [event-flow-spring-example] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.

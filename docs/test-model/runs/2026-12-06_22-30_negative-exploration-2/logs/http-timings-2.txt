@@ -1,0 +1,16 @@
+# Observed during the second negative exploration
+
+## Kafka down, health
+curl localhost:8080/actuator/health -> 200 while `docker stop broker`
+
+## PostgreSQL read-only
+curl localhost:8080/actuator/health -> 200
+POST /api/fixture/events/slow-external -> http=500, body:
+{"status":500,"error":"Internal Server Error","path":"/api/fixture/events/slow-external"}
+log root: org.postgresql.util.PSQLException: ERROR: cannot execute INSERT in a read-only transaction
+
+## Local-queue full (capacity=4, dispatcher concurrency-limit=1)
+20 x POST /api/fixture/events/slow?delayMs=1000 -> HTTP 200 for all 20
+DB: status A=1, H=4, D=15
+fixture state: slow:<id> counters = 5
+ack publication failures: 4 (Accepted/SuccessAck: local-queue: Queue is full, event rejected)

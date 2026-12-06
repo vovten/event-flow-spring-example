@@ -1,0 +1,12 @@
+ status | count 
+--------+-------
+ A      |     1
+ D      |    15
+ H      |     4
+(3 rows)
+
+ retry_kind | state |    reason    | count 
+------------+-------+--------------+-------
+ DELIVERY   | DEAD  | CAP_EXCEEDED |    15
+(1 row)
+

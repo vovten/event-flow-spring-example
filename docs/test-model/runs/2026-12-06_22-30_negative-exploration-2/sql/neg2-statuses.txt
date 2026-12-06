@@ -1,0 +1,10 @@
+               event_id               |        event_type         | status | retry_count |         created_at         
+--------------------------------------+---------------------------+--------+-------------+----------------------------
+ 1586e00e-fadf-493b-9a26-52d1e35edc48 | ExternalOrderCreatedEvent | U      |           0 | 2026-12-06 16:37:02.563793
+ 63174401-c963-4e43-8a93-88d72e66e5a6 | ExternalSlowEvent         | H      |           0 | 2026-12-06 16:36:01.427789
+ 16fab7c8-9ed8-4c1d-a203-858a78d4652c | ExternalSlowEvent         | H      |           0 | 2026-12-06 16:34:18.114774
+ 6ae78269-b1af-4077-a47b-5503e11f3107 | ExternalSlowEvent         | D      |           9 | 2026-12-06 16:32:15.644285
+ 24661cb0-ea88-452d-b50a-775e51adacef | ExternalSlowEvent         | H      |           0 | 2026-12-06 16:31:18.405067
+ 91cdb940-ee19-4fa1-b150-31d4e8491cbc | ExternalSlowEvent         | H      |           0 | 2026-12-06 16:30:52.231073
+(6 rows)
+

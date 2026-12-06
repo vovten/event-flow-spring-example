@@ -1,0 +1,11 @@
+               event_id               | status | retry_count 
+--------------------------------------+--------+-------------
+ db1e67b2-39c1-4cf1-aa61-d5021cc44b09 | H      |           0
+ fdc25182-e68f-4275-a97f-59d9f397efb1 | D      |           1
+(2 rows)
+
+ retry_kind | state |    reason    | attempt 
+------------+-------+--------------+---------
+ DELIVERY   | DEAD  | CAP_EXCEEDED |       3
+(1 row)
+
