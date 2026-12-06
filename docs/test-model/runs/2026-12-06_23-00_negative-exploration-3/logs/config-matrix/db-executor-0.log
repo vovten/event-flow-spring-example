@@ -1,0 +1,29 @@
+2026-12-06T22:47:36.776+06:00  INFO 351787 --- [event-flow-spring-example] [main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-06T22:47:36.790+06:00  INFO 351787 --- [event-flow-spring-example] [main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-06T22:47:36.790+06:00  INFO 351787 --- [event-flow-spring-example] [main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.19]
+2026-12-06T22:47:36.817+06:00  INFO 351787 --- [event-flow-spring-example] [main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-06T22:47:36.818+06:00  INFO 351787 --- [event-flow-spring-example] [main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1119 ms
+2026-12-06T22:47:36.978+06:00  WARN 351787 --- [event-flow-spring-example] [main] ConfigServletWebServerApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'retryTestController' defined in URL [jar:nested:/home/vovten/Projects/event-flow-spring-example/target/event-flow-spring-example-0.0.1.jar/!BOOT-INF/classes/!/io/github/vovten/eventflow/example/web/RetryTestController.class]: Unsatisfied dependency expressed through constructor parameter 0: Error creating bean with name 'io.github.vovten.eventflow.autoconfig.config.PublisherConfiguration': Unsatisfied dependency expressed through constructor parameter 0: Error creating bean with name 'event-flow-io.github.vovten.eventflow.autoconfig.EventFlowProperties': Could not bind properties to 'EventFlowProperties' : prefix=event-flow, ignoreInvalidFields=false, ignoreUnknownFields=true
+2026-12-06T22:47:36.980+06:00  INFO 351787 --- [event-flow-spring-example] [main] o.apache.catalina.core.StandardService   : Stopping service [Tomcat]
+2026-12-06T22:47:37.015+06:00  INFO 351787 --- [event-flow-spring-example] [main] .s.b.a.l.ConditionEvaluationReportLogger : 
+
+Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
+2026-12-06T22:47:37.028+06:00 ERROR 351787 --- [event-flow-spring-example] [main] o.s.b.d.LoggingFailureAnalysisReporter   : 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Failed to bind properties under 'event-flow.publisher.db-executor' to io.github.vovten.eventflow.autoconfig.EventFlowProperties$DbExecutorConfig:
+
+    Property: event-flow.publisher.db-executor.parallelism
+    Value: "0"
+    Origin: "event-flow.publisher.db-executor.parallelism" from property source "commandLineArgs"
+    Reason: java.lang.IllegalArgumentException: event-flow.publisher.db-executor.parallelism must be >= 1, got 0
+
+Action:
+
+Update your application's configuration
+

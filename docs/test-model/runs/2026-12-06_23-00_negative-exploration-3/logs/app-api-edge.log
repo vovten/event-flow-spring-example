@@ -1,0 +1,823 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.3)
+
+2026-12-06T22:45:29.828+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.example.EventFlowApplication     : Starting EventFlowApplication v0.0.1 using Java 21.0.13.1 with PID 350373 (/home/vovten/Projects/event-flow-spring-example/target/event-flow-spring-example-0.0.1.jar started by vovten in /home/vovten/Projects/event-flow-spring-example)
+2026-12-06T22:45:29.830+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.example.EventFlowApplication     : The following 1 profile is active: "fixtures"
+2026-12-06T22:45:30.906+06:00  INFO 350373 --- [event-flow-spring-example] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+2026-12-06T22:45:30.917+06:00  INFO 350373 --- [event-flow-spring-example] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-06T22:45:30.917+06:00  INFO 350373 --- [event-flow-spring-example] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.19]
+2026-12-06T22:45:30.940+06:00  INFO 350373 --- [event-flow-spring-example] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-06T22:45:30.941+06:00  INFO 350373 --- [event-flow-spring-example] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1053 ms
+2026-12-06T22:45:31.088+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.c.SerializerConfiguration      : Registering 1 allowed event package(s) for secure deserialization
+2026-12-06T22:45:31.090+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.c.SerializerConfiguration      : Registered allowed event package: com.custom
+2026-12-06T22:45:31.092+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.CommonConfiguration     : Creating QueueProvider with capacity: 1000
+2026-12-06T22:45:31.116+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.c.SerializerConfiguration      : Registering 1 custom EventSerializer bean(s) (overwrite-builtins=false)
+2026-12-06T22:45:31.116+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.c.SerializerConfiguration      : Registered serializer 'myJsonSerializer' [code=0x3, name=myJson]
+2026-12-06T22:45:31.120+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.PublisherConfiguration  : Registered publisher transport factories: [kafka, broadcast-kafka, local-queue]
+2026-12-06T22:45:31.121+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.ChannelConfiguration    : Registered publisher transport factories: [kafka, broadcast-kafka, local-queue]
+2026-12-06T22:45:31.150+06:00  INFO 350373 --- [event-flow-spring-example] [           main] o.a.k.clients.producer.ProducerConfig    : ProducerConfig values: 
+	acks = -1
+	auto.include.jmx.reporter = true
+	batch.size = 131072
+	bootstrap.servers = [localhost:9092]
+	buffer.memory = 67108864
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-1
+	compression.type = snappy
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 35000
+	enable.idempotence = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 10
+	max.block.ms = 5000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 3
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.ByteArraySerializer
+
+2026-12-06T22:45:31.242+06:00  INFO 350373 --- [event-flow-spring-example] [           main] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-1] Instantiated an idempotent producer.
+2026-12-06T22:45:31.275+06:00  INFO 350373 --- [event-flow-spring-example] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.6.1
+2026-12-06T22:45:31.275+06:00  INFO 350373 --- [event-flow-spring-example] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 5e3c2b738d253ff5
+2026-12-06T22:45:31.275+06:00  INFO 350373 --- [event-flow-spring-example] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796575531274
+2026-12-06T22:45:31.282+06:00  INFO 350373 --- [event-flow-spring-example] [           main] o.a.k.clients.producer.ProducerConfig    : ProducerConfig values: 
+	acks = -1
+	auto.include.jmx.reporter = true
+	batch.size = 131072
+	bootstrap.servers = [localhost:9092]
+	buffer.memory = 67108864
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-2
+	compression.type = snappy
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 35000
+	enable.idempotence = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 10
+	max.block.ms = 5000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 3
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.ByteArraySerializer
+
+2026-12-06T22:45:31.282+06:00  INFO 350373 --- [event-flow-spring-example] [           main] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-2] Instantiated an idempotent producer.
+2026-12-06T22:45:31.285+06:00  INFO 350373 --- [event-flow-spring-example] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.6.1
+2026-12-06T22:45:31.286+06:00  INFO 350373 --- [event-flow-spring-example] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 5e3c2b738d253ff5
+2026-12-06T22:45:31.286+06:00  INFO 350373 --- [event-flow-spring-example] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796575531285
+2026-12-06T22:45:31.287+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.ChannelConfiguration    : Created 3 event channels: internal, external, broadcast
+2026-12-06T22:45:31.313+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.LifecycleConfiguration  : Creating JdbcEventStore: table=event_store_neg3, autoInit=true
+2026-12-06T22:45:31.331+06:00  INFO 350373 --- [event-flow-spring-example] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-06T22:45:31.575+06:00  INFO 350373 --- [event-flow-spring-example] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@7bf018dd
+2026-12-06T22:45:31.577+06:00  INFO 350373 --- [event-flow-spring-example] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-06T22:45:31.600+06:00  INFO 350373 --- [event-flow-spring-example] [ad | producer-2] org.apache.kafka.clients.Metadata        : [Producer clientId=producer-2] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2026-12-06T22:45:31.601+06:00  INFO 350373 --- [event-flow-spring-example] [ad | producer-1] org.apache.kafka.clients.Metadata        : [Producer clientId=producer-1] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2026-12-06T22:45:31.672+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.l.store.db.SchemaInitializer     : Event store schema initialized for table 'event_store_neg3' with UUID strategy NATIVE
+2026-12-06T22:45:31.677+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.LifecycleConfiguration  : Creating JdbcEventRetryStore: table=event_retry_neg3, autoInit=true
+2026-12-06T22:45:31.706+06:00  INFO 350373 --- [event-flow-spring-example] [ad | producer-2] o.a.k.c.p.internals.TransactionManager   : [Producer clientId=producer-2] ProducerId set to 7001 with epoch 0
+2026-12-06T22:45:31.706+06:00  INFO 350373 --- [event-flow-spring-example] [ad | producer-1] o.a.k.c.p.internals.TransactionManager   : [Producer clientId=producer-1] ProducerId set to 7000 with epoch 0
+2026-12-06T22:45:31.751+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.l.r.s.j.RetrySchemaInitializer   : Retry schema initialized for table 'event_retry_neg3' with UUID strategy NATIVE
+2026-12-06T22:45:31.759+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.PublisherConfiguration  : Configured publisher DB executor parallelism: 32
+2026-12-06T22:45:31.761+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.PublisherConfiguration  : Configuring EventPublisher with 3 channels: internal, external, broadcast
+2026-12-06T22:45:31.763+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.LifecycleConfiguration  : Creating AckWriteBatcher: maxBatchSize=100, flushInterval=PT0.01S, queueCapacity=10000, workers=1
+2026-12-06T22:45:31.774+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.PublisherConfiguration  : Configured EventPublisher with retry-aware EventLifecyclePublisher (service: my-microservice, requireAcceptedAck: true)
+2026-12-06T22:45:31.777+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.PublisherConfiguration  : Built EventPublisher with configuration: channels=3, retry=disabled, lifecycle=enabled, customDecorators=0
+2026-12-06T22:45:31.809+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.c.DispatcherConfiguration      : Registered dispatcher transport factories: [kafka, local-queue]
+2026-12-06T22:45:31.810+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.CommonConfiguration     : Creating dispatcher executor with virtual threads
+2026-12-06T22:45:31.814+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.RegistryConfiguration   : Creating SpringEventListenerRegistry with listener package: io.github.vovten.eventflow.example
+2026-12-06T22:45:31.816+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.RegistryConfiguration   : Creating SpringEventSubscriberRegistry
+2026-12-06T22:45:31.818+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.RegistryConfiguration   : Creating CompositeEventHandlerRegistry with 2 registries: spring-annotation[io.github.vovten.eventflow.example], spring-interface
+2026-12-06T22:45:31.820+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.c.DispatcherConfiguration      : Created dispatcher transport 'local-queue' (local-queue)
+2026-12-06T22:45:31.827+06:00  INFO 350373 --- [event-flow-spring-example] [           main] o.a.k.clients.consumer.ConsumerConfig    : ConsumerConfig values: 
+	allow.auto.create.topics = true
+	auto.commit.interval.ms = 5000
+	auto.include.jmx.reporter = true
+	auto.offset.reset = earliest
+	bootstrap.servers = [localhost:9092]
+	check.crcs = true
+	client.dns.lookup = use_all_dns_ips
+	client.id = consumer-event-flow-group-1
+	client.rack = 
+	connections.max.idle.ms = 540000
+	default.api.timeout.ms = 60000
+	enable.auto.commit = false
+	exclude.internal.topics = true
+	fetch.max.bytes = 52428800
+	fetch.max.wait.ms = 500
+	fetch.min.bytes = 524288
+	group.id = event-flow-group
+	group.instance.id = null
+	heartbeat.interval.ms = 3000
+	interceptor.classes = []
+	internal.leave.group.on.close = true
+	internal.throw.on.fetch.stable.offset.unsupported = false
+	isolation.level = read_uncommitted
+	key.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+	max.partition.fetch.bytes = 1048576
+	max.poll.interval.ms = 300000
+	max.poll.records = 1000
+	metadata.max.age.ms = 300000
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	session.timeout.ms = 45000
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	value.deserializer = class org.apache.kafka.common.serialization.ByteArrayDeserializer
+
+2026-12-06T22:45:31.857+06:00  INFO 350373 --- [event-flow-spring-example] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.6.1
+2026-12-06T22:45:31.857+06:00  INFO 350373 --- [event-flow-spring-example] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 5e3c2b738d253ff5
+2026-12-06T22:45:31.857+06:00  INFO 350373 --- [event-flow-spring-example] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796575531857
+2026-12-06T22:45:31.859+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.c.DispatcherConfiguration      : Created dispatcher transport 'kafka' (kafka)
+2026-12-06T22:45:31.863+06:00  WARN 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.c.DispatcherConfiguration      : Dispatcher concurrency-limit is 0 (unlimited): dispatcher backpressure is disabled. Virtual-thread executors accept an unbounded number of handler tasks; set event-flow.dispatcher.thread-pool.concurrency-limit to protect downstream systems.
+2026-12-06T22:45:31.863+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.c.DispatcherConfiguration      : Dispatcher overload policy: BLOCK (limit unlimited)
+2026-12-06T22:45:31.870+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.c.DispatcherConfiguration      : Wrapped EventDispatcher with EventLifecycleDispatcher (ack publisher available, resolver=LifecycleResolver$$Lambda/0x000071f94455e198)
+2026-12-06T22:45:31.870+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.c.DispatcherConfiguration      : Built EventDispatcher with configuration: transports=2, idempotent=enabled, logging=enabled, lifecycle=enabled
+2026-12-06T22:45:31.871+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.t.incoming.KafkaInTransport      : KafkaInTransport started, listening to topics: [test2]
+2026-12-06T22:45:31.872+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.d.UnifiedEventDispatcher         : EventDispatcher started with 2 transport(s): local-queue,kafka
+2026-12-06T22:45:31.872+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.clients.consumer.KafkaConsumer     : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Subscribed to topic(s): test2
+2026-12-06T22:45:31.880+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] org.apache.kafka.clients.Metadata        : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2026-12-06T22:45:31.880+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Discovered group coordinator 192.168.1.39:9092 (id: 2147483646 rack: null)
+2026-12-06T22:45:31.882+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] (Re-)joining group
+2026-12-06T22:45:31.894+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Request joining group due to: need to re-join with the given member-id: consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b
+2026-12-06T22:45:31.894+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Request joining group due to: rebalance failed due to 'The group member needs to have a valid member id before actually entering a consumer group.' (MemberIdRequiredException)
+2026-12-06T22:45:31.894+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] (Re-)joining group
+2026-12-06T22:45:31.896+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Successfully joined group with generation Generation{generationId=323, memberId='consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b', protocol='range'}
+2026-12-06T22:45:31.901+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Finished assignment for group at generation 323: {consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b=Assignment(partitions=[test2-0, test2-1, test2-2])}
+2026-12-06T22:45:31.907+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Successfully synced group in generation Generation{generationId=323, memberId='consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b', protocol='range'}
+2026-12-06T22:45:31.908+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Notifying assignor about the new Assignment(partitions=[test2-0, test2-1, test2-2])
+2026-12-06T22:45:31.910+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Adding newly assigned partitions: test2-0, test2-1, test2-2
+2026-12-06T22:45:31.922+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Setting offset for partition test2-2 to the committed offset FetchPosition{offset=116, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=16}}
+2026-12-06T22:45:31.923+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Setting offset for partition test2-1 to the committed offset FetchPosition{offset=112, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=16}}
+2026-12-06T22:45:31.923+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Setting offset for partition test2-0 to the committed offset FetchPosition{offset=79, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=16}}
+2026-12-06T22:45:32.125+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.LifecycleConfiguration  : Creating DeliveryRetryScheduler: interval=PT1S, ackTimeout=PT5S, retryDelay=PT0.5S, multiplier=2.0, jitter=0.5, maxRetryDelay=PT10M, maxRetries=2, batchSize=100, payloadRetryThreshold=3
+2026-12-06T22:45:32.130+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.l.retry.AbstractRetryScheduler   : Delivery retry scheduler started: interval=PT1S, ackTimeout=PT5S, maxRetries=2, batchSize=100
+2026-12-06T22:45:32.131+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.LifecycleConfiguration  : Creating ProcessingRetryScheduler: interval=PT1S, ackTimeout=PT5S, retryDelay=PT2S, multiplier=2.0, jitter=0.5, maxRetryDelay=PT10S, maxAttempts=10, batchSize=100, payloadRetryThreshold=3
+2026-12-06T22:45:32.132+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.l.retry.AbstractRetryScheduler   : Processing retry scheduler started: interval=PT1S, ackTimeout=PT5S, maxRetries=10, batchSize=100
+2026-12-06T22:45:32.134+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.lifecycle.retry.RetryWatchdog    : Retry watchdog started: interval=PT1S, deliveryAckTimeout=PT5S, processingAckTimeout=PT5S, deliveryEnabled=true, processingEnabled=true
+2026-12-06T22:45:32.134+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.LifecycleConfiguration  : Creating ManualRetryFlagBridge: interval=PT1S, batchSize=100, deliveryEnabled=true, processingEnabled=true
+2026-12-06T22:45:32.135+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.l.retry.ManualRetryFlagBridge    : Manual retry flag bridge started: interval=PT1S, batchSize=100, deliveryEnabled=true, processingEnabled=true
+2026-12-06T22:45:32.136+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.LifecycleConfiguration  : Creating AckHandler with service: my-microservice
+2026-12-06T22:45:32.139+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.a.config.LifecycleConfiguration  : Creating EventCleanupScheduler: interval=PT30S, maxAge=PT24H, batchSize=1000, pause=PT0.1S, deadLetterMaxAge=PT720H
+2026-12-06T22:45:32.140+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.lifecycle.EventCleanupScheduler  : Event cleanup scheduler started: interval=PT30S, maxAge=PT24H, batchSize=1000, pause=PT0.1S
+2026-12-06T22:45:32.267+06:00  INFO 350373 --- [event-flow-spring-example] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint(s) beneath base path '/actuator'
+2026-12-06T22:45:32.319+06:00  INFO 350373 --- [event-flow-spring-example] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path ''
+2026-12-06T22:45:32.355+06:00  INFO 350373 --- [event-flow-spring-example] [           main] i.g.v.e.example.EventFlowApplication     : Started EventFlowApplication in 2.91 seconds (process running for 3.294)
+2026-12-06T22:45:33.129+06:00  INFO 350373 --- [event-flow-spring-example] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-06T22:45:33.129+06:00  INFO 350373 --- [event-flow-spring-example] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-06T22:45:33.130+06:00  INFO 350373 --- [event-flow-spring-example] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-12-06T22:45:47.376+06:00 ERROR 350373 --- [event-flow-spring-example] [nio-8080-exec-4] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: java.lang.IllegalArgumentException: Unknown ack kind: unknown] with root cause
+
+java.lang.IllegalArgumentException: Unknown ack kind: unknown
+	at io.github.vovten.eventflow.example.fixture.FixtureController.ack(FixtureController.java:556) ~[!/:0.0.1]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:259) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:192) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:118) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:920) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:830) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:87) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1089) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:979) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1014) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.FrameworkServlet.doPost(FrameworkServlet.java:914) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:590) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:885) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:658) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:205) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51) ~[tomcat-embed-websocket-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.springframework.web.filter.ServerHttpObservationFilter.doFilterInternal(ServerHttpObservationFilter.java:109) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:201) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:167) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:90) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:482) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:115) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:93) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:74) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:344) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:391) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:896) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1744) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1191) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+
+2026-12-06T22:45:47.401+06:00 ERROR 350373 --- [event-flow-spring-example] [nio-8080-exec-5] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: java.lang.IllegalArgumentException: attempt must be >= 1] with root cause
+
+java.lang.IllegalArgumentException: attempt must be >= 1
+	at io.github.vovten.eventflow.lifecycle.ack.SuccessAck.<init>(SuccessAck.java:53) ~[event-flow-core-2.0.0.jar!/:na]
+	at io.github.vovten.eventflow.example.fixture.FixtureController.ack(FixtureController.java:550) ~[!/:0.0.1]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:259) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:192) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:118) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:920) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:830) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:87) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1089) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:979) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1014) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.FrameworkServlet.doPost(FrameworkServlet.java:914) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:590) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:885) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:658) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:205) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51) ~[tomcat-embed-websocket-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.springframework.web.filter.ServerHttpObservationFilter.doFilterInternal(ServerHttpObservationFilter.java:109) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:201) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:167) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:90) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:482) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:115) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:93) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:74) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:344) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:391) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:896) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1744) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1191) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+
+2026-12-06T22:45:47.473+06:00  WARN 350373 --- [event-flow-spring-example] [nio-8080-exec-8] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' is not supported]
+2026-12-06T22:45:47.504+06:00  WARN 350373 --- [event-flow-spring-example] [nio-8080-exec-2] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.method.annotation.MethodArgumentTypeMismatchException: Failed to convert value of type 'java.lang.String' to required type 'java.util.UUID'; Invalid UUID string: not-a-uuid]
+2026-12-06T22:46:00.990+06:00 ERROR 350373 --- [event-flow-spring-example] [nio-8080-exec-3] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: io.github.vovten.eventflow.serialization.EventSerializationException: Unknown serializer name: unknown] with root cause
+
+io.github.vovten.eventflow.serialization.EventSerializationException: Unknown serializer name: unknown
+	at io.github.vovten.eventflow.serialization.EventSerializerFactory.getByName(EventSerializerFactory.java:190) ~[event-flow-core-2.0.0.jar!/:na]
+	at io.github.vovten.eventflow.example.fixture.FixtureController.serializationRoundtrip(FixtureController.java:151) ~[!/:0.0.1]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:259) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:192) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:118) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:920) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:830) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:87) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1089) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:979) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1014) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.FrameworkServlet.doPost(FrameworkServlet.java:914) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:590) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:885) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:658) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:205) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51) ~[tomcat-embed-websocket-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.springframework.web.filter.ServerHttpObservationFilter.doFilterInternal(ServerHttpObservationFilter.java:109) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:201) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:167) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:90) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:482) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:115) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:93) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:74) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:344) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:391) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:896) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1744) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1191) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+
+2026-12-06T22:46:01.003+06:00 ERROR 350373 --- [event-flow-spring-example] [nio-8080-exec-4] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: java.lang.IllegalArgumentException: Unknown key type: unknown] with root cause
+
+java.lang.IllegalArgumentException: Unknown key type: unknown
+	at io.github.vovten.eventflow.example.fixture.FixtureController.key(FixtureController.java:236) ~[!/:0.0.1]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:259) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:192) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:118) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:920) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:830) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:87) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1089) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:979) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1014) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.FrameworkServlet.doGet(FrameworkServlet.java:903) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:564) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:885) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:658) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:205) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51) ~[tomcat-embed-websocket-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.springframework.web.filter.ServerHttpObservationFilter.doFilterInternal(ServerHttpObservationFilter.java:109) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:201) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:167) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:90) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:482) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:115) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:93) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:74) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:344) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:391) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:896) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1744) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1191) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+
+2026-12-06T22:46:01.016+06:00 ERROR 350373 --- [event-flow-spring-example] [nio-8080-exec-5] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: java.lang.IllegalArgumentException: attempt must be >= 1] with root cause
+
+java.lang.IllegalArgumentException: attempt must be >= 1
+	at io.github.vovten.eventflow.lifecycle.ack.SuccessAck.<init>(SuccessAck.java:53) ~[event-flow-core-2.0.0.jar!/:na]
+	at io.github.vovten.eventflow.example.fixture.FixtureController.ack(FixtureController.java:550) ~[!/:0.0.1]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:259) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:192) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:118) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:920) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:830) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:87) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1089) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:979) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1014) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.servlet.FrameworkServlet.doPost(FrameworkServlet.java:914) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:590) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:885) ~[spring-webmvc-6.1.4.jar!/:6.1.4]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:658) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:205) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51) ~[tomcat-embed-websocket-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.springframework.web.filter.ServerHttpObservationFilter.doFilterInternal(ServerHttpObservationFilter.java:109) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:201) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.1.4.jar!/:6.1.4]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:167) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:90) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:482) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:115) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:93) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:74) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:344) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:391) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:896) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1744) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1191) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63) ~[tomcat-embed-core-10.1.19.jar!/:na]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+
+2026-12-06T22:46:01.029+06:00  WARN 350373 --- [event-flow-spring-example] [nio-8080-exec-6] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.method.annotation.MethodArgumentTypeMismatchException: Failed to convert value of type 'java.lang.String' to required type 'long'; For input string: "abc"]
+2026-12-06T22:46:01.041+06:00  WARN 350373 --- [event-flow-spring-example] [nio-8080-exec-7] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.bind.MissingServletRequestParameterException: Required request parameter 'marker' for method parameter type String is not present]
+2026-12-06T22:46:11.263+06:00  INFO 350373 --- [event-flow-spring-example] [               ] i.g.v.e.d.LoggingEventDispatcher         : {"event":{"status":"handled","eventId":"4d38f666-3c12-4579-9211-61fdc8d56fef","payload":"CountEvent[marker=seed-attempt]","occurredAt":"2026-12-06T16:46:11.256410874Z","handlers":["FixtureListeners"],"durationMs":0},"deliveredFrom":"local-queue","@timestamp":"2026-12-06T16:46:11.262202464Z"}
+2026-12-06T22:46:11.263+06:00  INFO 350373 --- [event-flow-spring-example] [nio-8080-exec-8] i.g.v.e.publisher.LoggingEventPublisher  : {"event":{"status":"published","eventId":"4d38f666-3c12-4579-9211-61fdc8d56fef","payload":"CountEvent[marker=seed-attempt]","occurredAt":"2026-12-06T16:46:11.256410874Z","channels":["InternalEventChannel"],"deliveredTo":["local-queue"]},"@timestamp":"2026-12-06T16:46:11.260866011Z"}
+2026-12-06T22:46:11.268+06:00  INFO 350373 --- [event-flow-spring-example] [               ] i.g.v.e.d.LoggingEventDispatcher         : {"event":{"status":"handled","eventId":"unknown","payload":"AckBatchEvent[acks=[AcceptedAck[eventId=25974124-6fee-4169-927b-987c7f32337c, originalEventId=4d38f666-3c12-4579-9211-61fdc8d56fef, eventType=io.github.vovten.eventflow.example.fixture.CountEvent, originalService=my-microservice, attempt=1, maxProcessingMs=7000, sourceChannels=[class io.github.vovten.eventflow.channel.InternalEventChannel], occurredAt=2026-12-06T16:46:11.261395936Z]]]","handlers":["AckHandler"],"durationMs":0},"deliveredFrom":"local-queue","@timestamp":"2026-12-06T16:46:11.262980199Z"}
+2026-12-06T22:46:11.268+06:00  INFO 350373 --- [event-flow-spring-example] [low-ack-batcher] i.g.v.e.publisher.LoggingEventPublisher  : {"event":{"status":"published","eventId":"unknown","payload":"AckBatchEvent[acks=[AcceptedAck[eventId=25974124-6fee-4169-927b-987c7f32337c, originalEventId=4d38f666-3c12-4579-9211-61fdc8d56fef, eventType=io.github.vovten.eventflow.example.fixture.CountEvent, originalService=my-microservice, attempt=1, maxProcessingMs=7000, sourceChannels=[class io.github.vovten.eventflow.channel.InternalEventChannel], occurredAt=2026-12-06T16:46:11.261395936Z]]]","channels":["InternalEventChannel"],"deliveredTo":["local-queue"]},"@timestamp":"2026-12-06T16:46:11.262306868Z"}
+2026-12-06T22:46:11.273+06:00  INFO 350373 --- [event-flow-spring-example] [               ] i.g.v.e.d.LoggingEventDispatcher         : {"event":{"status":"handled","eventId":"unknown","payload":"AckBatchEvent[acks=[SuccessAck[eventId=de551350-20f7-4755-8ac5-e52f1816b7f0, originalEventId=4d38f666-3c12-4579-9211-61fdc8d56fef, eventType=io.github.vovten.eventflow.example.fixture.CountEvent, originalService=my-microservice, sourceChannels=[class io.github.vovten.eventflow.channel.InternalEventChannel], processId=null, occurredAt=2026-12-06T16:46:11.263724141Z, retryKind=PROCESSING, attempt=1]]]","handlers":["AckHandler"],"durationMs":0},"deliveredFrom":"local-queue","@timestamp":"2026-12-06T16:46:11.269652646Z"}
+2026-12-06T22:46:11.273+06:00  INFO 350373 --- [event-flow-spring-example] [low-ack-batcher] i.g.v.e.publisher.LoggingEventPublisher  : {"event":{"status":"published","eventId":"unknown","payload":"AckBatchEvent[acks=[SuccessAck[eventId=de551350-20f7-4755-8ac5-e52f1816b7f0, originalEventId=4d38f666-3c12-4579-9211-61fdc8d56fef, eventType=io.github.vovten.eventflow.example.fixture.CountEvent, originalService=my-microservice, sourceChannels=[class io.github.vovten.eventflow.channel.InternalEventChannel], processId=null, occurredAt=2026-12-06T16:46:11.263724141Z, retryKind=PROCESSING, attempt=1]]]","channels":["InternalEventChannel"],"deliveredTo":["local-queue"]},"@timestamp":"2026-12-06T16:46:11.269575954Z"}
+2026-12-06T22:46:15.198+06:00  INFO 350373 --- [event-flow-spring-example] [retry-scheduler] i.g.v.e.l.retry.AbstractRetryScheduler   : Re-published delivery retry for event 52b8df43-2b80-4a88-98a5-2d69b08d84f7 (attempt 3/3)
+2026-12-06T22:46:22.226+06:00  WARN 350373 --- [event-flow-spring-example] [ retry-watchdog] i.g.v.e.lifecycle.retry.RetryWatchdog    : Created PROCESSING retry for stale event 52b8df43-2b80-4a88-98a5-2d69b08d84f7 (status ACCEPTED)
+2026-12-06T22:46:23.199+06:00  INFO 350373 --- [event-flow-spring-example] [retry-scheduler] i.g.v.e.l.retry.AbstractRetryScheduler   : Re-published processing retry for event 52b8df43-2b80-4a88-98a5-2d69b08d84f7 (attempt 2/11); awaiting final ack
+2026-12-06T22:46:28.210+06:00  WARN 350373 --- [event-flow-spring-example] [retry-scheduler] i.g.v.e.l.retry.AbstractRetryScheduler   : Processing ack timeout for event 52b8df43-2b80-4a88-98a5-2d69b08d84f7 (attempt 2/11)
+2026-12-06T22:46:31.224+06:00  INFO 350373 --- [event-flow-spring-example] [retry-scheduler] i.g.v.e.l.retry.AbstractRetryScheduler   : Re-published processing retry for event 52b8df43-2b80-4a88-98a5-2d69b08d84f7 (attempt 4/11); awaiting final ack
+2026-12-06T22:46:36.235+06:00  WARN 350373 --- [event-flow-spring-example] [retry-scheduler] i.g.v.e.l.retry.AbstractRetryScheduler   : Processing ack timeout for event 52b8df43-2b80-4a88-98a5-2d69b08d84f7 (attempt 4/11)
+2026-12-06T22:46:50.257+06:00  INFO 350373 --- [event-flow-spring-example] [retry-scheduler] i.g.v.e.l.retry.AbstractRetryScheduler   : Re-published processing retry for event 52b8df43-2b80-4a88-98a5-2d69b08d84f7 (attempt 6/11); awaiting final ack
+2026-12-06T22:46:55.266+06:00  WARN 350373 --- [event-flow-spring-example] [retry-scheduler] i.g.v.e.l.retry.AbstractRetryScheduler   : Processing ack timeout for event 52b8df43-2b80-4a88-98a5-2d69b08d84f7 (attempt 6/11)
+2026-12-06T22:47:08.288+06:00  INFO 350373 --- [event-flow-spring-example] [retry-scheduler] i.g.v.e.l.retry.AbstractRetryScheduler   : Re-published processing retry for event 52b8df43-2b80-4a88-98a5-2d69b08d84f7 (attempt 8/11); awaiting final ack
+2026-12-06T22:47:10.908+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Request joining group due to: group is already rebalancing
+2026-12-06T22:47:10.909+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Revoke previously assigned partitions test2-0, test2-1, test2-2
+2026-12-06T22:47:10.910+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] (Re-)joining group
+2026-12-06T22:47:10.912+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Successfully joined group with generation Generation{generationId=324, memberId='consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b', protocol='range'}
+2026-12-06T22:47:10.912+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Finished assignment for group at generation 324: {consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b=Assignment(partitions=[test2-2]), consumer-event-flow-group-1-3435c665-161c-48f1-8e7f-49533cde4290=Assignment(partitions=[test2-0, test2-1])}
+2026-12-06T22:47:10.913+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Successfully synced group in generation Generation{generationId=324, memberId='consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b', protocol='range'}
+2026-12-06T22:47:10.914+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Notifying assignor about the new Assignment(partitions=[test2-2])
+2026-12-06T22:47:10.914+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Adding newly assigned partitions: test2-2
+2026-12-06T22:47:10.915+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Setting offset for partition test2-2 to the committed offset FetchPosition{offset=116, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=16}}
+2026-12-06T22:47:13.296+06:00  WARN 350373 --- [event-flow-spring-example] [retry-scheduler] i.g.v.e.l.retry.AbstractRetryScheduler   : Processing ack timeout for event 52b8df43-2b80-4a88-98a5-2d69b08d84f7 (attempt 8/11)
+2026-12-06T22:47:16.913+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Request joining group due to: group is already rebalancing
+2026-12-06T22:47:16.913+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Revoke previously assigned partitions test2-2
+2026-12-06T22:47:16.914+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] (Re-)joining group
+2026-12-06T22:47:16.914+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Successfully joined group with generation Generation{generationId=325, memberId='consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b', protocol='range'}
+2026-12-06T22:47:16.915+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Finished assignment for group at generation 325: {consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b=Assignment(partitions=[test2-0, test2-1, test2-2])}
+2026-12-06T22:47:16.915+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Successfully synced group in generation Generation{generationId=325, memberId='consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b', protocol='range'}
+2026-12-06T22:47:16.915+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Notifying assignor about the new Assignment(partitions=[test2-0, test2-1, test2-2])
+2026-12-06T22:47:16.915+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Adding newly assigned partitions: test2-0, test2-1, test2-2
+2026-12-06T22:47:16.916+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Setting offset for partition test2-2 to the committed offset FetchPosition{offset=116, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=16}}
+2026-12-06T22:47:16.916+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Setting offset for partition test2-1 to the committed offset FetchPosition{offset=112, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=16}}
+2026-12-06T22:47:16.916+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Setting offset for partition test2-0 to the committed offset FetchPosition{offset=79, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=16}}
+2026-12-06T22:47:19.312+06:00  INFO 350373 --- [event-flow-spring-example] [retry-scheduler] i.g.v.e.l.retry.AbstractRetryScheduler   : Re-published processing retry for event 52b8df43-2b80-4a88-98a5-2d69b08d84f7 (attempt 10/11); awaiting final ack
+2026-12-06T22:47:24.321+06:00  WARN 350373 --- [event-flow-spring-example] [retry-scheduler] i.g.v.e.l.retry.AbstractRetryScheduler   : Processing ack timeout for event 52b8df43-2b80-4a88-98a5-2d69b08d84f7 (attempt 10/11)
+2026-12-06T22:47:28.915+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Request joining group due to: group is already rebalancing
+2026-12-06T22:47:28.915+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Revoke previously assigned partitions test2-0, test2-1, test2-2
+2026-12-06T22:47:28.915+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] (Re-)joining group
+2026-12-06T22:47:28.916+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Successfully joined group with generation Generation{generationId=326, memberId='consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b', protocol='range'}
+2026-12-06T22:47:28.916+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Finished assignment for group at generation 326: {consumer-event-flow-group-1-ca1e354e-f1f8-4b1b-a5f1-6c79ba96a9f8=Assignment(partitions=[test2-2]), consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b=Assignment(partitions=[test2-0, test2-1])}
+2026-12-06T22:47:28.917+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Successfully synced group in generation Generation{generationId=326, memberId='consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b', protocol='range'}
+2026-12-06T22:47:28.917+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Notifying assignor about the new Assignment(partitions=[test2-0, test2-1])
+2026-12-06T22:47:28.917+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Adding newly assigned partitions: test2-0, test2-1
+2026-12-06T22:47:28.918+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Setting offset for partition test2-1 to the committed offset FetchPosition{offset=112, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=16}}
+2026-12-06T22:47:28.918+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Setting offset for partition test2-0 to the committed offset FetchPosition{offset=79, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=16}}
+2026-12-06T22:47:29.336+06:00 ERROR 350373 --- [event-flow-spring-example] [retry-scheduler] i.g.v.e.l.retry.RetrySchedulerSupport    : Dead-lettered PROCESSING retry for event 52b8df43-2b80-4a88-98a5-2d69b08d84f7: processing retry budget exhausted
+2026-12-06T22:47:34.918+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Request joining group due to: group is already rebalancing
+2026-12-06T22:47:34.919+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Revoke previously assigned partitions test2-0, test2-1
+2026-12-06T22:47:34.919+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] (Re-)joining group
+2026-12-06T22:47:34.920+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Successfully joined group with generation Generation{generationId=327, memberId='consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b', protocol='range'}
+2026-12-06T22:47:34.920+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Finished assignment for group at generation 327: {consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b=Assignment(partitions=[test2-0, test2-1, test2-2])}
+2026-12-06T22:47:34.922+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Successfully synced group in generation Generation{generationId=327, memberId='consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b', protocol='range'}
+2026-12-06T22:47:34.922+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Notifying assignor about the new Assignment(partitions=[test2-0, test2-1, test2-2])
+2026-12-06T22:47:34.922+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Adding newly assigned partitions: test2-0, test2-1, test2-2
+2026-12-06T22:47:34.923+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Setting offset for partition test2-2 to the committed offset FetchPosition{offset=116, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=16}}
+2026-12-06T22:47:34.923+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Setting offset for partition test2-1 to the committed offset FetchPosition{offset=112, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=16}}
+2026-12-06T22:47:34.923+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Setting offset for partition test2-0 to the committed offset FetchPosition{offset=79, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=16}}
+2026-12-06T22:47:43.922+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Request joining group due to: group is already rebalancing
+2026-12-06T22:47:43.922+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Revoke previously assigned partitions test2-0, test2-1, test2-2
+2026-12-06T22:47:43.922+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] (Re-)joining group
+2026-12-06T22:47:43.923+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Successfully joined group with generation Generation{generationId=328, memberId='consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b', protocol='range'}
+2026-12-06T22:47:43.923+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Finished assignment for group at generation 328: {consumer-event-flow-group-1-b34b12d2-5163-4846-9bc3-fef678f34ad1=Assignment(partitions=[test2-2]), consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b=Assignment(partitions=[test2-0, test2-1])}
+2026-12-06T22:47:43.924+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Successfully synced group in generation Generation{generationId=328, memberId='consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b', protocol='range'}
+2026-12-06T22:47:43.924+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Notifying assignor about the new Assignment(partitions=[test2-0, test2-1])
+2026-12-06T22:47:43.925+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Adding newly assigned partitions: test2-0, test2-1
+2026-12-06T22:47:43.925+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Setting offset for partition test2-1 to the committed offset FetchPosition{offset=112, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=16}}
+2026-12-06T22:47:43.925+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Setting offset for partition test2-0 to the committed offset FetchPosition{offset=79, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=16}}
+2026-12-06T22:47:52.924+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Request joining group due to: group is already rebalancing
+2026-12-06T22:47:52.925+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Revoke previously assigned partitions test2-0, test2-1
+2026-12-06T22:47:52.925+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] (Re-)joining group
+2026-12-06T22:47:52.925+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Successfully joined group with generation Generation{generationId=329, memberId='consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b', protocol='range'}
+2026-12-06T22:47:52.926+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Finished assignment for group at generation 329: {consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b=Assignment(partitions=[test2-0, test2-1, test2-2])}
+2026-12-06T22:47:52.926+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Successfully synced group in generation Generation{generationId=329, memberId='consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b', protocol='range'}
+2026-12-06T22:47:52.926+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Notifying assignor about the new Assignment(partitions=[test2-0, test2-1, test2-2])
+2026-12-06T22:47:52.926+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Adding newly assigned partitions: test2-0, test2-1, test2-2
+2026-12-06T22:47:52.927+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Setting offset for partition test2-2 to the committed offset FetchPosition{offset=116, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=16}}
+2026-12-06T22:47:52.927+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Setting offset for partition test2-1 to the committed offset FetchPosition{offset=112, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=16}}
+2026-12-06T22:47:52.927+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Setting offset for partition test2-0 to the committed offset FetchPosition{offset=79, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=16}}
+2026-12-06T22:47:55.926+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Request joining group due to: group is already rebalancing
+2026-12-06T22:47:55.926+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Revoke previously assigned partitions test2-0, test2-1, test2-2
+2026-12-06T22:47:55.926+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] (Re-)joining group
+2026-12-06T22:47:55.927+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Successfully joined group with generation Generation{generationId=330, memberId='consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b', protocol='range'}
+2026-12-06T22:47:55.928+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Finished assignment for group at generation 330: {consumer-event-flow-group-1-849b50bd-798b-4479-99ae-4f6b628246e3=Assignment(partitions=[test2-0, test2-1]), consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b=Assignment(partitions=[test2-2])}
+2026-12-06T22:47:55.928+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Successfully synced group in generation Generation{generationId=330, memberId='consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b', protocol='range'}
+2026-12-06T22:47:55.928+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Notifying assignor about the new Assignment(partitions=[test2-2])
+2026-12-06T22:47:55.928+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Adding newly assigned partitions: test2-2
+2026-12-06T22:47:55.929+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Setting offset for partition test2-2 to the committed offset FetchPosition{offset=116, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=16}}
+2026-12-06T22:48:01.928+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Request joining group due to: group is already rebalancing
+2026-12-06T22:48:01.928+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Revoke previously assigned partitions test2-2
+2026-12-06T22:48:01.928+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] (Re-)joining group
+2026-12-06T22:48:01.929+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Successfully joined group with generation Generation{generationId=331, memberId='consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b', protocol='range'}
+2026-12-06T22:48:01.929+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Finished assignment for group at generation 331: {consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b=Assignment(partitions=[test2-0, test2-1, test2-2])}
+2026-12-06T22:48:01.930+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Successfully synced group in generation Generation{generationId=331, memberId='consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b', protocol='range'}
+2026-12-06T22:48:01.930+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Notifying assignor about the new Assignment(partitions=[test2-0, test2-1, test2-2])
+2026-12-06T22:48:01.931+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Adding newly assigned partitions: test2-0, test2-1, test2-2
+2026-12-06T22:48:01.931+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Setting offset for partition test2-2 to the committed offset FetchPosition{offset=116, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=16}}
+2026-12-06T22:48:01.931+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Setting offset for partition test2-1 to the committed offset FetchPosition{offset=112, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=16}}
+2026-12-06T22:48:01.931+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Setting offset for partition test2-0 to the committed offset FetchPosition{offset=79, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=16}}
+2026-12-06T22:51:43.948+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Request joining group due to: group is already rebalancing
+2026-12-06T22:51:43.948+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Revoke previously assigned partitions test2-0, test2-1, test2-2
+2026-12-06T22:51:43.948+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] (Re-)joining group
+2026-12-06T22:51:43.949+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Successfully joined group with generation Generation{generationId=332, memberId='consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b', protocol='range'}
+2026-12-06T22:51:43.950+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Finished assignment for group at generation 332: {consumer-event-flow-group-1-7f407450-404c-42de-930b-bcb06a20eb81=Assignment(partitions=[test2-0, test2-1]), consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b=Assignment(partitions=[test2-2])}
+2026-12-06T22:51:43.953+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Successfully synced group in generation Generation{generationId=332, memberId='consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b', protocol='range'}
+2026-12-06T22:51:43.953+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Notifying assignor about the new Assignment(partitions=[test2-2])
+2026-12-06T22:51:43.953+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Adding newly assigned partitions: test2-2
+2026-12-06T22:51:43.954+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Setting offset for partition test2-2 to the committed offset FetchPosition{offset=116, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=16}}
+2026-12-06T22:51:46.950+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Request joining group due to: group is already rebalancing
+2026-12-06T22:51:46.950+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Revoke previously assigned partitions test2-2
+2026-12-06T22:51:46.950+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] (Re-)joining group
+2026-12-06T22:51:46.951+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Successfully joined group with generation Generation{generationId=333, memberId='consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b', protocol='range'}
+2026-12-06T22:51:46.951+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Finished assignment for group at generation 333: {consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b=Assignment(partitions=[test2-0, test2-1, test2-2])}
+2026-12-06T22:51:46.952+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Successfully synced group in generation Generation{generationId=333, memberId='consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b', protocol='range'}
+2026-12-06T22:51:46.952+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Notifying assignor about the new Assignment(partitions=[test2-0, test2-1, test2-2])
+2026-12-06T22:51:46.952+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Adding newly assigned partitions: test2-0, test2-1, test2-2
+2026-12-06T22:51:46.953+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Setting offset for partition test2-2 to the committed offset FetchPosition{offset=116, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=16}}
+2026-12-06T22:51:46.953+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Setting offset for partition test2-1 to the committed offset FetchPosition{offset=112, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=16}}
+2026-12-06T22:51:46.953+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Setting offset for partition test2-0 to the committed offset FetchPosition{offset=79, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=16}}
+2026-12-06T22:51:52.952+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Request joining group due to: group is already rebalancing
+2026-12-06T22:51:52.953+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Revoke previously assigned partitions test2-0, test2-1, test2-2
+2026-12-06T22:51:52.953+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] (Re-)joining group
+2026-12-06T22:51:52.954+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Successfully joined group with generation Generation{generationId=334, memberId='consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b', protocol='range'}
+2026-12-06T22:51:52.954+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Finished assignment for group at generation 334: {consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b=Assignment(partitions=[test2-2]), consumer-event-flow-group-1-6165eeb1-fb72-41f6-96b3-d269569dc0e5=Assignment(partitions=[test2-0, test2-1])}
+2026-12-06T22:51:52.955+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Successfully synced group in generation Generation{generationId=334, memberId='consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b', protocol='range'}
+2026-12-06T22:51:52.955+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Notifying assignor about the new Assignment(partitions=[test2-2])
+2026-12-06T22:51:52.955+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Adding newly assigned partitions: test2-2
+2026-12-06T22:51:52.956+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Setting offset for partition test2-2 to the committed offset FetchPosition{offset=116, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=16}}
+2026-12-06T22:51:55.955+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Request joining group due to: group is already rebalancing
+2026-12-06T22:51:55.955+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Revoke previously assigned partitions test2-2
+2026-12-06T22:51:55.955+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] (Re-)joining group
+2026-12-06T22:51:55.956+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Successfully joined group with generation Generation{generationId=335, memberId='consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b', protocol='range'}
+2026-12-06T22:51:55.957+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Finished assignment for group at generation 335: {consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b=Assignment(partitions=[test2-0, test2-1, test2-2])}
+2026-12-06T22:51:55.957+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Successfully synced group in generation Generation{generationId=335, memberId='consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b', protocol='range'}
+2026-12-06T22:51:55.958+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Notifying assignor about the new Assignment(partitions=[test2-0, test2-1, test2-2])
+2026-12-06T22:51:55.958+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Adding newly assigned partitions: test2-0, test2-1, test2-2
+2026-12-06T22:51:55.958+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Setting offset for partition test2-2 to the committed offset FetchPosition{offset=116, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=16}}
+2026-12-06T22:51:55.958+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Setting offset for partition test2-1 to the committed offset FetchPosition{offset=112, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=16}}
+2026-12-06T22:51:55.959+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Setting offset for partition test2-0 to the committed offset FetchPosition{offset=79, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[192.168.1.39:9092 (id: 1 rack: null)], epoch=16}}
+2026-12-06T22:52:38.046+06:00  INFO 350373 --- [event-flow-spring-example] [ionShutdownHook] i.g.v.e.lifecycle.EventCleanupScheduler  : Event cleanup scheduler stopped
+2026-12-06T22:52:38.046+06:00  INFO 350373 --- [event-flow-spring-example] [ionShutdownHook] i.g.v.e.l.retry.ManualRetryFlagBridge    : Manual retry flag bridge stopped
+2026-12-06T22:52:38.046+06:00  INFO 350373 --- [event-flow-spring-example] [ionShutdownHook] i.g.v.e.lifecycle.retry.RetryWatchdog    : Retry watchdog stopped
+2026-12-06T22:52:38.046+06:00  INFO 350373 --- [event-flow-spring-example] [ionShutdownHook] i.g.v.e.l.retry.AbstractRetryScheduler   : Processing retry scheduler stopped
+2026-12-06T22:52:38.046+06:00  INFO 350373 --- [event-flow-spring-example] [ionShutdownHook] i.g.v.e.l.retry.AbstractRetryScheduler   : Delivery retry scheduler stopped
+2026-12-06T22:52:38.047+06:00  INFO 350373 --- [event-flow-spring-example] [ionShutdownHook] i.g.v.e.d.UnifiedEventDispatcher         : Stopping UnifiedEventDispatcher...
+2026-12-06T22:52:38.047+06:00  INFO 350373 --- [event-flow-spring-example] [ionShutdownHook] i.g.v.e.t.i.LocalQueueInTransport        : LocalQueueDispatcherTransport stopped
+2026-12-06T22:52:38.047+06:00  INFO 350373 --- [event-flow-spring-example] [ionShutdownHook] i.g.v.e.t.incoming.KafkaInTransport      : Stopping KafkaInTransport...
+2026-12-06T22:52:38.048+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Revoke previously assigned partitions test2-0, test2-1, test2-2
+2026-12-06T22:52:38.048+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Member consumer-event-flow-group-1-8e87f698-7710-40eb-9a55-beabfb0f1c0b sending LeaveGroup request to coordinator 192.168.1.39:9092 (id: 2147483646 rack: null) due to the consumer is being closed
+2026-12-06T22:52:38.049+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Resetting generation and member id due to: consumer pro-actively leaving the group
+2026-12-06T22:52:38.049+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-event-flow-group-1, groupId=event-flow-group] Request joining group due to: consumer pro-actively leaving the group
+2026-12-06T22:52:38.349+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-06T22:52:38.349+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-06T22:52:38.349+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-06T22:52:38.352+06:00  INFO 350373 --- [event-flow-spring-example] [pool-2-thread-1] o.a.kafka.common.utils.AppInfoParser     : App info kafka.consumer for consumer-event-flow-group-1 unregistered
+2026-12-06T22:52:38.352+06:00  INFO 350373 --- [event-flow-spring-example] [ionShutdownHook] i.g.v.e.t.incoming.KafkaInTransport      : KafkaInTransport stopped
+2026-12-06T22:52:38.352+06:00  INFO 350373 --- [event-flow-spring-example] [ionShutdownHook] i.g.v.e.d.UnifiedEventDispatcher         : UnifiedEventDispatcher stopped
+2026-12-06T22:52:38.353+06:00  INFO 350373 --- [event-flow-spring-example] [ionShutdownHook] i.g.v.e.d.IdempotentEventDispatcher      : Cache stats: CacheStats{hitCount=0, missCount=0, loadSuccessCount=0, loadFailureCount=0, totalLoadTime=0, evictionCount=0, evictionWeight=0}
+2026-12-06T22:52:38.357+06:00  INFO 350373 --- [event-flow-spring-example] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-06T22:52:38.361+06:00  INFO 350373 --- [event-flow-spring-example] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.

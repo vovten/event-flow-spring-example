@@ -1,0 +1,25 @@
+# Config validation probes (invalid values, default profile)
+ack-max-batch-0           FAIL: IllegalArgumentException maxBatchSize must be positive (stack trace, no Description)
+ack-flush-0               FAIL: flushInterval must be positive
+ack-workers-0             FAIL: workers must be positive
+ack-queue-0               FAIL: queueCapacity must be positive
+retry-max-retries-neg     FAIL: maxRetries must be >= 0
+retry-multiplier-low      FAIL: multiplier must be >= 1.0
+retry-jitter-high         FAIL: jitter must be between 0 and 1
+retry-interval-0          FAIL: interval must be positive
+retry-new-event-timeout-0 FAIL: newEventTimeout must be positive
+dispatcher-limit-neg      STARTED: negative limit treated as unlimited (WARN "concurrency-limit is 0 (unlimited)")
+db-executor-0             FAIL: parallelism must be >= 1 (clear)
+cleanup-interval-0        FAIL: IllegalArgumentException: null (unclear)
+cleanup-batch-0           STARTED: batch-size=0 accepted
+cleanup-pause-neg         STARTED: negative pause accepted
+local-max-gt-total        FAIL: localMaxRetries must not exceed totalRetries
+total-retries-neg         FAIL: totalRetries must be >= 0
+processing-multiplier-low FAIL: multiplier must be >= 1.0
+delivery-retry-delay-neg  FAIL: deliveryRetryDelay must not be negative
+max-delay-lt-delay        FAIL: maxRetryDelay must be shorter than retryDelay
+idem-ttl-0                STARTED: idempotency TTL=0 accepted (cache effectively disabled)
+idem-max-0                STARTED: idempotency max-size=0 accepted (cache effectively disabled)
+localq-cap-0              FAIL: IllegalArgumentException: null (unclear)
+no-transports             STARTED: empty dispatcher transports, no consumer, health UP
+no-channels               FAIL: NoSuchBeanDefinitionException (unclear)

@@ -1,0 +1,1 @@
+{"serializer":"myJson","detected":"json","code":3,"firstByte":"0x7b","length":270,"eventId":"954fecc7-39a4-4765-8c66-b0d405c01b7b","processId":null,"metadata":{},"payloadClass":"io.github.vovten.eventflow.example.fixture.CountEvent","payload":"CountEvent[marker=x]","channels":["InternalEventChannel"]}
