@@ -38,3 +38,11 @@ load/results/
 
 # convenience symlink to the newest run (not part of evidence)
 docs/test-model/runs/latest*
+/docs/archive/
+/docs/defect-hunt/
+/docs/defects/
+/.opencode/memory/
+
+# Python bytecode from the test-model harness
+__pycache__/
+*.pyc
