@@ -11,6 +11,7 @@ import io.github.vovten.eventflow.event.Event;
 import io.github.vovten.eventflow.example.event.DomainOrderEvent;
 import io.github.vovten.eventflow.example.event.ExternalOrderCreatedEvent;
 import io.github.vovten.eventflow.example.infrastructure.kafka.CustomKafkaKeyResolver;
+import io.github.vovten.eventflow.example.web.DeliveryFailedException;
 import io.github.vovten.eventflow.lifecycle.ack.AcceptedAck;
 import io.github.vovten.eventflow.lifecycle.EventLifecyclePublisher;
 import io.github.vovten.eventflow.lifecycle.EventLifecyclePublisherOptions;
@@ -30,6 +31,7 @@ import io.github.vovten.eventflow.registry.EventHandlerRegistry;
 import io.github.vovten.eventflow.retry.RetryKind;
 import io.github.vovten.eventflow.serialization.EventSerializer;
 import io.github.vovten.eventflow.serialization.EventSerializerFactory;
+import io.github.vovten.eventflow.transport.SendResults;
 import io.github.vovten.eventflow.transport.outgoing.LocalQueueOutTransport;
 import io.github.vovten.eventflow.util.EventUtils;
 import org.apache.kafka.clients.admin.AdminClient;
@@ -540,6 +542,9 @@ public class FixtureController {
                         @RequestParam(defaultValue = "true") boolean retryable,
                         @RequestParam(required = false) UUID processId,
                         @RequestParam(defaultValue = "default") String policyName) {
+        if (attempt < 1) {
+            throw new IllegalArgumentException("attempt must be >= 1, but was " + attempt);
+        }
         String ackService = service == null || service.isBlank() ? serviceName : service;
         Event ack = switch (kind) {
             case "accepted" -> new AcceptedAck(UUID.randomUUID(), eventId, eventType,
@@ -555,7 +560,7 @@ public class FixtureController {
                     "java.lang.IllegalStateException", 0L, policyName);
             default -> throw new IllegalArgumentException("Unknown ack kind: " + kind);
         };
-        publisher.publish(ack).join();
+        requireDelivered(publisher.publish(ack).join());
         return new EventRef(eventId);
     }
 
@@ -565,8 +570,17 @@ public class FixtureController {
         if (processId != null) {
             builder.withProcessId(processId);
         }
-        builder.publish().join();
+        requireDelivered(builder.publish().join());
         return eventId;
+    }
+
+    private static void requireDelivered(SendResults results) {
+        if (results.isAllFailure()) {
+            throw new DeliveryFailedException(false, results.getSummary());
+        }
+        if (results.isPartialSuccess()) {
+            throw new DeliveryFailedException(true, results.getSummary());
+        }
     }
 
     private static List<Class<? extends EventChannel>> channelClasses(String names) {
