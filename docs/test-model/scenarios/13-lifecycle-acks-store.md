@@ -18,7 +18,7 @@
 | LIF-06 | P2 | stale ack | fixture | ignored |
 | LIF-07 | P2 | unknown ack | Kafka/fixture | INFO, no ERROR |
 | LIF-08 | P2 | foreign service ack | two instances | ignored |
-| LIF-09 | P1 | store update outside the IO thread | default | thread `event-flow-store-updater-*` (logback may print it truncated as `store-updater-*`) |
+| LIF-09 | P1 | store update outside the IO thread | default | a lifecycle-store worker thread (`store-updater-*` or `ack-db-batcher-*`) |
 | LIF-10 | P0 | HikariCP afterCommit | default | 10 parallel 200s, no timeouts |
 | LIF-11 | P1 | metadata null → rollback | default | 0 rows in event_store |
 | LIF-12 | P2 | repeated publish of eventId | fixture | terminal status is not reset |
@@ -87,18 +87,29 @@ done
 wait
 ```
 
-Then:
+Then, for the thread evidence, check the log's thread column:
 
 ```bash
-jstack <pid> | grep -A5 'event-flow-store-updater'
-grep 'store-updater' "$LOG" | head  # logback truncates the prefix
+grep -E '\[(store-updater|ack-db-batcher)-[0-9]+\]' "$LOG" | head
 ```
+
+Note: both executors run on **virtual threads** (`BlockingTaskExecutor` calls
+`Thread.ofVirtual()`), so neither `jstack` nor `jcmd Thread.print` lists them;
+`jcmd Thread.dump_to_file -format=json` does. Since 2.0.0 the default is
+`ack-db-batching.enabled=true`, so `PUBLISHED` writes are coalesced with ack
+transitions and normally run on `event-flow-ack-db-batcher-N` rather than
+`event-flow-store-updater-N`. Either worker proves the update left the
+consumer thread.
 
 **Expectation**
 
-- the `event-flow-store-updater-N` thread exists (in the log pattern it may appear as `store-updater-N`);
-- JDBC updates are not performed on the Kafka IO thread;
-- no blocking of the consumer thread on `event_store`.
+- at least one lifecycle-store worker thread is observable — `store-updater-N`
+  (log column or a JSON thread dump) or `ack-db-batcher-N`;
+- JDBC updates are not performed on the Kafka IO thread, and no `nio-*`,
+  `kafka-*` or `dispatcherServlet` thread appears as the writer of an
+  `event_store` status transition;
+- no blocking of the consumer thread on `event_store`; the same run's
+  transitions to `H`/`U` prove the store updater actually executed.
 
 ---
 

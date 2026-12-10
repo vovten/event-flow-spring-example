@@ -277,9 +277,17 @@ all PASS with batching ON — DEF-32/DEF-33 confirmed fixed.
   store-updater path logs nothing under Stage A's logging config
   (`completePersistedRetry`/`updateStatus` are silent; batched status writes
   run on the ack-batcher workers), and virtual threads never appear in thread
-  dumps. The oracle fires in durable-profile logs (`[store-updater-N]`
+  dumps. The oracle   fires in durable-profile logs (`[store-updater-N]`
   thread column, e.g. `rtd-overrides.log`), but not in the Stage A instance
   config. LIF-09's premise (a named observable store-updater thread) is
   obsolete for 2.0.0; the scenario oracle needs a design decision (package-
   level lifecycle DEBUG for the Stage A instance, a DB/thread-column oracle
   for the batcher workers, or N-A for 2.0.0).
+  **Resolved 2026-12-10 (wave 2):** the oracle was redesigned around
+  `jcmd Thread.dump_to_file -format=json` (JSON dumps list virtual threads)
+  and accepts any lifecycle-store worker (`store-updater-*` or
+  `ack-db-batcher-*`); LIF-09 PASS in the barrier-recheck rerun
+  (`2026-12-10_00-05_barrier-recheck/REPORT.md` §2.2). The same wave also
+  closed `RT-D-13`/`LIF-15-default` (manual-retry gate on the processing
+  domain → 409) and reclassified `RT-D-10` (documented idempotent-dispatcher
+  deviation). That recheck finished 106 PASS / 0 FAIL.

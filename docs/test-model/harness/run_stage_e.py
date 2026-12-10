@@ -160,11 +160,15 @@ def main():
     ok = failed and ("topics" in text.lower()) or ("WARN" in text and "topics" in text.lower())
     record("CFG-08", ok, f"failed={failed} topics_msg={'topics' in text.lower()}")
 
-    # CFG-10: unknown serializer.
-    proc, text, failed = launch(["--event-flow.publisher.serializer=missing"], "cfg-10.log", wait=40)
+    # CFG-10: unknown serializer name in the external channel transport.
+    # The global `publisher.serializer` key does not exist in 2.0.0; the
+    # serializer is chosen per transport via `serialization:`.
+    # /tmp/evf-cfg10.yaml holds an external kafka transport with
+    # `serialization: missing`.
+    proc, text, failed = launch(["--spring.config.additional-location=file:/tmp/evf-cfg10.yaml"], "cfg-10.log")
     if proc.poll() is None:
         halt(proc)
-    record("CFG-10", failed and "missing" in text, f"failed={failed}")
+    record("CFG-10", failed and "missing" in text, f"failed={failed} msg_contains_missing={'missing' in text}")
 
     # CFG-11: service-name in retry rows.
     proc, text, failed = launch([
@@ -249,8 +253,10 @@ def main():
     record("APP-14", started and matched and code == 404,
            f"store.type=custom -> CustomEventStore primary (GET 404); durable+custom fail-fast verified by APP-14-durable")
 
-    # CFG-17: zero listeners -> context starts.
-    proc, text, failed = launch(["--event-flow.dispatcher.listener-packages="], "cfg-17.log")
+    # CFG-17: listener package that exists but contains no listeners ->
+    # context starts (F-0008). An *empty* listener-packages is a different case
+    # and correctly fails fast in RegistryConfiguration.
+    proc, text, failed = launch(["--event-flow.dispatcher.listener-packages=com.custom"], "cfg-17.log")
     code, body = http("GET", "/actuator/health", port=PORT)
     started = not failed
     halt(proc)

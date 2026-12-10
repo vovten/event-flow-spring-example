@@ -315,6 +315,18 @@ curl -s -X POST "http://localhost:8080/api/retry-tests/$EVENT_ID/retry"
 
 If the row was absent, `markForRetry` creates `PROCESSING attempt=1`.
 
+**Known deviation (idempotent dispatcher).** This procedure forces the state by
+SQL on an event that was just processed successfully, so the eventId is still
+in the `IdempotentEventDispatcher` cache (default `ttl: 10m`). The re-dispatch
+is then a legitimate duplicate: `LoggingEventDispatcher` logs
+`status=skipped, statusDesc=duplicate event`, the handler never runs, and the
+event ends up parked in `ACCEPTED` instead of returning to `HANDLED`. The
+reset to `NEW` and the retry row are still correct — only the cycle does not
+complete. Verify the full cycle with idempotency off
+(`run_rtd10_idemoff.py`: `DEAD -> /retry -> N|4 -> H|4`, row cleared).
+Clearing the idempotency cache on manual retry is a deliberate design question,
+not covered by this scenario.
+
 ---
 
 ### RT-D-11. Manual retry corrupt payload

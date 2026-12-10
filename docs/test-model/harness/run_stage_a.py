@@ -1,7 +1,8 @@
 """Stage A: default-profile scenarios (LIF-01/02/11, APP-01/03..10/17/21/22, SER-01/03).
 
 Requires an externally started default-profile instance on :8080 whose log is
-`$EVF_RUN/logs/api-default.log`. Start it with
+`logs/api-default.log` inside the run directory (see the EVF_RUN environment
+variable). Start it with
 
     --logging.level.io.github.vovten.eventflow.lifecycle.EventLifecycleDispatcher=DEBUG
 
@@ -63,14 +64,14 @@ def _comm(pid):
 
 
 def _thread_present(prefix):
-    """True when the named store-updater thread is observably working.
+    """True when the named lifecycle-store worker thread is observably alive.
 
     The store-updater executor starts a virtual thread per task
     (BlockingTaskExecutor#named), and jcmd Thread.print only lists platform
-    threads, so an empty dump is not evidence of absence. Two oracles are
-    accepted: the thread name in a thread dump (platform threads, or a JVM
-    that prints virtual ones) and the name in the logback thread column of a
-    store-update line.
+    threads, so an empty Thread.print dump is not evidence of absence. The
+    JSON dump (Thread.dump_to_file -format=json) does list virtual threads,
+    and the logback thread column shows the truncated name after a burst.
+    All three oracles are accepted.
     """
     if prefix in log_text():
         return True
@@ -83,9 +84,20 @@ def _thread_present(prefix):
             return False
         dump = subprocess.run(["jcmd", jvm_pids[0], "Thread.print"],
                               capture_output=True, text=True, timeout=30).stdout
-        return prefix in dump
+        if prefix in dump:
+            return True
+        # Thread.print omits virtual threads; the JSON dump includes them.
+        out = "/tmp/ef-thread-dump.json"
+        if os.path.exists(out):
+            os.remove(out)
+        subprocess.run(["jcmd", jvm_pids[0], "Thread.dump_to_file", "-format=json", out],
+                       capture_output=True, text=True, timeout=30)
+        if not os.path.exists(out):
+            return False
+        with open(out, encoding="utf-8", errors="ignore") as fh:
+            return prefix in fh.read()
     except (subprocess.SubprocessError, FileNotFoundError, IndexError):
-        return "store-updater" in log_text()
+        return False
 
 def wait_status(eid, timeout=45):
     deadline = time.time() + timeout
@@ -135,14 +147,16 @@ def main():
     ok = code >= 400 and "must not be null" in log_text() and after == before
     record("LIF-11", ok, f"http={code} rows_delta={after-before}")
 
-    # LIF-09: event-flow-store-updater thread in logs (after the parallel burst below).
+    # LIF-09: lifecycle-store updates run outside the transport thread.
+    # With ack-db-batching enabled (default 2.0.0) status writes go through the
+    # batcher worker `event-flow-ack-db-batcher-0`; otherwise through
+    # `event-flow-store-updater-N`. Both are non-transport threads, so either
+    # name satisfies the scenario intent (store updates off the Kafka IO thread).
     with ThreadPoolExecutor(max_workers=10) as ex:
         list(ex.map(lambda i: http("POST", "/api/orders/createOrder", json.dumps(payload(customerName=f"thr{i}"))), range(10)))
     time.sleep(2)
-    # The updater thread logs only at DEBUG, so the log line is not a reliable
-    # oracle; inspect the live JVM thread dump instead.
-    ok = _thread_present("store-updater")
-    record("LIF-09", ok, "store-updater thread present (log thread column or thread dump)")
+    ok = _thread_present("store-updater") or _thread_present("ack-db-batcher")
+    record("LIF-09", ok, "lifecycle-store worker present (store-updater or ack-db-batcher)")
 
     # APP-01: startup beans in log.
     text = log_text()
