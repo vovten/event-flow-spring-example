@@ -1,0 +1,386 @@
+# =============================================================================
+# event-flow: ВСЕ настройки со ЗНАЧЕНИЯМИ ПО УМОЛЧАНИЮ (профиль "full")
+# =============================================================================
+# Версия библиотеки: event-flow 2.0.0 (все 81 свойство из
+# spring-configuration-metadata.json).
+#
+# ВАЖНО: здесь выставлены дефолтные значения. Главный выключатель
+# `event-flow.enabled: false` — тоже дефолт, поэтому профиль НИЧЕГО не включает.
+# Это справочник: видно, что работает "из коробки", а что надо менять.
+#
+# Значения-примеры, которые НЕ являются дефолтными, закомментированы и
+# помечены "ПРИМЕР (не дефолт)".
+#
+# Запуск как профиль:
+#   java -jar target/event-flow-spring-example-0.0.1.jar \
+#       --spring.profiles.active=full
+#
+# ВНИМАНИЕ: с этими (дефолтными) значениями именно ЭТО приложение не поднимется:
+# event-flow выключен, а OrderController/RetryTestController требуют бин
+# EventPublisher. Это не ошибка конфигурации, а следствие enabled=false.
+# Минимальный набор изменений для запуска — в памятке в конце файла.
+# =============================================================================
+
+event-flow:
+  # Дефолт: false (авто-конфигурация полностью выключена).
+  # ЧТО МЕНЯТЬ: поставьте true, чтобы включить event-flow.
+  enabled: false
+
+  # ---------------------------------------------------------------------------
+  # Регистрация сериализаторов
+  # ---------------------------------------------------------------------------
+  serialization:
+    # Дефолт: false — пользовательский EventSerializer не может перекрыть
+    # встроенный (конфликт имени/кода падает на старте).
+    # ЧТО МЕНЯТЬ: true, только если осознанно заменяете встроенный сериализатор.
+    overwrite-builtins: false
+
+  # ---------------------------------------------------------------------------
+  # Publisher (публикация событий)
+  # ---------------------------------------------------------------------------
+  publisher:
+    # Дефолт: false.
+    # ЧТО МЕНЯТЬ: true, чтобы публиковать события.
+    enabled: false
+
+    # Дефолт: true — публикация откладывается до коммита транзакции.
+    transactional: true
+
+    # Дефолт: true — outbox-режим для transactional + lifecycle:
+    # намерение пишется в бизнес-транзакции, отправка — после коммита.
+    outbox-enabled: true
+
+    # Дефолт: 32 (BlockingTaskExecutor.DEFAULT_PARALLELISM).
+    # ЧТО МЕНЯТЬ: держите близко к размеру JDBC-пула (maximumPoolSize).
+    db-executor:
+      parallelism: 32
+
+    # -------------------------------------------------------------------------
+    # Немедленный in-memory retry публикации (не durable)
+    # -------------------------------------------------------------------------
+    retry:
+      enabled: true
+      # Дефолт: 3.
+      max-attempts: 3
+      # Дефолт: 100ms.
+      initial-delay: 100ms
+      # Дефолт: 2.0.
+      multiplier: 2.0
+      # Дефолт: 0.15.
+      jitter: 0.15
+
+    # -------------------------------------------------------------------------
+    # Логирование публикации
+    # -------------------------------------------------------------------------
+    logging:
+      # Дефолт: false.
+      enabled: false
+      # Дефолт: 500 символов.
+      max-payload-length: 500
+      # Дефолт: ack-события исключены из логов.
+      excluded-events:
+        - AcceptedAck
+        - NoHandlerAck
+        - SuccessAck
+        - FailureAck
+      # Дефолт: пустая карта (ничего не подавляется).
+      # ПРИМЕР (не дефолт):
+      # log-levels:
+      #   InternalOrderCreatedEvent: INFO
+      log-levels: {}
+
+    # -------------------------------------------------------------------------
+    # Lifecycle-aware публикация (отслеживание жизненного цикла)
+    # -------------------------------------------------------------------------
+    lifecycle:
+      # Дефолт: false.
+      enabled: false
+
+      # Дефолт: "" (пустая строка).
+      service-name: ""
+
+      # -----------------------------------------------------------------------
+      # Event store
+      # -----------------------------------------------------------------------
+      store:
+        # Дефолт: "db".
+        type: db
+        # Дефолт: event_store.
+        table-name: event_store
+        # Дефолт: false — схема не создаётся автоматически.
+        # ЧТО МЕНЯТЬ: true для локального запуска/тестов; в production — Flyway.
+        auto-init-schema: false
+        # Дефолт: auto.
+        #   auto         — атомарный insert-or-ignore, если БД поддерживает;
+        #   select-first — всегда проверять строку перед вставкой.
+        insert-strategy: auto
+
+      # -----------------------------------------------------------------------
+      # Durable retry (publisher-side)
+      # -----------------------------------------------------------------------
+      retry:
+        # Дефолт: 30s.
+        interval: 30s
+        # Дефолт: 5m.
+        ack-timeout: 5m
+        # Дефолт: 60s.
+        new-event-timeout: 60s
+        # Дефолт: 100.
+        batch-size: 100
+        # Дефолт: event_retry.
+        table-name: event_retry
+        # Дефолт: 3.
+        payload-retry-threshold: 3
+
+        # Durable delivery retry.
+        delivery:
+          # Дефолт: false.
+          enabled: false
+          # Дефолт: 3.
+          max-retries: 3
+          # Дефолт: 30s.
+          retry-delay: 30s
+          # Дефолт: 2.0.
+          multiplier: 2.0
+          # Дефолт: 0.5.
+          jitter: 0.5
+          # Дефолт: 10m.
+          max-retry-delay: 10m
+          # Дефолт: true.
+          require-accepted-ack: true
+
+        # Durable processing retry (publisher-side).
+        processing:
+          # Дефолт: false.
+          enabled: false
+          # Дефолт: 100.
+          max-attempts: 100
+          # Дефолт: 30s.
+          default-delay: 30s
+          # Дефолт: 2.0.
+          multiplier: 2.0
+          # Дефолт: 0.5.
+          jitter: 0.5
+          # Дефолт: 10m.
+          max-delay: 10m
+
+        # Мост legacy-флага ручного retry (event_store.retry = TRUE).
+        manual-flag:
+          # Дефолт: true.
+          enabled: true
+          # Дефолт: null → берётся из retry.interval.
+          # ПРИМЕР (не дефолт):
+          # interval: 5s
+          # Дефолт: null → берётся из retry.batch-size.
+          # ПРИМЕР (не дефолт):
+          # batch-size: 100
+
+      # -----------------------------------------------------------------------
+      # Очистка старых терминальных событий (HANDLED, UNDEFINED)
+      # -----------------------------------------------------------------------
+      cleanup:
+        # Дефолт: false.
+        enabled: false
+        # Дефолт: 60m.
+        interval: 60m
+        # Дефолт: 7d.
+        max-age: 7d
+        # Дефолт: 1000.
+        batch-size: 1000
+        # Дефолт: 100ms.
+        pause-between-batches: 100ms
+        # Дефолт: 30d.
+        dead-letter-max-age: 30d
+
+      # -----------------------------------------------------------------------
+      # Пакетная запись lifecycle-изменений в БД
+      # -----------------------------------------------------------------------
+      ack-db-batching:
+        # Дефолт: true (в последней сборке event-flow 2.0.0; ранее было false).
+        enabled: true
+        # Дефолт: 100.
+        max-batch-size: 100
+        # Дефолт: 10ms.
+        flush-interval: 10ms
+        # Дефолт: 10000.
+        queue-capacity: 10000
+        # Дефолт: 1.
+        workers: 1
+
+    # -------------------------------------------------------------------------
+    # Каналы публикации
+    # -------------------------------------------------------------------------
+    # Дефолт: пустой список — каналов нет.
+    # ЧТО МЕНЯТЬ: опишите каналы. ПРИМЕР (не дефолт) из этого проекта:
+    # channels:
+    #   - name: internal
+    #     transports:
+    #       - name: local-queue
+    #         capacity: 1000
+    #   - name: external
+    #     transports:
+    #       - name: kafka
+    #         servers: localhost:9092
+    #         topics: test2
+    #         serialization: myJson
+    #         key: bean:customKafkaKeyResolver
+    #   - name: broadcast
+    #     transports:
+    #       - name: broadcast-kafka
+    #         servers: localhost:9092
+    #         topics: test2
+    channels: []
+
+  # ---------------------------------------------------------------------------
+  # Dispatcher (обработка входящих событий)
+  # ---------------------------------------------------------------------------
+  dispatcher:
+    # Дефолт: false.
+    # ЧТО МЕНЯТЬ: true, чтобы принимать и обрабатывать события.
+    enabled: false
+
+    # Дефолт: "" — пакеты не сканируются.
+    # ЧТО МЕНЯТЬ: укажите пакет(ы) с @EventListener, например
+    # io.github.vovten.eventflow.example
+    listener-packages: ""
+
+    # -------------------------------------------------------------------------
+    # Безопасность десериализации
+    # -------------------------------------------------------------------------
+    deserialization:
+      # Дефолт: только io.github.vovten.eventflow.
+      # ЧТО МЕНЯТЬ: добавьте пакеты ваших событий (и доверенных библиотек).
+      allowed-event-packages:
+        - io.github.vovten.eventflow
+
+    # -------------------------------------------------------------------------
+    # Параллелизм и политика перегрузки
+    # -------------------------------------------------------------------------
+    thread-pool:
+      # Дефолт: 0 — без лимита.
+      # ЧТО МЕНЯТЬ: > 0, чтобы включить backpressure.
+      concurrency-limit: 0
+      # Дефолт: block.
+      #   block  — poll-цикл ждёт слот (без потерь);
+      #   reject — не блокирует poll (для Kafka), требует concurrency-limit > 0.
+      overload-policy: block
+
+    # -------------------------------------------------------------------------
+    # Входящие транспорты
+    # -------------------------------------------------------------------------
+    # Дефолт: пустой список — ничего не слушается.
+    # ЧТО МЕНЯТЬ: перечислите транспорты. ПРИМЕР (не дефолт) из этого проекта:
+    # transports:
+    #   - name: local-queue
+    #     capacity: 1000
+    #   - name: kafka
+    #     servers: localhost:9092
+    #     topics: test2
+    #     consumer-group: event-flow-group
+    #     commit-timeout: 5s
+    #     max-in-flight-records-per-partition: 5000
+    #     max-buffered-records-per-partition: 10000
+    #     serialization: myJson
+    transports: []
+
+    # -------------------------------------------------------------------------
+    # Идемпотентная обработка (Caffeine-кэш)
+    # -------------------------------------------------------------------------
+    idempotent:
+      # Дефолт: false.
+      enabled: false
+      # Дефолт: 10m.
+      ttl: 10m
+      # Дефолт: 10000.
+      max-size: 10000
+      # Дефолт: true.
+      warn-on-duplicate: true
+
+    # -------------------------------------------------------------------------
+    # Логирование обработки
+    # -------------------------------------------------------------------------
+    logging:
+      # Дефолт: false.
+      enabled: false
+      # Дефолт: 500 символов.
+      max-payload-length: 500
+      # Дефолт: ack-события исключены из логов.
+      excluded-events:
+        - AcceptedAck
+        - NoHandlerAck
+        - SuccessAck
+        - FailureAck
+      # Дефолт: пустая карта.
+      # ПРИМЕР (не дефолт):
+      # log-levels:
+      #   DomainOrderEvent: ERROR
+      log-levels: {}
+
+    # -------------------------------------------------------------------------
+    # Lifecycle: публиковать SuccessAck / FailureAck обратно в каналы
+    # -------------------------------------------------------------------------
+    # Дефолт: false.
+    lifecycle:
+      enabled: false
+
+    # -------------------------------------------------------------------------
+    # Политика processing-retry (listener-side)
+    # -------------------------------------------------------------------------
+    processing-retry:
+      # Дефолт: false.
+      enabled: false
+      # Дефолт: 10.
+      local-retry-cap: 10
+      # Дефолт: 3.
+      local-max-retries: 3
+      # Дефолт: 15.
+      total-retries: 15
+      # Дефолт: 3s.
+      initial-delay: 3s
+      # Дефолт: 2.0.
+      multiplier: 2.0
+      # Дефолт: 10m.
+      max-delay: 10m
+      # Дефолт: 0.5.
+      jitter: 0.5
+      # Дефолт: пустой список = повторять любые исключения.
+      retry-on: []
+      # Дефолт: пустой список.
+      no-retry-on: []
+      # Дефолт: пустая карта именованных политик.
+      # ПРИМЕР (не дефолт):
+      # policies:
+      #   custom-order-policy:
+      #     total-retries: 5
+      #     local-max-retries: 2
+      #     initial-delay: 500ms
+      #     multiplier: 1.5
+      #     max-delay: 4s
+      #     jitter: 0.0
+      #     retry-on:
+      #       - java.lang.IllegalStateException
+      #     no-retry-on:
+      #       - java.lang.IllegalArgumentException
+      policies: {}
+
+  # ===========================================================================
+  # ПАМЯТКА: ЧТО МЕНЯТЬ, ЧТОБЫ ВКЛЮЧИТЬ ПРОСТОЙ LOCAL-QUEUE СЦЕНАРИЙ
+  # ===========================================================================
+  # 1. event-flow.enabled: true
+  # 2. event-flow.publisher.enabled: true
+  # 3. event-flow.publisher.channels: непустой список, например
+  #      - name: internal
+  #        transports:
+  #          - name: local-queue
+  #    (при пустых channels бин EventPublisher не создаётся и приложение
+  #     упадёт на старте — проверено)
+  # 4. event-flow.dispatcher.enabled: true
+  # 5. event-flow.dispatcher.listener-packages: пакет ваших listener'ов
+  # 6. event-flow.dispatcher.transports: непустой список, например
+  #      - name: local-queue
+  #
+  # Этого достаточно для старта. Всё остальное можно оставить дефолтным.
+  # Для Kafka дополнительно укажите servers/topics/consumer-group.
+  # Для durable-гарантий включите publisher.lifecycle.enabled +
+  # lifecycle.store + lifecycle.retry.delivery/processing +
+  # dispatcher.lifecycle + dispatcher.processing-retry.

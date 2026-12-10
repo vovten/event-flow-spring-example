@@ -1,0 +1,142 @@
+# =============================================================================
+# event-flow: МИНИМУМ явных настроек при МАКСИМУМЕ включённых функций
+# =============================================================================
+# Версия библиотеки: event-flow 2.0.0.
+#
+# Идея: здесь указаны ТОЛЬКО те ключи, которые отличаются от дефолтов и нужны,
+# чтобы включить все возможности:
+#   - publisher и dispatcher;
+#   - lifecycle-трекинг + durable delivery/processing retry + watchdog;
+#   - очистку старых событий;
+#   - пакетную запись ack в БД (в 2.0.0 включена по умолчанию);
+#   - структурированное логирование;
+#   - идемпотентную обработку;
+#   - processing-retry (local + durable);
+#   - все три канала (internal/external/broadcast) и оба входящих транспорта.
+#
+# Всё, чего здесь нет, берётся из дефолтов event-flow (см. application-full.yaml).
+#
+# Запуск как профиль (поверх application.yaml):
+#   java -jar target/event-flow-spring-example-0.0.1.jar \
+#       --spring.profiles.active=all-features
+#
+# Запуск как самостоятельный конфиг (без application.yaml):
+#   java -jar target/event-flow-spring-example-0.0.1.jar \
+#       --spring.config.location=classpath:/application-all-features.yaml
+# =============================================================================
+
+event-flow:
+  # Дефолт false — включаем event-flow.
+  enabled: true
+
+  publisher:
+    # Дефолт false — включаем публикацию.
+    enabled: true
+
+    # In-memory retry (publisher.retry.enabled) намеренно НЕ включаем.
+    # Durable lifecycle delivery retry уже покрывает сбои публикации, а повтор
+    # Kafka-отправки, уже отвалившейся по таймауту (35s), лишь умножает время
+    # блокировки вызывающего потока при аварии брокера.
+    # (актуальное правило из application.yaml, коммит e201858)
+    # Дефолт false — оставляем как есть.
+
+    # Дефолт false — включаем структурированные логи.
+    logging:
+      enabled: true
+
+    lifecycle:
+      # Дефолт false — включаем lifecycle-трекинг.
+      enabled: true
+      # Обязателен при enabled=true (дефолт "" недопустим): имя сервиса
+      # проставляется в события и используется для фильтрации ack.
+      service-name: order-service
+      store:
+        # Дефолт false — иначе таблицы event_store не создадутся на H2.
+        # В production выключите и управляйте схемой через Flyway/Liquibase.
+        auto-init-schema: true
+      retry:
+        # Дефолт false — durable-повтор доставки.
+        delivery:
+          enabled: true
+        # Дефолт false — durable-повтор обработки на стороне publisher'а.
+        processing:
+          enabled: true
+      # Дефолт false — периодическая очистка терминальных событий.
+      cleanup:
+        enabled: true
+      # С последней сборки 2.0.0 ack-db-batching.enabled = true по умолчанию:
+      # ключ не нужен. Батчер создаётся только для JDBC-хранилища с надёжными
+      # batch update counts (H2/PostgreSQL/SQL Server; MySQL — синхронно).
+
+    # Дефолт — пустой список. Минимум для работы: по одному транспорту на канал.
+    # Остальные параметры транспортов (capacity=1000, serialization=json,
+    # consumer-group=event-flow-group, commit-timeout=5s и т.д.) — дефолтные.
+    channels:
+      - name: internal
+        transports:
+          - name: local-queue
+      - name: external
+        transports:
+          - name: kafka
+            servers: localhost:9092
+            topics: test2
+      - name: broadcast
+        transports:
+          - name: broadcast-kafka
+            servers: localhost:9092
+            topics: test2
+
+  dispatcher:
+    # Дефолт false — включаем обработку.
+    enabled: true
+
+    # Дефолт "" — без пакета listener'ы не найдутся.
+    listener-packages: io.github.vovten.eventflow.example
+
+    # Дефолт — только io.github.vovten.eventflow. Добавляем пакет с
+    # BroadCastOrderCreatedEvent; io.github.vovten.eventflow уже разрешён.
+    deserialization:
+      allowed-event-packages:
+        - com.custom
+
+    # Дефолт false — идемпотентная обработка.
+    idempotent:
+      enabled: true
+
+    # Дефолт false — логи обработки.
+    logging:
+      enabled: true
+
+    # Дефолт false — dispatcher шлёт SuccessAck/FailureAck.
+    lifecycle:
+      enabled: true
+
+    # Дефолт false — retry обработки: 3 локальных + остаток durable
+    # (local-max-retries=3, total-retries=15 — дефолты).
+    processing-retry:
+      enabled: true
+
+    # Дефолт — пустой список. local-queue + Kafka для входящих событий.
+    transports:
+      - name: local-queue
+      - name: kafka
+        servers: localhost:9092
+        topics: test2
+
+# =============================================================================
+# Только ERROR-события в структурных логах event-flow
+# =============================================================================
+# У event-flow НЕТ глобального уровня логирования событий:
+# `event-flow.*.logging.log-levels` задаётся только по типу события
+# (simple name или FQCN), wildcard не поддерживается.
+#
+# Зато LoggingEventPublisher/LoggingEventDispatcher пишут на естественном
+# уровне (INFO=success, WARN=partial, ERROR=failure). Поднимаем порог
+# стандартных SLF4J-логгеров до ERROR — остаются только записи log.error.
+#
+# Это работает глобально и не требует перечислять типы событий.
+# Если нужны и WARN (partial success) — поставьте WARN.
+logging:
+  level:
+    io.github.vovten.eventflow.publisher.LoggingEventPublisher: ERROR
+    io.github.vovten.eventflow.dispatcher.LoggingEventDispatcher: ERROR
