@@ -1,0 +1,69 @@
+se@21.0.13.1/Thread.java:1583)
+	at jdk.internal.misc.InnocuousThread.run(java.base@21.0.13.1/InnocuousThread.java:186)
+
+"Write-Poller" #91 [177608] daemon prio=5 os_prio=0 cpu=0,08ms elapsed=3,23s tid=0x0000757d0c01d730 nid=177608 runnable  [0x0000757cb7afe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.EPoll.wait(java.base@21.0.13.1/Native Method)
+	at sun.nio.ch.EPollPoller.poll(java.base@21.0.13.1/EPollPoller.java:74)
+	at sun.nio.ch.Poller.poll(java.base@21.0.13.1/Poller.java:370)
+	at sun.nio.ch.Poller.pollLoop(java.base@21.0.13.1/Poller.java:277)
+	at sun.nio.ch.Poller$$Lambda/0x0000757d9466eab0.run(java.base@21.0.13.1/Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.13.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.13.1/Thread.java:1583)
+	at jdk.internal.misc.InnocuousThread.run(java.base@21.0.13.1/InnocuousThread.java:186)
+
+"Write-Updater" #92 [177609] daemon prio=5 os_prio=0 cpu=0,20ms elapsed=3,23s tid=0x0000757d0c01eb60 nid=177609 waiting on condition  [0x0000757cb79fe000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.13.1/Native Method)
+	- parking to wait for  <0x000000073bdf34a0> (a java.util.concurrent.LinkedTransferQueue)
+	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.13.1/LockSupport.java:371)
+	at java.util.concurrent.LinkedTransferQueue$DualNode.await(java.base@21.0.13.1/LinkedTransferQueue.java:458)
+	at java.util.concurrent.LinkedTransferQueue.xfer(java.base@21.0.13.1/LinkedTransferQueue.java:613)
+	at java.util.concurrent.LinkedTransferQueue.take(java.base@21.0.13.1/LinkedTransferQueue.java:1257)
+	at sun.nio.ch.Poller.updateLoop(java.base@21.0.13.1/Poller.java:293)
+	at sun.nio.ch.Poller$$Lambda/0x0000757d9466ef00.run(java.base@21.0.13.1/Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.13.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.13.1/Thread.java:1583)
+	at jdk.internal.misc.InnocuousThread.run(java.base@21.0.13.1/InnocuousThread.java:186)
+
+"Attach Listener" #93 [177629] daemon prio=9 os_prio=0 cpu=0,33ms elapsed=0,10s tid=0x0000757d7c000fe0 nid=177629 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"G1 Conc#2" os_prio=0 cpu=14,17ms elapsed=18,13s tid=0x0000757ddc001700 nid=177446 runnable  
+
+"G1 Conc#1" os_prio=0 cpu=12,06ms elapsed=18,13s tid=0x0000757ddc000d80 nid=177445 runnable  
+
+"GC Thread#9" os_prio=0 cpu=15,64ms elapsed=18,13s tid=0x0000757d80016090 nid=177444 runnable  
+
+"GC Thread#8" os_prio=0 cpu=9,88ms elapsed=18,53s tid=0x0000757d80014e60 nid=177442 runnable  
+
+"GC Thread#7" os_prio=0 cpu=24,86ms elapsed=18,53s tid=0x0000757d80014360 nid=177441 runnable  
+
+"GC Thread#6" os_prio=0 cpu=14,20ms elapsed=18,53s tid=0x0000757d80013860 nid=177440 runnable  
+
+"GC Thread#5" os_prio=0 cpu=16,39ms elapsed=18,53s tid=0x0000757d80012d60 nid=177439 runnable  
+
+"GC Thread#4" os_prio=0 cpu=20,99ms elapsed=18,53s tid=0x0000757d800126a0 nid=177438 runnable  
+
+"GC Thread#3" os_prio=0 cpu=19,72ms elapsed=19,09s tid=0x0000757d80009800 nid=177436 runnable  
+
+"GC Thread#2" os_prio=0 cpu=22,89ms elapsed=19,09s tid=0x0000757d80008d00 nid=177435 runnable  
+
+"GC Thread#1" os_prio=0 cpu=34,69ms elapsed=19,09s tid=0x0000757d80008240 nid=177434 runnable  
+
+"VM Thread" os_prio=0 cpu=14,27ms elapsed=19,35s tid=0x0000757e041343a0 nid=177422 runnable  
+
+"VM Periodic Task Thread" os_prio=0 cpu=10,59ms elapsed=19,35s tid=0x0000757e04122560 nid=177421 waiting on condition  
+
+"G1 Service" os_prio=0 cpu=9,10ms elapsed=19,36s tid=0x0000757e04109070 nid=177420 runnable  
+
+"G1 Refine#0" os_prio=0 cpu=10,83ms elapsed=19,36s tid=0x0000757e041080a0 nid=177419 runnable  
+
+"G1 Conc#0" os_prio=0 cpu=13,57ms elapsed=19,36s tid=0x0000757e04081e70 nid=177418 runnable  
+
+"G1 Main Marker" os_prio=0 cpu=0,57ms elapsed=19,36s tid=0x0000757e04080ec0 nid=177417 runnable  
+
+"GC Thread#0" os_prio=0 cpu=30,57ms elapsed=19,36s tid=0x0000757e04073230 nid=177416 runnable  
+
+JNI global refs: 18, weak refs: 0
+

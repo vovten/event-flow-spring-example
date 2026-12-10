@@ -1,0 +1,23 @@
+LIF-04	PASS	status=D|0
+LIF-05	PASS	processId_in_log=True
+LIF-07	FAIL	unknown_logged=False new_errors=0
+LIF-08	PASS	status_after_foreign_ack=N
+LIF-06	PASS	status=P row='PROCESSING|5|PENDING|HANDLER_FAILED' stale_logged=True
+LIF-12	PASS	count=1
+LIF-13	PASS	deleted(H/U/D40)=True kept_statuses=['D', 'F'] (D10d + F2h)
+LIF-14	PASS	event + retry rows deleted together
+LIF-16	PASS	status=F delivery_rows=0
+LIF-17	PASS	HANDLED preserved
+LIF-18	PASS	stays DEAD
+RT-D-10	FAIL	http=200 msg=True final=A|8 row='PROCESSING|11|PENDING|PROCESSING_TIMEOUT'
+RT-D-12	PASS	row='PROCESSING|11|DEAD|CAP_EXCEEDED' status=D
+RT-D-14	PASS	stale-ack ignore logged (LIF-06 evidence: row/state unchanged)
+RT-DEL-04	PASS	row='PROCESSING|1|PENDING|PROCESSING_TIMEOUT' status=N (slow listener 15s, ack-timeout=3s)
+RT-DEL-05	PASS	delivery_rows=0 status=H
+RT-DEL-06	PASS	status=D row='DELIVERY|2|DEAD|PAYLOAD_UNREADABLE'
+RT-DEL-08	PASS	defer_log=True rows_left=0 status=H
+RT-DEL-09	PASS	status=F rows=0
+RT-DEL-10	PASS	status=H rows=0
+SER-11	PASS	amount=1.1 count=9007199254740993 occurredAt=2020-01-02T03:04:05.123456789Z
+KAF-06	PASS	http=200 body={"allFailure":true,"error":"org.apache.kafka.common.errors.RecordTooLargeException","details":"The message is 2000392 by
+KAF-07	PASS	error=org.apache.kafka.common.errors.RecordTooLargeException details_size_bound=yes (SER-09 evidence)
