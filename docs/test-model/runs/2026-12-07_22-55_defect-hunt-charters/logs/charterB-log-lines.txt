@@ -1,0 +1,4 @@
+2026-12-07T22:54:41.118+06:00  INFO 19341 --- [event-flow-spring-example] [main] i.g.v.e.l.retry.ManualRetryFlagBridge    : Manual retry flag bridge started: interval=PT1S, batchSize=100, deliveryEnabled=true, processingEnabled=true
+2026-12-07T22:56:37.629+06:00  INFO 19341 --- [event-flow-spring-example] [SpringApplicationShutdownHook] i.g.v.e.l.retry.ManualRetryFlagBridge    : Manual retry flag bridge stopped
+2026-12-07T22:56:50.996+06:00  INFO 19893 --- [event-flow-spring-example] [main] i.g.v.e.l.retry.ManualRetryFlagBridge    : Manual retry flag bridge started: interval=PT1S, batchSize=100, deliveryEnabled=true, processingEnabled=true
+2026-12-07T23:04:09.557+06:00  INFO 19893 --- [event-flow-spring-example] [event-flow-store-updater-13] i.g.v.e.l.retry.AbstractRetryScheduler   : Re-published processing retry for event b6869807-38b1-4e34-b8f5-a7c71e29369f (attempt 2/11); awaiting final ack

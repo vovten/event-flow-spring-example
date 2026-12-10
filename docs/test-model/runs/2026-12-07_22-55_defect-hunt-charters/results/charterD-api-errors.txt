@@ -1,0 +1,7 @@
+400  acks/unknown?eventId=00000000-0000-0000-0000-000000000000
+400  acks/success?eventId=00000000-0000-0000-0000-000000000000&attempt=0
+400  serialization/roundtrip?serializerName=unknown&marker=x
+405  key?type=unknown
+405 was my POST mistake; retest ->
+{"error":"bad_request","message":"Unknown key type: unknown"}
+HTTP:400

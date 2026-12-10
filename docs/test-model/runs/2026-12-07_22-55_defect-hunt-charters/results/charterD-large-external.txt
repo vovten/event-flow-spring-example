@@ -1,0 +1,1 @@
+{"allFailure":true,"error":"org.apache.kafka.common.errors.RecordTooLargeException","details":"The message is 2000392 bytes when serialized which is larger than 1048576, which is the value of the max.request.size configuration."}

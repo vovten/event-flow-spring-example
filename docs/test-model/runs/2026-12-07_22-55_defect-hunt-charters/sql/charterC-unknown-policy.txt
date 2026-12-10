@@ -1,0 +1,7 @@
+ retry_kind | attempt |  state  |     reason     |    policy_name     |      next_attempt_at       
+------------+---------+---------+----------------+--------------------+----------------------------
+ PROCESSING |       1 | PENDING | HANDLER_FAILED | nonexistent-policy | 2026-12-07 17:04:08.596615
+(1 row)
+
+0
+E2=b6869807-38b1-4e34-b8f5-a7c71e29369f
