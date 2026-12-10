@@ -43,18 +43,22 @@ public class RetryTestController {
     private final ObjectProvider<EventRetryStore> retryStoreProvider;
     private final ObjectProvider<LifecycleRepository> lifecycleRepositoryProvider;
     private final String serviceName;
+    private final boolean processingRetryEnabled;
 
     public RetryTestController(EventPublisher eventPublisher,
                                EventStore eventStore,
                                ObjectProvider<EventRetryStore> retryStoreProvider,
                                ObjectProvider<LifecycleRepository> lifecycleRepositoryProvider,
                                @Value("${event-flow.publisher.lifecycle.service-name:my-microservice}")
-                               String serviceName) {
+                               String serviceName,
+                               @Value("${event-flow.publisher.lifecycle.retry.processing.enabled:false}")
+                               boolean processingRetryEnabled) {
         this.eventPublisher = eventPublisher;
         this.eventStore = eventStore;
         this.retryStoreProvider = retryStoreProvider;
         this.lifecycleRepositoryProvider = lifecycleRepositoryProvider;
         this.serviceName = serviceName;
+        this.processingRetryEnabled = processingRetryEnabled;
     }
 
     /**
@@ -107,8 +111,12 @@ public class RetryTestController {
     /**
      * Resets an event for a manual retry.
      * <p>
-     * Available only when durable retries are enabled, because the reset must
-     * update both the event store and the retry table atomically.
+     * Requires the processing-retry scheduler, not merely the durable
+     * repository. The repository bean is created when either retry domain is
+     * enabled, so on the default profile (delivery on, processing off) a
+     * repository-backed reset would flip the event to {@code NEW} and insert a
+     * {@code PROCESSING} retry row that no scheduler ever consumes, stranding
+     * the event permanently. Gate on the processing domain instead.
      *
      * @param eventId event identifier
      * @return confirmation message, 409 when durable retries are disabled
@@ -116,7 +124,7 @@ public class RetryTestController {
     @PostMapping("/{eventId}/retry")
     public ResponseEntity<ManualRetryResponse> manualRetry(@PathVariable UUID eventId) {
         LifecycleRepository repository = lifecycleRepositoryProvider.getIfAvailable();
-        if (repository == null) {
+        if (repository == null || !processingRetryEnabled) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(new ManualRetryResponse(
                     eventId, "Durable retries are disabled; enable the 'durable' profile"));
         }
