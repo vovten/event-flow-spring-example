@@ -170,8 +170,12 @@ def main():
     code, body = post_order("unknown", payload())
     time.sleep(1)
     after = int(db(f"select count(*) from event_store where created_at >= '{since(15)}';") or 0)
-    ok = code in (400, 500) and wait_log("Unknown scenario", 5) and after == before
-    record("API-10", bool(ok), f"http={code} rows_delta={after-before} log={'Unknown scenario' in open(LOG, encoding='utf-8', errors='ignore').read()}")
+    # The scenario oracle is the response message, not a log line: the fixture
+    # API maps IllegalArgumentException to HTTP 400 with the message in the body
+    # (ApiExceptionHandler#badRequest), so nothing is logged at INFO.
+    msg = "Unknown scenario: unknown" in body
+    ok = code in (400, 500) and msg and after == before
+    record("API-10", bool(ok), f"http={code} rows_delta={after-before} body_msg={msg}")
 
     code, body = http("POST", "/api/orders/createOrder", "{bad-json")
     record("API-11", code == 400 and "Exception" not in body, f"http={code}")

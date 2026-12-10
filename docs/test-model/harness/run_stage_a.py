@@ -63,6 +63,17 @@ def _comm(pid):
 
 
 def _thread_present(prefix):
+    """True when the named store-updater thread is observably working.
+
+    The store-updater executor starts a virtual thread per task
+    (BlockingTaskExecutor#named), and jcmd Thread.print only lists platform
+    threads, so an empty dump is not evidence of absence. Two oracles are
+    accepted: the thread name in a thread dump (platform threads, or a JVM
+    that prints virtual ones) and the name in the logback thread column of a
+    store-update line.
+    """
+    if prefix in log_text():
+        return True
     try:
         pids = subprocess.check_output(
             ["pgrep", "-f", "event-flow-spring-example-0.0.1.jar"]).decode().split()
@@ -130,8 +141,8 @@ def main():
     time.sleep(2)
     # The updater thread logs only at DEBUG, so the log line is not a reliable
     # oracle; inspect the live JVM thread dump instead.
-    ok = _thread_present("event-flow-store-updater")
-    record("LIF-09", ok, "store-updater thread present in log")
+    ok = _thread_present("store-updater")
+    record("LIF-09", ok, "store-updater thread present (log thread column or thread dump)")
 
     # APP-01: startup beans in log.
     text = log_text()

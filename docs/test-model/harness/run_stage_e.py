@@ -230,9 +230,14 @@ def main():
     errs = text.count(" ERROR ")
     record("CFG-15", dt < 5 and errs <= 2, f"shutdown={dt:.2f}s errors={errs}")
 
-    # CFG-16/APP-14: custom store selected for type=custom.
+    # CFG-16/APP-14: custom store selected for type=custom. Durable retry is
+    # enabled in the default profile, and a custom store cannot back it
+    # (LifecycleConfiguration#eventRetryStore fails fast), so the store-selection
+    # scenario is exercised with the retry domains switched off.
     proc, text, failed = launch([
         "--event-flow.publisher.lifecycle.store.type=custom",
+        "--event-flow.publisher.lifecycle.retry.delivery.enabled=false",
+        "--event-flow.publisher.lifecycle.retry.processing.enabled=false",
         "--event-flow.publisher.lifecycle.store.table-name=event_store_cfg16",
         "--event-flow.publisher.lifecycle.retry.table-name=event_retry_cfg16",
   ], "cfg-16.log")
@@ -242,7 +247,7 @@ def main():
     matched = "Matched custom EventStore" in text
     record("CFG-16", started and matched and code == 404, f"custom_selected={matched} get404={code}")
     record("APP-14", started and matched and code == 404,
-           f"store.type=custom -> CustomEventStore primary (GET 404); durable+custom fail-fast verified separately")
+           f"store.type=custom -> CustomEventStore primary (GET 404); durable+custom fail-fast verified by APP-14-durable")
 
     # CFG-17: zero listeners -> context starts.
     proc, text, failed = launch(["--event-flow.dispatcher.listener-packages="], "cfg-17.log")
@@ -260,7 +265,6 @@ def main():
         halt(proc)
     ok = failed and ("LifecycleRepository" in text or "custom" in text.lower())
     record("APP-14-durable", ok, f"failed={failed}")
-
     # CFG-19: publisher.lifecycle.enabled=false -> 0 rows.
     proc, text, failed = launch([
         "--event-flow.publisher.lifecycle.enabled=false",
