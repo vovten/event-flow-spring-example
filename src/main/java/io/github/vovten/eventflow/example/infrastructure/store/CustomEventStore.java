@@ -41,6 +41,13 @@ public class CustomEventStore implements EventStore {
     }
 
     @Override
+    public List<StoredEvent> findByStatusesAfterCursor(List<EventStatus> statuses, Instant before,
+                                                       Instant afterUpdated, UUID afterEventId,
+                                                       int batchSize) {
+        return List.of();
+    }
+
+    @Override
     public void markForRetry(UUID eventId) {
 
     }

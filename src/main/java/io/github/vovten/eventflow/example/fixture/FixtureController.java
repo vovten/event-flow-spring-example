@@ -280,14 +280,14 @@ public class FixtureController {
     @PostMapping("/publish/envelope/event-id")
     public EventRef publishEnvelopeWithEventId(@RequestParam UUID eventId,
                                                @RequestParam String marker) {
-        publisher.publish(Envelope.of(eventId, new CountEvent(marker))).join();
+        publisher.publish(Envelope.builder(new CountEvent(marker)).eventId(eventId).build()).join();
         return new EventRef(eventId);
     }
 
     @PostMapping("/publish/envelope/process")
     public Map<String, Object> publishEnvelopeWithProcess(@RequestParam UUID processId,
                                                           @RequestParam String marker) {
-        publisher.publish(Envelope.of(new CountEvent(marker), processId)).join();
+        publisher.publish(Envelope.builder(new CountEvent(marker)).processId(processId).build()).join();
         return Map.of("marker", marker, "processId", processId);
     }
 
@@ -295,7 +295,8 @@ public class FixtureController {
     public EventRef publishEnvelopeWithEventAndProcess(@RequestParam UUID eventId,
                                                        @RequestParam UUID processId,
                                                        @RequestParam String marker) {
-        publisher.publish(Envelope.of(eventId, processId, new CountEvent(marker))).join();
+        publisher.publish(Envelope.builder(new CountEvent(marker))
+                .eventId(eventId).processId(processId).build()).join();
         return new EventRef(eventId);
     }
 
@@ -418,7 +419,7 @@ public class FixtureController {
                              @RequestParam(defaultValue = "60") long ageSeconds,
                              @RequestParam(defaultValue = "aged") String marker) {
         UUID eventId = UUID.randomUUID();
-        String payload = EventUtils.toJson(Envelope.of(eventId, new CountEvent(marker)));
+        String payload = EventUtils.toJson(Envelope.builder(new CountEvent(marker)).eventId(eventId).build());
         Instant old = Instant.now().minusSeconds(ageSeconds);
         eventStore.save(new StoredEvent(eventId, "CountEvent", serviceName, payload,
                 FixtureDeadEndChannel.class.getName(), null, status, 0, false, old, old, null));
