@@ -116,7 +116,7 @@ status is `UNDEFINED`, not `HANDLED`. For the outer `DomainOrderEvent` there is 
 | outbox vs legacy wiring; legacy crash window loses the event | `OUT-06` |
 | duplicate eventId inside a business transaction on PostgreSQL does not abort it | `OUT-07` |
 | step-5 upsert-capability (`saveOrIgnore` / `ON CONFLICT`) | `OUT-08` |
-| load measurement (optional, k6 smoke) | not in this model; `load/` |
+| load measurement (optional, k6 smoke) | not in this model; `testing/load-tests/` |
 
 ---
 
@@ -134,7 +134,7 @@ status is `UNDEFINED`, not `HANDLED`. For the outer `DomainOrderEvent` there is 
 | `REJECT` does not amplify via local retries | `BP-08` |
 | `REJECT` requires a positive limit (fail-fast) | `BP-09` |
 | Kafka regression under a limit (no rebalance; optional REJECT) | `BP-KAF-01`, `BP-KAF-02`, `BP-KAF-03`; base regression `KAF-*` (`14-kafka-transport.md`) |
-| load shape above handler throughput (k6) | `load/k6/backpressure.js`; deterministic oracle — `BP-01`/`BP-02` |
+| load shape above handler throughput (k6) | `testing/load-tests/k6/backpressure.js`; deterministic oracle — `BP-01`/`BP-02` |
 
 > `BP-01`/`BP-02`/`BP-06..09` are `BLOCKED` until the library is rebuilt from
 > `e698bea`+`19bfbf2` (see `26-dispatcher-backpressure.md`). The harness detects

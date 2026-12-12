@@ -2,10 +2,12 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# load-tests directory, derived from this script's location — rename-proof
+LOAD_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 JAR="$ROOT_DIR/target/event-flow-spring-example-0.0.1.jar"
-CONFIG="$ROOT_DIR/load/config/application-load-internal.yaml"
+CONFIG="$LOAD_DIR/config/application-load-internal.yaml"
 RUN_ID="${1:-$(date +%Y%m%d-%H%M%S)}"
-RUN_DIR="$ROOT_DIR/load/results/$RUN_ID"
+RUN_DIR="$LOAD_DIR/results/$RUN_ID"
 STORE_TABLE="event_store_load_${RUN_ID//-/_}"
 RETRY_TABLE="event_retry_load_${RUN_ID//-/_}"
 ENV_FILE="/tmp/ef-load-env"

@@ -31,7 +31,7 @@ testing/                    executable test assets (see testing/README.md):
     scenarios/*.md          scenario procedures (RT-L/RT-D/RT-DEL/LIF/KAF/STO/SER/CFG/OBS/API/APP/CORE/PUB/ENV/KEY)
     harness/                REUSABLE run scripts + etc/ (/tmp fixtures)
     runs/<date>_<name>/     run evidence: REPORT.md, results/*.tsv, logs/, sql/
-load/                       k6 load tests: k6/*.js (smoke/step/baseline), scripts/*.sh, config/
+  load-tests/               k6 load tests: k6/*.js (smoke/step/baseline/backpressure), scripts/*.sh, config/
 ```
 
 ## Build and run
@@ -78,5 +78,7 @@ Results go to `$EVF_RUN/results/*.tsv`; when the run is complete, fill in
 
 ## Load tests
 
-`load/scripts/run-k6.sh` (smoke/step/baseline from `load/k6/`), app start under
-load — `load/scripts/start-app-load.sh`, results in `load/results/` (not committed).
+`testing/load-tests/scripts/run-k6.sh` (smoke/step/baseline from
+`testing/load-tests/k6/`), app start under load —
+`testing/load-tests/scripts/start-app-load.sh`, results in
+`testing/load-tests/results/` (git-ignored).

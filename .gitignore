@@ -31,7 +31,7 @@ replay_pid*
 /event-flow-spring-example.iml
 
 # Load-test generated results
-load/results/
+testing/load-tests/results/
 
 # Console-capture duplicates of log files
 *.log.console

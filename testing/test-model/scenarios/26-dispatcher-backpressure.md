@@ -267,14 +267,14 @@ For a sustained overload (external generator instead of the in-process burst):
 ```bash
 # fixtures instance with limit=4 on port 8083
 BASE_URL=http://localhost:8083 RATE=20 DURATION=60s DELAY_MS=2000 \
-  load/scripts/run-k6.sh backpressure.js
+  testing/load-tests/scripts/run-k6.sh backpressure.js
 ```
 
-`load/k6/backpressure.js` posts slow fixture events at a constant arrival rate
+`testing/load-tests/k6/backpressure.js` posts slow fixture events at a constant arrival rate
 above the handler throughput (`limit / (delayMs/1000)` = 2/s at `limit=4`,
 `delayMs=2000`). k6 observes transport-level success only; the dispatcher-side
 queue-full and completion waves are the harness oracles (BP-01/BP-02), not k6
-thresholds. The existing `load/k6/step.js` (orders API) can be used as a
+thresholds. The existing `testing/load-tests/k6/step.js` (orders API) can be used as a
 workload-shape comparison but does **not** guarantee saturation, because the
 order listener is fast.
 

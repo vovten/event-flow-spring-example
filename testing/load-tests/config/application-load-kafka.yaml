@@ -1,7 +1,7 @@
 # Load-test profile: external Kafka path (`scenario=default`).
 #
 # Applied as an additional config location on top of application.yaml:
-#   --spring.config.additional-location=file:load/config/application-load-kafka.yaml
+#   --spring.config.additional-location=file:testing/load-tests/config/application-load-kafka.yaml
 #
 # Isolated topic/group via EVF_TOPIC/EVF_GROUP. The same application produces
 # and consumes ExternalOrderCreatedEvent. Hikari pool stays 10 (same as the

@@ -1,7 +1,7 @@
 # Load-test profile: internal-only path.
 #
 # Applied as an additional config location on top of application.yaml:
-#   --spring.config.additional-location=file:load/config/application-load-internal.yaml
+#   --spring.config.additional-location=file:testing/load-tests/config/application-load-internal.yaml
 #
 # The whole `publisher.channels` and `dispatcher.transports` lists are replaced
 # (Spring Boot does not merge list elements), so the Kafka transport and the old
