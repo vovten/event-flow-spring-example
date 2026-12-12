@@ -197,17 +197,27 @@ def main():
 
     # APP-11: subscriber fallback: 2 handlers for inner domain, both execute.
     # Registry count evidence comes from CORE-02 (fixtures app): handlers=['OrderEventListener','OrderEventListener'].
+    # OrderEventListener.onEvent logs via System.out, not the logger: when the
+    # instance is started by the run orchestrator, stdout goes to
+    # instance-api-default.console instead of the logback file, so the oracle
+    # must accept both locations (2026-12-12 run: APP-11 false-FAIL).
     code2, body2 = http("POST", "/api/orders/createOrder?scenario=domain", json.dumps(payload(customerName="sub")))
     oid = json.loads(body2)["id"] if code2 == 200 else None
+    console_path = os.path.join(RUN, "logs", "instance-api-default.console")
     deadline = time.time() + 10
-    subs = 0
+    subs, subs_src = 0, "log"
     while time.time() < deadline:
         subs = log_text().count("Event for subscriber:")
+        if subs == 0 and os.path.exists(console_path):
+            with open(console_path, encoding="utf-8", errors="ignore") as f:
+                subs = f.read().count("Event for subscriber:")
+            if subs:
+                subs_src = "console"
         if subs >= 1:
             break
         time.sleep(0.5)
     ok = code2 == 200 and subs >= 1
-    record("APP-11", ok, f"handlers=2 (CORE-02 evidence) subscriber_log_lines={subs}")
+    record("APP-11", ok, f"handlers=2 (CORE-02 evidence) subscriber_log_lines={subs} ({subs_src})")
 
     # APP-17: RetryTestController statuses.
     code, _ = http("GET", "/api/retry-tests/00000000-0000-0000-0000-000000000000")

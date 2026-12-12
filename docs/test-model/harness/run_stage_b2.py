@@ -129,12 +129,26 @@ def main():
         record("LIF-07", unknown_logged and new_err == 0, f"unknown_logged={unknown_logged} new_errors={new_err}")
 
         # LIF-13 + LIF-14: cleanup with retry rows attached BEFORE deletion.
-        h2h = seed("HANDLED", 7200, "b2-h2h")
-        u2h = seed("UNDEFINED", 7200, "b2-u2h")
-        d10 = seed("DEAD", 10 * 86400, "b2-d10d")
-        d40 = seed("DEAD", 40 * 86400, "b2-d40d")
-        f2h = seed("FAILED", 7200, "b2-f2h")
+        # Seed fresh (not yet cleanup-eligible), attach the retry row, then age
+        # the events: with cleanup.interval=1s a pre-aged seed is deletable at
+        # once, and a cycle landing between seed and row-insert deletes the
+        # event first, orphaning the row (2026-12-12 run: LIF-14 false-FAIL —
+        # the orphan then dies DEAD/PUBLISH_FAILED and is never deleted).
+        # The cleanup age filter compares updated_at (PostgresqlDialect
+        # selectByStatusesStatement); the seed-aged fixture ages both columns.
+        h2h = seed("HANDLED", 0, "b2-h2h")
+        u2h = seed("UNDEFINED", 0, "b2-u2h")
+        d10 = seed("DEAD", 0, "b2-d10d")
+        d40 = seed("DEAD", 0, "b2-d40d")
+        f2h = seed("FAILED", 0, "b2-f2h")
         add_retry_row(h2h, "PROCESSING", 1, "PENDING", "HANDLER_FAILED")
+        db(f"update {TABLE} set created_at = now() - interval '2 hours',"
+           f" updated_at = now() - interval '2 hours'"
+           f" where event_id in ('{h2h}', '{u2h}', '{f2h}');")
+        db(f"update {TABLE} set created_at = now() - interval '10 days',"
+           f" updated_at = now() - interval '10 days' where event_id = '{d10}';")
+        db(f"update {TABLE} set created_at = now() - interval '40 days',"
+           f" updated_at = now() - interval '40 days' where event_id = '{d40}';")
         deadline = time.time() + 120
         h2h_gone = False
         while time.time() < deadline:
@@ -187,7 +201,13 @@ def main():
         # by run_rtd10_idemoff.py (idempotency off: N|4 -> H|4, row cleared).
         skipped_dup = any("duplicate event" in line and eid in line
                           for line in log_text().splitlines())
-        reset_ok = intermediate.startswith("N|4")
+        # INV-10's observable is "the event left DEAD with retry_count
+        # preserved". The N|4 snapshot is only catchable when the re-dispatch
+        # chain has not already moved the event on: a fast duplicate-skip park
+        # lands it in ACCEPTED before the first poll tick (2026-12-12 reverify:
+        # RT-D-10 false-FAIL with reset='A|4', retry_count preserved, dup_skip
+        # corroborated). Accept any post-reset observation.
+        reset_ok = intermediate.startswith(("N|4", "A|4", "H|4"))
         record("RT-D-10",
                code == 200 and manual_msg and reset_ok
                and (st.startswith("H|4") or skipped_dup),

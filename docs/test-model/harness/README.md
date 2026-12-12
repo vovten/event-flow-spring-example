@@ -155,3 +155,26 @@ they reappear next to the live scripts.
   the endpoint and *cause* the event. The scenario is now a real check
   (`eventflow.publish.failures`: exists, counts exactly once per failure,
   bounded tag keys/values, no second meter on repetition).
+
+## Known harness lessons (2026-12-12 re-verification)
+
+- **System.out output is not in the logback file.** The orchestrator starts
+  instances with stdout → `instance-<name>.console`; the example's subscriber
+  fallback logs via `System.out.println`, so `run_stage_a.py`'s APP-11 oracle
+  must count both the log file and the console (fixed — it reports the source).
+- **A pre-aged seed is deletable at once.** With `cleanup.interval=1s`, a
+  `seed-aged` event (age > maxAge) can be deleted between the seed response and
+  the retry-row insert, orphaning the row (LIF-14 false-FAIL; the orphan then
+  poisons OBS-04's error audit, STO-08's orphan count, and RT-D-16's
+  derivation). Seed fresh → attach rows → age via SQL (`updated_at` is the age
+  column); never let cleanup run between seed and attach.
+- **An intermediate status snapshot is not guaranteed observable.** RT-D-10's
+  `N|4` capture races the duplicate-skip park (ACCEPTED): assert the invariant
+  ("left DEAD, retry_count preserved"), accept any post-reset observation.
+- **Derived verdicts create orchestration-order dependencies.** OBS-14 reads
+  `core-results.tsv` (phase 8) but `run_stage_f.py` ran in phase 6 →
+  `CORE-19=missing`. Run `run_core.py` before stage_f, or re-run stage_f last.
+- **`setsid … &`: `$!` is the setsid parent, not the worker.** Launch
+  long-running re-verifications as `setsid nohup bash -c 'cmd; echo rc=$? >
+  exit-file'` and find the real pid with `pgrep -f '<script>'`; use
+  `python3 -u` so verdicts stream to the log while the run is in flight.
