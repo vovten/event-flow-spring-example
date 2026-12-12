@@ -426,6 +426,42 @@ public class FixtureController {
         return new EventRef(eventId);
     }
 
+    /**
+     * Publishes a MANAGED event routed to the dead-end channel: the publish
+     * future fails with {@code EventPublisherConfigException} (HTTP 500), the
+     * store row ends {@code FAILED} and the publish-failure listener reports
+     * the attempt exactly once ({@code PF-*} scenarios).
+     *
+     * @param marker  correlation marker recorded in the payload
+     * @param eventId caller-supplied event identifier, generated when absent
+     * @return the event identifier used for the publish
+     */
+    @PostMapping("/publish-fail/managed")
+    public Map<String, Object> publishFailManaged(@RequestParam String marker,
+                                                  @RequestParam(required = false) UUID eventId) {
+        UUID id = eventId != null ? eventId : UUID.randomUUID();
+        publisher.prepare(new DeadEndManagedEvent(marker)).withEventId(id).publish().join();
+        return Map.of("eventId", id, "marker", marker, "mode", "dead-end MANAGED");
+    }
+
+    /**
+     * Publishes a PERSISTED event routed to the dead-end channel: the publish
+     * future fails (HTTP 500), the store row stays {@code UNDEFINED} for the
+     * whole lifecycle (ADR-0005) and the publish-failure listener reports the
+     * attempt with {@code lifecycle=persisted} ({@code PF-*} scenarios).
+     *
+     * @param marker  correlation marker recorded in the payload
+     * @param eventId caller-supplied event identifier, generated when absent
+     * @return the event identifier used for the publish
+     */
+    @PostMapping("/publish-fail/persisted")
+    public Map<String, Object> publishFailPersisted(@RequestParam String marker,
+                                                    @RequestParam(required = false) UUID eventId) {
+        UUID id = eventId != null ? eventId : UUID.randomUUID();
+        publisher.prepare(new DeadEndPersistedEvent(marker)).withEventId(id).publish().join();
+        return Map.of("eventId", id, "marker", marker, "mode", "dead-end PERSISTED");
+    }
+
     @PostMapping("/delivery/queue-full")
     public Map<String, Object> deliveryQueueFull() {
         LifecycleRepository repository = lifecycleRepositoryProvider.getIfAvailable();
