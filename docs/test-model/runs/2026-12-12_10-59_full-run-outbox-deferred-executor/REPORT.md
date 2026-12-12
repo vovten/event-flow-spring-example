@@ -288,7 +288,8 @@ docs/test-model/runs/2026-12-12_10-59_full-run-outbox-deferred-executor/
 ├── attempts/                  main-pass (attempt-1) verdict files kept as evidence
 ├── logs/                      instance logs, orchestrator.log, reverify-*.out,
 │                              attempt archives (*.attempt1/*, *.partial*, *.attempt3)
-└── sql/                       (empty — DB evidence is embedded in verdict details)
+└── sql/                       backpressure-tables.txt, outbox-tables.txt
+                               (table names written by the scenario scripts)
 ```
 
 Build logs: `/tmp/ef-lib-build.log` (library, with tests), `/tmp/ef-example-build.log`.
