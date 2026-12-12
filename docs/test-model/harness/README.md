@@ -145,3 +145,13 @@ they reappear next to the live scripts.
 - **A corroborating run is not a verdict.** `run_rtd10_idemoff.py` repeats
   RT-D-10 with idempotency off; it now writes `rtd10-idemoff.support.tsv` so
   the ID keeps a single owner (`run_stage_b2.py`).
+- **A 404 from an actuator endpoint is not evidence about the library.**
+  `OBS-08` had been N/A since the first run because `/actuator/metrics`
+  answered 404. The library was fine: Spring Boot exposes only `health` unless
+  `management.endpoints.web.exposure.include` says otherwise, and the example
+  never set it. Worse, a Micrometer counter is created on its **first
+  increment**, so even a correctly exposed endpoint shows nothing until a
+  publish actually fails. Before reporting N/A for a missing metric, expose
+  the endpoint and *cause* the event. The scenario is now a real check
+  (`eventflow.publish.failures`: exists, counts exactly once per failure,
+  bounded tag keys/values, no second meter on repetition).

@@ -47,7 +47,6 @@ EVIDENCE_ONLY = {
 # IDs that are intentionally not applicable in this environment. They are still
 # emitted (as status N/A) so the coverage report can account for them.
 NA_BY_DESIGN = {
-    "OBS-08": "no Micrometer event-flow metrics registered",
     "STO-11": "no Oracle instance in the environment",
     "STO-12": "reserved-word quoting is not part of any tested dialect",
     "SER-14": "payload column is NOT NULL by DDL; the guard is unreachable",

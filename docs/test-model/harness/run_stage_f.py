@@ -16,6 +16,7 @@ Status vocabulary: PASS / FAIL / N/A. N/A is never emitted as PASS.
 import glob
 import json
 import os
+import re
 import signal
 import socket
 import subprocess
@@ -32,6 +33,12 @@ SB2 = os.path.join(LOGDIR, "app-stage-b2.log")
 APIDEF = os.path.join(LOGDIR, "api-default.log")
 CFG15 = os.path.join(LOGDIR, "cfg-15.log")
 RTD09 = os.path.join(LOGDIR, "rtd09.log")
+
+# Publish-failure counter registered by the library (ADR-0005). Named here so
+# the oracle fails loudly if the library renames it: the model requires stable
+# metric names, and a silent rename would otherwise look like "no metrics".
+METRIC = "eventflow.publish.failures"
+UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.I)
 
 
 def db(sql):
@@ -99,12 +106,13 @@ def http(path, method="GET", port=PORT, body=b"", timeout=30):
         return -1, repr(e)
 
 
-def launch(args, log_name, wait=60):
+def launch(args, log_name, wait=60, port=None):
     """Start the app on the harness-owned port and wait for real startup."""
+    port = port or PORT
     log = os.path.join(LOGDIR, log_name)
     open(log, "w", encoding="utf-8").close()
     cmd = ["java", "-jar", "target/event-flow-spring-example-0.0.1.jar",
-           f"--server.port={PORT}",
+           f"--server.port={port}",
            f"--logging.file.name={log}"] + args
     proc = subprocess.Popen(cmd, cwd=".", stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT,
                             start_new_session=True)
@@ -215,8 +223,98 @@ def main():
     record("OBS-07", ln in ("", None) or int(ln or 0) < 4000,
            f"table={rtd09 or 'none'} error_details_len={ln} (<4000)")
 
-    # OBS-08: no Micrometer event-flow metrics exposed -> N/A (evidence: CORE-20).
-    record_na("OBS-08", "no Micrometer event-flow metrics registered; /actuator/metrics=404 (CORE-20)")
+    # OBS-08: Micrometer publish-failure metrics.
+    #
+    # The model says: no metrics at all -> N/A, but *if* they are present their
+    # names must be stable and must not contain an eventId. Until 2026-12-12 the
+    # library registered no event-flow metrics, so this scenario was N/A. The
+    # publish-failure hook (event-flow 612fdd4, ADR-0005) registers
+    # eventflow.publish.failures, so the scenario now has something to assert:
+    #
+    #   1. the counter exists after a failed publish (a counter is only created
+    #      on first increment, so an empty /actuator/metrics proves nothing);
+    #   2. its tag *values* are bounded - lifecycle/reason/service/retry only,
+    #      no eventId, no event type, no destination;
+    #   3. one failed publish increments it exactly once (a double count would
+    #      be invisible in a log-only oracle);
+    #   4. a second failure with the same tags does not create a new meter
+    #      (name stability under repetition).
+    #
+    # Delivery retry is switched off for this instance: with it enabled a single
+    # POST legitimately reports two attempts (initial + scheduler), which would
+    # make "exactly once" ambiguous. So three failing POSTs must yield exactly
+    # three increments. The `retry` tag itself is asserted only for presence --
+    # its `true` value needs the retry-enabled instance and belongs to the
+    # publish-failure scenarios, not to this cardinality check.
+    metrics_port = 8097
+    if not port_free(metrics_port):
+        record("OBS-08", False, f"port {metrics_port} is busy; cannot start the metrics instance")
+    else:
+        proc8, log8, up8 = launch([
+            "--spring.profiles.active=fixtures",
+            "--management.endpoints.web.exposure.include=metrics,health",
+            "--event-flow.publisher.lifecycle.retry.delivery.enabled=false",
+            "--event-flow.publisher.lifecycle.store.table-name=event_store_obs08b",
+            "--event-flow.publisher.lifecycle.retry.table-name=event_retry_obs08b",
+        ], "app-obs08.log", port=metrics_port)
+        if not up8:
+            halt(proc8)
+            record("OBS-08", False, "metrics instance did not start on the harness port")
+        else:
+            def metric_json():
+                _, body = http(f"/actuator/metrics/{METRIC}", port=metrics_port)
+                try:
+                    return json.loads(body)
+                except ValueError:
+                    return {}
+
+            def metric_count(payload):
+                for m in payload.get("measurements", []):
+                    if m.get("statistic") == "COUNT":
+                        return m.get("value")
+                return None
+
+            def fail(lifecycle):
+                """One failed publish; the fixture answers 500 by design."""
+                code, _ = http(f"/api/fixture/publish-fail/{lifecycle}?marker=obs08-{lifecycle}",
+                               method="POST", port=metrics_port, timeout=40)
+                return code
+
+            code_m = fail("managed")
+            time.sleep(1)
+            first = metric_json()
+            count_first = metric_count(first)
+            # A second identical failure must land in the same meter.
+            fail("managed")
+            time.sleep(1)
+            count_second = metric_count(metric_json())
+            # PERSISTED publishes through the same counter with lifecycle=persisted.
+            fail("persisted")
+            time.sleep(1)
+            payload = metric_json()
+            count_total = metric_count(payload)
+
+            tags = {t["tag"]: t["values"] for t in payload.get("availableTags", [])}
+            allowed_tags = {"lifecycle", "reason", "service", "retry"}
+            extra_tags = sorted(set(tags) - allowed_tags)
+            # Unbounded dimensions must never appear as tag *values* either: an
+            # eventId or an event type in a tag value explodes cardinality.
+            flat_values = [v for vals in tags.values() for v in vals]
+            uuid_like = [v for v in flat_values if UUID_RE.match(v)]
+            event_type_like = [v for v in flat_values if "Event" in v]
+            stable = (count_first == 1.0 and count_second == 2.0 and count_total == 3.0)
+            ok8 = (code_m == 500 and count_first == 1.0 and stable
+                   and not extra_tags and not uuid_like and not event_type_like
+                   and "managed" in tags.get("lifecycle", [])
+                   and "persisted" in tags.get("lifecycle", [])
+                   and METRIC not in ("", None))
+            halt(proc8)
+            record("OBS-08", ok8,
+                   f"metric={METRIC} http={code_m} count: 1st={count_first} "
+                   f"2nd={count_second} total={count_total} tags={sorted(tags)} "
+                   f"lifecycles={tags.get('lifecycle')} extra_tags={extra_tags or 'none'} "
+                   f"uuid_values={uuid_like or 'none'} "
+                   f"event_type_values={event_type_like or 'none'}")
 
     # OBS-09/16: duplicate handling logged meaningfully, no ERROR.
     dup = "Duplicate event ignored" in read(APIDEF) or "Duplicate event ignored" in text

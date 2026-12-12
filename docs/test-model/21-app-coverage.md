@@ -207,7 +207,7 @@ Every leaf runtime configuration key has a scenario or an explicit mark.
 | No MANAGED external event | full external delivery-retry | `BLOCKED (fixture)` |
 | No acks injection | stale/foreign ack | `BLOCKED (fixture)` |
 | No H2/Oracle | H2/Oracle dialects | `BLOCKED (no DB)` |
-| No Micrometer | retry metrics | `NOT APPLICABLE` |
+| ~~No Micrometer~~ | retry metrics | `OBS-08` now checks `eventflow.publish.failures` (was N/A) |
 | JaCoCo was not run | line/branch coverage | `NOT MEASURED` |
 
 ---

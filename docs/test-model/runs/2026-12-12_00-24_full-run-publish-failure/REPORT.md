@@ -85,22 +85,24 @@ Re-verified after the oracle fixes (same run directory): `run_stage_f.py`
 |---|---:|
 | Result files | 29 (+1 supporting) |
 | Verdict rows | 268 |
-| PASS | **262** |
+| PASS | **263** |
 | FAIL | **0** |
-| N/A | 6 |
+| N/A | 5 |
 | Coverage | **268 / 268** |
 | Effective verdict | **PASS** |
 
-N/A (6) — all `NA_BY_DESIGN`:
+N/A (5):
 
 | ID | Reason |
 |---|---|
-| `OBS-08` | no Micrometer event-flow metrics registered (`/actuator/metrics` = 404, CORE-20) |
-| `STO-11` | no Oracle instance in the environment (model §Included) |
-| `STO-12` | reserved-word quoting is not part of any tested dialect |
-| `SER-14` | `payload` is NOT NULL by DDL; the SQL-NULL guard is unreachable |
-| `API-21` | publisher-side queue capacity is rejected by design (dispatcher owns the shared capacity) |
-| `APP-02` | manual `EventFlowConfig` is disabled by design; auto-configuration is the supported mode |
+| `STO-11` | no Oracle instance in the environment (model §Included) — `NA_BY_DESIGN` |
+| `STO-12` | reserved-word quoting is not part of any tested dialect — `NA_BY_DESIGN` |
+| `SER-14` | `payload` is NOT NULL by DDL; the SQL-NULL guard is unreachable — `NA_BY_DESIGN` |
+| `API-21` | publisher-side queue capacity is rejected by design (dispatcher owns the shared capacity) — derived |
+| `APP-02` | manual `EventFlowConfig` is disabled by design; auto-configuration is the supported mode — derived |
+
+`OBS-08` left this table: the publish-failure counter gives it a real oracle
+(section 8), and the scenario now runs as a normal check.
 
 Derived verdicts (11 PASS + 2 N/A, `evidence-mappings.tsv`), each backed by a
 PASSing source and rebuilt by `run_evidence_map.py`, not typed by hand:
@@ -182,7 +184,7 @@ a previous run's table (exactly what bit STO-10). Added
 | Stage B2 (durable+fixtures) | `stage-b2-results.tsv` | 7/7 PASS |
 | Stage CD | `stage-cd-results.tsv` | 3/3 PASS |
 | Stage E (CFG series) | `stage-e-results.tsv` | 27/27 PASS |
-| Stage F (OBS series + STO) | `stage-f-results.tsv` | 17/17 PASS, 4 N/A |
+| Stage F (OBS series + STO) | `stage-f-results.tsv` | 18/18 PASS, 3 N/A |
 | CFG fail-fast | `cfg-failfast-results.tsv` | 3/3 PASS |
 | Fixtures core | `core-results.tsv` | 19/19 PASS |
 | Publication / envelope / keys | `publication-results.tsv`, `env-ser-key-results.tsv` | 35/35 PASS |
@@ -207,10 +209,19 @@ Every FAIL of the first pass is accounted for in `results/FAIL-TRIAGE.tsv`
   default profile returns `409` as the model requires and the durable profile
   returns `200` + re-dispatch. The deviation that had been carried in earlier
   runs is closed and no longer needs a triage row.
-- `OBS-08` — no Micrometer event-flow metrics are registered (`CORE-20`), so
-  the metric-based observability checks are N/A. The publish-failure hook
-  (`612fdd4`) now registers a counter; a follow-up run can promote OBS-08 from
-  N/A once a scenario asserts on it.
+- `OBS-08` — **now PASS** (was N/A). The old N/A rested on `/actuator/metrics`
+  returning 404, which was a harness artifact: the example ships
+  `spring-boot-starter-actuator` but never set
+  `management.endpoints.web.exposure.include`, so Spring Boot exposed only
+  `health`. The library was already registering `eventflow.publish.failures`
+  (`612fdd4`, ADR-0005); the endpoint simply hid it. `run_stage_f.py::OBS-08`
+  now starts an instance with `metrics` exposed on port 8097, profile
+  `fixtures`, delivery retry disabled, and asserts: counter exists after a
+  failed publish, one failure = one increment, three failures = `total 3`,
+  tag keys exactly `{lifecycle, reason, service, retry}`, no `eventId` or event
+  type among tag values, and no second meter on repetition. Flagged here
+  because it is the same failure mode as the other oracle drifts in section 5 —
+  a wrong expectation, this time about the *environment* rather than the logs.
 - `run_evidence_map.py` refuses to derive a verdict from a FAILing source — a
   derived PASS can therefore never hide a red root case.
 
@@ -218,7 +229,7 @@ Every FAIL of the first pass is accounted for in `results/FAIL-TRIAGE.tsv`
 
 ## 9. Conclusion
 
-- **Effective verdict: PASS.** 262 PASS / 0 FAIL / 6 N/A, full coverage
+- **Effective verdict: PASS.** 263 PASS / 0 FAIL / 5 N/A, full coverage
   **268/268**; the gate `validate_results.py --run <dir>` exits `clean`.
 - The publish-failure hook (`612fdd4`) and the ADR-0005 counter introduce no
   regressions across the model: lifecycle, retry (local/durable/delivery),

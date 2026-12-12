@@ -17,7 +17,7 @@
 | OBS-05 | P1 | secrets | passwords/URLs not in log |
 | OBS-06 | P2 | POJO toString | without a huge payload dump |
 | OBS-07 | P2 | stacktrace | cause and context, not a bare NPE |
-| OBS-08 | P2 | metrics | `NOT APPLICABLE` without Micrometer |
+| OBS-08 | P2 | metrics | `eventflow.publish.failures` present, bounded tags | 
 | OBS-09 | P2 | duplicate/in-flight | meaningful log |
 | OBS-10 | P2 | shutdown | no ERROR storm |
 | OBS-11 | P1 | 100 events | no ERROR/WARN storm |
@@ -175,17 +175,59 @@ SELECT length(error_details), error_details FROM event_store WHERE event_id = :i
 
 ### OBS-08. Metrics
 
-Check for Micrometer/actuator metrics:
+The publish-failure hook (event-flow `612fdd4`, ADR-0005) registers a Micrometer
+counter `eventflow.publish.failures`. Until 2026-12-12 the library exposed no
+event-flow metrics at all, so this scenario was `NOT APPLICABLE`; it now has a
+real oracle.
+
+**Precondition.** The example app has `spring-boot-starter-actuator` on the
+classpath but exposes only `health` by default, so `/actuator/metrics` answers
+404 for a reason that has nothing to do with the library. The endpoint has to be
+exposed explicitly before concluding anything:
 
 ```bash
-curl -s http://localhost:8080/actuator/metrics | jq -r '.names[]' | grep -i eventflow || true
+java -jar target/event-flow-spring-example-0.0.1.jar \
+  --spring.profiles.active=fixtures \
+  --management.endpoints.web.exposure.include=metrics,health
 ```
+
+**Steps**
+
+1. Confirm the metric is absent before any failure (a counter is created on the
+   first increment, so an empty `/actuator/metrics` is not evidence of absence):
+
+   ```bash
+   curl -s localhost:8080/actuator/metrics | jq -r '.names[]' | grep -c eventflow   # -> 0
+   ```
+
+2. Trigger a failing publish and confirm the counter appears and equals 1:
+
+   ```bash
+   curl -s -o /dev/null -w '%{http_code}\n' -X POST localhost:8080/api/fixture/publish-fail/managed   # -> 500
+   curl -s localhost:8080/actuator/metrics/eventflow.publish.failures | jq '.measurements'
+   ```
+
+3. Repeat with the same tags, then with the `persisted` lifecycle.
 
 **Expectation**
 
-- if there are no metrics — `NOT APPLICABLE`, not FAIL;
-- the absence of retry/duplicate counters is not a library defect;
-- if present — names are stable and do not contain eventId.
+- the metric `eventflow.publish.failures` exists once a publish has failed;
+- one failed publish increments the counter **exactly once** (delivery retry is
+  disabled for this instance — with retry enabled a single POST legitimately
+  reports two attempts and "exactly once" would be ambiguous);
+- three failing POSTs give `total == 3`;
+- tag keys are exactly `lifecycle`, `reason`, `service`, `retry`; tag *values*
+  are bounded (`managed`/`persisted`, `exception`/`null_result`/`all_failure`/
+  `partial_failure`, `true`/`false`);
+- no `eventId`, event type, or destination appears — neither as a tag key nor as
+  a tag value (cardinality explosion);
+- names are stable: a repeated failure does not create a second meter.
+
+If a future build registers no event-flow metrics at all, report `N/A` (not
+FAIL) — the absence of optional metrics is not a defect. But do **not** conclude
+`N/A` from a 404 alone: first expose the endpoint as shown above.
+
+**Harness:** `run_stage_f.py::OBS-08` (port 8097, profile `fixtures`).
 
 ---
 

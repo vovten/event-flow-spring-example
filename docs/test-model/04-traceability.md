@@ -160,7 +160,9 @@ status is `UNDEFINED`, not `HANDLED`. For the outer `DomainOrderEvent` there is 
 ### 4.2. Observability
 
 - `processId` is not included in standard transition logs → `LIF-05` `BLOCKED`.
-- No Micrometer metrics → `OBS-08` `NOT APPLICABLE`, not a defect.
+- Micrometer metrics exist (`eventflow.publish.failures`, ADR-0005) → `OBS-08`
+  is a real check since 2026-12-12; a 404 was a configuration artifact
+  (`management.endpoints.web.exposure.include` unset), not a missing metric.
 - No MDC/traceId → cross-service correlation `BLOCKED`.
 
 ### 4.3. Environment constraints
