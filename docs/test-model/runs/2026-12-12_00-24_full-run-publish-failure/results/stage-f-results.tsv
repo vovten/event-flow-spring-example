@@ -1,0 +1,21 @@
+OBS-01	PASS	transition log kinds found=[NEW, ACCEPTED, HANDLED, RETRY, FAILED] (5/5; batched-or-direct wording accepted)
+OBS-02	PASS	starts=3 stops=8 InterruptedException=0
+OBS-03	PASS	attempt N/M + handing off present, no 'attempt null'
+OBS-04	PASS	total_errors=32 unexpected=0 (all matched intentional dead-letter/publish-failure markers)
+OBS-05	PASS	credential_leaks=0 (password/token patterns)
+OBS-06	PASS	logging decorator caps payload at 500 chars
+OBS-07	PASS	table=event_store_rtd09_1797016103 error_details_len=101 (<4000)
+OBS-08	N/A	no Micrometer event-flow metrics registered; /actuator/metrics=404 (CORE-20)
+OBS-09	PASS	duplicate logged as WARN 'Duplicate event ignored' + statusDesc=duplicate
+OBS-16	PASS	idempotent duplicate: single WARN + skipped, side effect once (CORE-09/15)
+OBS-10	PASS	shutdown_errors=1 pool_closed=True (CFG-15 evidence)
+OBS-11	PASS	errors=0 handled_lines=60 (30-event burst)
+OBS-12	PASS	processId correlation present in AcceptedAck log (LIF-05 evidence)
+OBS-13	PASS	debug_lines=0 info_transitions=7
+OBS-14	PASS	health UP: CORE-19=PASS cfg-17_started=True STO-13=PASS
+OBS-15	PASS	orders API regression: 20 checks, fails=none
+STO-08	PASS	store=event_store_sb2_1797041720 retry=event_retry_sb2_1797041720 orphan_retry_rows=0
+STO-10	PASS	corrupt payload -> DEAD/PAYLOAD_UNREADABLE (table=event_store_rtd09_1797016103 retry=event_retry_rtd09_1797016103 event='bdb50a8d-8bc1-4a7e-bfe5-5c8fb8899a7e' status='D' reason='PAYLOAD_UNREADABLE' state='DEAD')
+STO-11	N/A	no Oracle instance in the environment (model §Included)
+STO-12	N/A	identifiers used as configured; reserved-word quoting is not part of the dialect
+SER-14	N/A	payload column is NOT NULL by DDL; SQL NULL cannot be seeded, so the guard is unreachable

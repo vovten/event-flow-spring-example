@@ -1,0 +1,3 @@
+BP-KAF-01	PASS	handledAt2s=3/6 finished=True offsets=True paused=True resumed=True noRebalance=True
+BP-KAF-02	PASS	finished=True offsets=True paused=True resumed=True noRebalance=True (dispatcher BLOCK + Kafka pause regression)
+BP-KAF-03	PASS	handledAt6s=1/4 handledAt9s=1/4 noRebalance=True (REJECT: poll loop not blocked, no local-retry amplification)

@@ -46,3 +46,6 @@ docs/test-model/runs/latest*
 # Python bytecode from the test-model harness
 __pycache__/
 *.pyc
+
+# Scratch run directories (partial re-runs, not part of the model evidence)
+docs/test-model/runs/.scratch/

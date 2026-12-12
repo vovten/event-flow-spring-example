@@ -1,0 +1,20 @@
+ENV-01	PASS	1797014868-e01
+ENV-02	PASS	fb969227-1fae-4b11-b012-30bb2eabd429
+ENV-03	PASS	33977cc5-55fd-4130-b92a-f8885c6f98ce
+ENV-04	PASS	35c4e675-d3a0-477c-9dcc-3d387efedaad|214e4dc4-1422-4453-b85b-ba0eea27e422
+ENV-05	PASS	kafka=1
+ENV-06	PASS	{"@class":"io.github.vovten.eventflow.event.Envelope","eventId":"3af11d44-67db-4bf0-b516-73f6b4691283","processId":"0a78
+ENV-07	PASS	{"@class":"io.github.vovten.eventflow.event.Envelope","eventId":"44ccdd97-ac1d-40b8-8604-917fb8f606ae","processId":null,
+ENV-08	PASS	kafka=1
+ENV-09	PASS	kafka=0
+ENV-10	PASS	kafka=3
+SER2-01	PASS	{'serializer': 'myJson', 'detected': 'json', 'code': 3, 'firstByte': '0x7b', 'length': 332, 'eventId': 'c8df3459-dae8-4b56-89c6-ba4dff186e66', 'processId': '591
+SER2-02	PASS	{'payloadClass': 'io.github.vovten.eventflow.example.fixture.PojoCountPayload', 'payload': 'PojoCountPayload[marker=1797
+SER2-03	PASS	{'payloadClass': 'io.github.vovten.eventflow.example.fixture.AnnotatedCountEvent', 'channels': ['InternalEventChannel', 'ExternalEventChanne
+SER2-04	PASS	['InternalEventChannel']
+KEY-01	PASS	{'type': 'external', 'key': 'custom-42'}
+KEY-02	PASS	{'type': 'external-null', 'key': 'null'}
+KEY-03	PASS	{'type': 'count', 'key': 'null'}
+KEY-04	PASS	{'type': 'annotated', 'key': 'null'}
+KEY-05	PASS	['custom-4242|1|{"@class":"io.github.vovten.eventflow.event.Envelope","eventId":"0fd6199e-6af8-4059-b2ec-0a4a7526f7e6","processId":null,"occurredAt":"2026-12-11T18:48:02.798437971Z","payload":{"@class":"io.github.vovten.eventflow.example.event.ExternalOrderCreatedEvent","orderId":4242,"eventId":"462cd046-3394-4436-911e-849df2c11193","processId":null,"occurredAt":"2026-12-11T18:48:02.798434615Z"},"metadata":{"pubSrv":"my-microservice","fixture":"1797014868-k05"}}']
+KEY-06	PASS	{'1'} vs {'1'}

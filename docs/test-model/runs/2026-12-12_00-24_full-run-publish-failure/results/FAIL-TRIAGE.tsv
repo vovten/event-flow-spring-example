@@ -1,0 +1,6 @@
+# FAIL triage for run 2026-12-12_00-24_full-run-publish-failure
+# Format: ID <TAB> DEFECT|HARNESS|SCENARIO <TAB> reference <TAB> note
+# Both FAILs below were harness oracle drift, not product defects; the oracles
+# were rewritten and stage-f re-run (see REPORT.md, "Oracle fixes").
+OBS-01	HARNESS	harness/run_stage_f.py (NB-1)	oracle grepped only "accepted on delivery attempt"/"handled on PROCESSING attempt"; with AckWriteBatcher enabled (maxBatchSize=100) ack logs "acceptance queued for batched persistence"/"success queued for batched persistence" instead. Matched transition kinds against both wordings; re-run PASS [NEW, ACCEPTED, HANDLED, RETRY, FAILED] 5/5
+STO-10	HARNESS	harness/run_stage_f.py (NB-2)	oracle read event_store_rtd09_*.error_details with unordered "limit 1" and hit a stale table from a previous run; the reason is PAYLOAD_UNREADABLE in event_retry_rtd09_*.reason. Now resolves the run's own tables from the instance log and joins store+retry on event_id; re-run PASS status=D reason=PAYLOAD_UNREADABLE state=DEAD
