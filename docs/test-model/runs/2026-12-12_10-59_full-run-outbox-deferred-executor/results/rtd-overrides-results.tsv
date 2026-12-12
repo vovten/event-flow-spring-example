@@ -1,0 +1,6 @@
+RT-D-05	PASS	state=H|1 calls=4
+RT-D-06	PASS	state=D|0 calls=1 row='1|DEAD|HANDLER_FAILED|'
+RT-D-07	PASS	state=D|2 calls=3 row='3|DEAD|HANDLER_FAILED|default'
+RT-D-08	PASS	failed_state=F|0 row='1|PENDING|HANDLER_FAILED|default'
+RT-D-11	PASS	first=D|0 retry_http=200 second=D|0 row='2|DEAD|PAYLOAD_UNREADABLE|default'
+RT-D-17	PASS	before=F|0 row='1|PENDING|HANDLER_FAILED|default' after=H|3 calls=3

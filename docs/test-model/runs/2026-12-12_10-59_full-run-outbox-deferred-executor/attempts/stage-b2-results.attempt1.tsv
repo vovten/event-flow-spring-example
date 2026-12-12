@@ -1,0 +1,7 @@
+LIF-07	PASS	unknown_logged=True new_errors=0
+LIF-13	PASS	deleted(H/U/D40)=True kept_statuses=['D', 'F'] (D10d + F2h preserved)
+LIF-14	FAIL	event_deleted=True retry_rows_deleted=False
+RT-D-10	PASS	http=200 msg=True reset='N|4' final=A|8 dup_skip=True (full cycle: run_rtd10_idemoff.py)
+RT-D-12	PASS	row='PROCESSING|11|DEAD|CAP_EXCEEDED' status=D
+RT-DEL-04	PASS	row='PROCESSING|2|IN_PROGRESS|PROCESSING_TIMEOUT' status_during=A (slow 15s, ack-timeout=3s)
+RT-DEL-08	PASS	defer_log=True rows_left=0 status=H

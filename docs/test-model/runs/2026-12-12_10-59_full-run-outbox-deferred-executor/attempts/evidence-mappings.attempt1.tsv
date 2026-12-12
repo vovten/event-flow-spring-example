@@ -1,0 +1,13 @@
+RT-L-15	PASS	no early SuccessAck before the final invocation; local retries publish no FailureAck (LIF-02 evidence)
+RT-L-16	PASS	partial-failure fixture: healthy handler counter=1 while the failing one retried (CORE-05 evidence)
+RT-D-15	PASS	failures=2 durable -> retry_count=2, not 3 (delivery attempts do not touch it) (RT-D-01 evidence)
+RT-D-16	FAIL	derivation rejected: failed ['LIF-14']
+RT-DEL-07	PASS	delivery cap -> DEAD/CAP_EXCEEDED (max-retries=1, row attempt 2) (RT-DEL-03 evidence)
+LIF-03	PASS	all-failure handlers re-executed (multiA+multiB both succeed after retry) (CORE-04 evidence)
+STO-01	PASS	full PostgreSQL lifecycle to HANDLED on the durable profile (RT-D-01 evidence)
+CFG-14	PASS	health UP and <5s responses on every launched profile (CORE-19 + STO-13 evidence)
+API-20	PASS	broker down -> event UNDEFINED, 0 DELIVERY rows (RT-DEL-02 evidence)
+APP-18	PASS	manualRetry endpoints: 409 on default, 200 + re-dispatch on durable (RT-D-13 + RT-D-10 evidence)
+CORE-18	PASS	H2 profile lifecycle equivalent: HANDLED, 0 SQL errors (STO-04 evidence)
+API-21	N/A	publisher-side queue capacity is rejected by design; the shared capacity is dispatcher-owned (ChannelConfiguration validation)
+APP-02	N/A	the manual EventFlowConfig is disabled by design; auto-configuration is the supported mode (class commented out)
