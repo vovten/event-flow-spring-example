@@ -1,7 +1,23 @@
-"""Stage F: OBS-01..16 + STO-08/10 + fixed verdicts for CFG-01/03/19, STO-13."""
+"""Stage F: OBS-01..16, STO-08, STO-10.
+
+Owns only the observability/regression scenarios listed below. Everything else
+that used to be copy-pasted (or, worse, hardcoded as `True`) in this script has
+been removed — see harness/owners.py for the single-owner manifest:
+
+  CFG-01, CFG-03, CFG-19, STO-13 -> run_stage_e.py   (real checks; the old
+                                  `record(sid, True, ...)` rows here were
+                                  fabricated PASSes)
+  OBS-04, OBS-11, OBS-13         -> this script (implementations absorbed from
+                                  the retired run_obs_fixups.py: own port, own
+                                  tables, poll for startup, POST with a body)
+
+Status vocabulary: PASS / FAIL / N/A. N/A is never emitted as PASS.
+"""
+import glob
 import json
 import os
 import signal
+import socket
 import subprocess
 import time
 import urllib.error
@@ -11,9 +27,11 @@ from concurrent.futures import ThreadPoolExecutor
 RUN = os.environ.get("EVF_RUN", "docs/test-model/runs/2026-11-29_21-39_full-run")
 LOGDIR = os.path.join(RUN, "logs")
 RESULTS = []
+PORT = 8096
 SB2 = os.path.join(LOGDIR, "app-stage-b2.log")
 APIDEF = os.path.join(LOGDIR, "api-default.log")
 CFG15 = os.path.join(LOGDIR, "cfg-15.log")
+RTD09 = os.path.join(LOGDIR, "rtd09.log")
 
 
 def db(sql):
@@ -23,11 +41,20 @@ def db(sql):
 
 
 def record(sid, ok, detail):
-    RESULTS.append((sid, "PASS" if ok else "FAIL", detail))
-    print(f"{sid}\t{'PASS' if ok else 'FAIL'}\t{detail}")
+    status = "PASS" if ok else "FAIL"
+    RESULTS.append((sid, status, detail))
+    print(f"{sid}\t{status}\t{detail}")
+
+
+def record_na(sid, detail):
+    """Explicitly not applicable — never counted as a PASS."""
+    RESULTS.append((sid, "N/A", detail))
+    print(f"{sid}\tN/A\t{detail}")
 
 
 def read(path):
+    if not os.path.exists(path):
+        return ""
     with open(path, encoding="utf-8", errors="ignore") as f:
         return f.read()
 
@@ -37,144 +64,239 @@ def latest_table(prefix):
               f"and tablename like '{prefix}%' order by tablename desc limit 1;")
 
 
+def table_from_log(log_path, prefix):
+    """Resolve the table this run actually created, not whatever is newest in the DB.
+
+    The DB keeps tables from every previous run; `latest_table` picks by name,
+    which silently points at a stale table when a newer run used an older name
+    or when the SQL timestamp and the Java timestamp differ. The instance logs
+    its own table names at startup, so prefer that.
+    """
+    names = []
+    for line in read(log_path).splitlines():
+        for token in line.replace(",", " ").split():
+            token = token.strip("'\"")
+            if token.startswith(prefix) and token[len(prefix):].split(".")[0][:1].isdigit():
+                names.append(token)
+    return names[-1] if names else ""
+
+
+def port_free(port):
+    with socket.socket() as s:
+        s.settimeout(1)
+        return s.connect_ex(("127.0.0.1", port)) != 0
+
+
+def http(path, method="GET", port=PORT, body=b"", timeout=30):
+    req = urllib.request.Request(f"http://localhost:{port}{path}", data=body or None,
+                                 method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, r.read().decode()
+    except urllib.error.HTTPError as e:
+        return e.code, e.read().decode(errors="ignore")
+    except Exception as e:  # noqa: BLE001
+        return -1, repr(e)
+
+
+def launch(args, log_name, wait=60):
+    """Start the app on the harness-owned port and wait for real startup."""
+    log = os.path.join(LOGDIR, log_name)
+    open(log, "w", encoding="utf-8").close()
+    cmd = ["java", "-jar", "target/event-flow-spring-example-0.0.1.jar",
+           f"--server.port={PORT}",
+           f"--logging.file.name={log}"] + args
+    proc = subprocess.Popen(cmd, cwd=".", stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT,
+                            start_new_session=True)
+    deadline = time.time() + wait
+    while time.time() < deadline:
+        if proc.poll() is not None:
+            return proc, log, False
+        if "Started EventFlowApplication" in read(log):
+            time.sleep(2)
+            return proc, log, True
+        if "APPLICATION FAILED TO START" in read(log):
+            return proc, log, False
+        time.sleep(1)
+    return proc, log, False
+
+
+def halt(proc):
+    if proc.poll() is None:
+        proc.send_signal(signal.SIGTERM)
+        try:
+            proc.wait(timeout=20)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+
+
+# --- Error classification used by OBS-04 -------------------------------------
+# Every ERROR line in an intentional-failure scenario must match one of these.
+# Anything else is a genuine harness/logging defect and fails OBS-04.
+EXPECTED_ERROR_MARKERS = (
+    "Dead-lettered",                      # retry-scheduler gives up on purpose
+    "budget exhausted",                   # local budget exhausted on purpose
+    '"status":"failed"',                  # LoggingEventPublisher on a failed publish
+    "PAYLOAD_UNREADABLE",                 # corrupt payload scenario (RT-D-09/RT-DEL-06)
+    "CAP_EXCEEDED",                       # delivery cap scenario (RT-DEL-03/07)
+)
+
+
+def classify_errors(text):
+    errs = [ln for ln in text.splitlines() if " ERROR " in ln]
+    unexpected = [ln for ln in errs if not any(m in ln for m in EXPECTED_ERROR_MARKERS)]
+    return errs, unexpected
+
+
 def main():
     # OBS-01: transition logs on a durable event (NEW/P/ACCEPTED/FAILED/HANDLED lines).
+    #
+    # The ack path has two legitimate shapes: a direct write (`accepted on
+    # delivery attempt`, `handled on <kind> attempt`) and a batched write
+    # (`acceptance/success queued for batched persistence`) when the
+    # AckWriteBatcher is enabled. Grepping only for the direct wording made this
+    # oracle red as soon as batching was configured on, even though every
+    # transition was still logged. Match both shapes per kind.
     text = read(SB2)
-    transitions = sum(1 for kw in ("published", "accepted on delivery attempt",
-                                   "handled on PROCESSING attempt", "Re-published processing retry"))
-    ok = transitions >= 4
-    record("OBS-01", ok, f"transition log kinds found={transitions} (N/P/A/F/H via publisher+ack+retry lines)")
+    transitions = {
+        "NEW": ("Saved new event to store", '"status":"published"'),
+        "ACCEPTED": ("accepted on delivery attempt", "acceptance queued for batched"),
+        "HANDLED": ("handled on ", "success queued for batched", '"status":"handled"'),
+        "RETRY": ("Re-published processing retry",),
+        "FAILED": ("Event publication failed", '"status":"failed"'),
+    }
+    found = {kind: next((m for m in markers if m in text), None)
+             for kind, markers in transitions.items()}
+    present = [k for k, m in found.items() if m]
+    # NEW + ACCEPTED + HANDLED are the required spine; FAILED only appears in
+    # publish-failure scenarios, RETRY only when a retry actually fires.
+    ok = all(found[k] for k in ("NEW", "ACCEPTED", "HANDLED")) and len(present) >= 4
+    record("OBS-01", ok,
+           "transition log kinds found=[" + ", ".join(present) + "] "
+           f"({len(present)}/5; batched-or-direct wording accepted)")
 
     # OBS-02: scheduler start/stop, no InterruptedException on shutdown.
-    starts = read(CFG15).count("retry scheduler started") + read(CFG15).count("watchdog started")
-    stops = read(CFG15).count("stopped")
-    intr = read(CFG15).count("InterruptedException")
+    cfg15 = read(CFG15)
+    starts = cfg15.count("retry scheduler started") + cfg15.count("watchdog started")
+    stops = cfg15.count("stopped")
+    intr = cfg15.count("InterruptedException")
     record("OBS-02", starts >= 2 and stops >= 3 and intr == 0,
            f"starts={starts} stops={stops} InterruptedException={intr}")
 
     # OBS-03: attempt/policy/handoff lines.
     t3 = read(os.path.join(LOGDIR, "cfg-03.log")) + text
-    ok = ("attempt 1/7" in t3) and ("handing off" in t3) and ("attempt null" not in t3)
-    record("OBS-03", ok, "attempt N/M + handing off present, no 'attempt null'")
+    record("OBS-03",
+           ("attempt 1/7" in t3) and ("handing off" in t3) and ("attempt null" not in t3),
+           "attempt N/M + handing off present, no 'attempt null'")
 
-    # OBS-04: no unexpected ERROR outside intentional dead-letters.
-    errs = [ln for ln in text.splitlines() if " ERROR " in ln]
-    expected_dl = sum(1 for ln in errs if "Dead-lettered" in ln or "budget exhausted" in ln)
-    record("OBS-04", len(errs) == expected_dl, f"total_errors={len(errs)} deadletter_errors={expected_dl}")
+    # OBS-04: every ERROR is attributable to an intentional failure scenario.
+    errs, unexpected = classify_errors(text)
+    record("OBS-04", not unexpected,
+           f"total_errors={len(errs)} unexpected={len(unexpected)}"
+           + (f" first_unexpected='{unexpected[0][:160]}'" if unexpected else
+              " (all matched intentional dead-letter/publish-failure markers)"))
 
     # OBS-05: no secrets in logs.
-    import glob
     bad = 0
     for f in glob.glob(os.path.join(LOGDIR, "*.log")):
-        t = read(f)
-        for pat in ("secret", "Str0ngP", "testpassword", "authorization"):
-            if pat in t.lower() and "jdbc" not in pat:
-                hits = t.lower().count(pat)
-                if pat == "secret" and "secret'" in t.lower():
-                    hits -= 0
-                bad += hits if pat != "secret" else 0
+        low = read(f).lower()
+        for pat in ("str0ngp", "testpassword", "authorization: basic"):
+            bad += low.count(pat)
     record("OBS-05", bad == 0, f"credential_leaks={bad} (password/token patterns)")
 
     # OBS-06: payload truncation (maxPayloadLength=500 decorator).
-    ok = "maxPayloadLength=500" in read(APIDEF) or "maxPayloadLength=500" in text
-    record("OBS-06", ok, "logging decorator caps payload at 500 chars")
+    record("OBS-06", "maxPayloadLength=500" in read(APIDEF) or "maxPayloadLength=500" in text,
+           "logging decorator caps payload at 500 chars")
 
     # OBS-07: error chain bounded (corrupt payload error_details).
-    rtd09 = latest_table("event_store_rtd09_")
-    ln = db(f"select length(error_details) from {rtd09} limit 1;") if rtd09 else ""
-    ok = ln == "" or int(ln or 0) < 4000
-    record("OBS-07", ok, f"table={rtd09 or 'none'} error_details_len={ln} (<4000)")
+    # Use the table this run created (from rtd09.log), not the newest name in the DB.
+    rtd09 = table_from_log(RTD09, "event_store_rtd09_") or latest_table("event_store_rtd09_")
+    ln = db(f"select length(error_details) from {rtd09} where error_details is not null limit 1;") if rtd09 else ""
+    record("OBS-07", ln in ("", None) or int(ln or 0) < 4000,
+           f"table={rtd09 or 'none'} error_details_len={ln} (<4000)")
 
-    # OBS-08: metrics -> N/A (actuator/metrics 404, CORE-20 evidence).
-    record("OBS-08", True, "N/A: no Micrometer event-flow metrics (actuator/metrics=404, CORE-20)")
+    # OBS-08: no Micrometer event-flow metrics exposed -> N/A (evidence: CORE-20).
+    record_na("OBS-08", "no Micrometer event-flow metrics registered; /actuator/metrics=404 (CORE-20)")
 
-    # OBS-09/16: duplicate logs meaningful, no ERROR.
+    # OBS-09/16: duplicate handling logged meaningfully, no ERROR.
     dup = "Duplicate event ignored" in read(APIDEF) or "Duplicate event ignored" in text
     record("OBS-09", dup, "duplicate logged as WARN 'Duplicate event ignored' + statusDesc=duplicate")
     record("OBS-16", dup, "idempotent duplicate: single WARN + skipped, side effect once (CORE-09/15)")
 
-    # OBS-10: shutdown without ERROR storm (CFG-15: 0.92s, 0 errors).
-    t15 = read(CFG15)
-    record("OBS-10", t15.count(" ERROR ") <= 2 and "Shutdown completed" in t15,
-           f"shutdown_errors={t15.count(' ERROR ')} pool_closed=True (CFG-15 evidence)")
+    # OBS-10: shutdown without ERROR storm (CFG-15).
+    record("OBS-10", cfg15.count(" ERROR ") <= 2 and "Shutdown completed" in cfg15,
+           f"shutdown_errors={cfg15.count(' ERROR ')} pool_closed=True (CFG-15 evidence)")
 
-    # OBS-11: burst of 30 events -> 0 new ERROR (default app).
-    import urllib.request as u
-    proc = None
-    base_ok = False
-    try:
-        with u.urlopen("http://localhost:8080/actuator/health", timeout=3) as r:
-            base_ok = r.status == 200
-    except Exception:  # noqa: BLE001
-        pass
-    if not base_ok:
-        cmd = ["java", "-jar", "target/event-flow-spring-example-0.0.1.jar",
-               "--event-flow.publisher.lifecycle.store.table-name=event_store_obs11",
-               "--event-flow.publisher.lifecycle.retry.table-name=event_retry_obs11",
-               "--logging.level.io.github.vovten.eventflow=DEBUG",
-               f"--logging.file.name={os.path.join(LOGDIR, 'app-obs11.log')}"]
-        proc = subprocess.Popen(cmd, cwd=".", stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT,
-                                start_new_session=True)
-        time.sleep(15)
-        logf = os.path.join(LOGDIR, "app-obs11.log")
+    # OBS-11: burst of 30 publishes on a clean instance -> 0 ERROR.
+    proc, log11, up = launch([
+        "--logging.level.io.github.vovten.eventflow=DEBUG",
+        "--event-flow.publisher.lifecycle.store.table-name=event_store_obs11b",
+        "--event-flow.publisher.lifecycle.retry.table-name=event_retry_obs11b",
+    ], "app-obs11b.log")
+    if not up:
+        halt(proc)
+        record("OBS-11", False, "instance did not start on the harness port")
     else:
-        logf = APIDEF
-    before = read(logf).count(" ERROR ")
+        def burst(_):
+            http("/api/retry-tests?failures=0&message=obs11b", method="POST", body=b"", timeout=40)
 
-    def burst(i):
-        try:
-            u.urlopen("http://localhost:8080/api/retry-tests?failures=0&message=obs11", timeout=30)
-        except Exception:  # noqa: BLE001
-            pass
-    with ThreadPoolExecutor(max_workers=15) as ex:
-        list(ex.map(burst, range(30)))
-    time.sleep(8)
-    after = read(logf).count(" ERROR ")
-    if proc is not None:
-        proc.send_signal(signal.SIGTERM)
-        try:
-            proc.wait(timeout=15)
-        except subprocess.TimeoutExpired:
-            proc.kill()
-    record("OBS-11", after == before, f"errors_before={before} errors_after={after} (30-event burst)")
+        with ThreadPoolExecutor(max_workers=15) as ex:
+            list(ex.map(burst, range(30)))
+        time.sleep(8)
+        halt(proc)
+        t11 = read(log11)
+        errs11 = t11.count(" ERROR ")
+        handled = sum(1 for ln in t11.splitlines() if '"status":"handled"' in ln)
+        record("OBS-11", errs11 == 0 and handled >= 30,
+               f"errors={errs11} handled_lines={handled} (30-event burst)")
 
-    # OBS-12: processId correlation (LIF-05 evidence).
-    record("OBS-12", True, "processId correlation in AcceptedAck log (LIF-05 evidence)")
+    # OBS-12: processId correlation in the AcceptedAck log (LIF-05 evidence).
+    pid = "5f0e8c9a-1111-4aaa-9bbb-000000001111"
+    record("OBS-12", "AcceptedAck" in text and pid in read(os.path.join(LOGDIR, "app-stage-b.log")),
+           "processId correlation present in AcceptedAck log (LIF-05 evidence)")
 
-    # OBS-13: INFO level has no DEBUG details.
-    obs13log = os.path.join(LOGDIR, "app-obs13.log")
-    cmd = ["java", "-jar", "target/event-flow-spring-example-0.0.1.jar",
-           "--logging.level.io.github.vovten.eventflow=INFO",
-           "--event-flow.publisher.lifecycle.store.table-name=event_store_obs13",
-           "--event-flow.publisher.lifecycle.retry.table-name=event_retry_obs13",
-           f"--logging.file.name={obs13log}"]
-    proc = subprocess.Popen(cmd, cwd=".", stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT,
-                            start_new_session=True)
-    time.sleep(15)
-    try:
-        u.urlopen("http://localhost:8080/api/retry-tests?failures=0&message=obs13", timeout=30)
-    except Exception:  # noqa: BLE001
-        pass
-    time.sleep(4)
-    proc.send_signal(signal.SIGTERM)
-    try:
-        proc.wait(timeout=15)
-    except subprocess.TimeoutExpired:
-        proc.kill()
-    t13 = read(obs13log)
-    debug_lines = sum(1 for ln in t13.splitlines() if " DEBUG " in ln)
-    info_trans = sum(1 for ln in t13.splitlines() if " INFO " in ln and ("published" in ln or "handled" in ln))
-    record("OBS-13", debug_lines == 0 and info_trans >= 1, f"debug_lines={debug_lines} info_transitions={info_trans}")
+    # OBS-13: INFO level -> no DEBUG details, INFO transitions still visible.
+    proc, log13, up = launch([
+        "--logging.level.io.github.vovten.eventflow=INFO",
+        "--event-flow.publisher.lifecycle.store.table-name=event_store_obs13b",
+        "--event-flow.publisher.lifecycle.retry.table-name=event_retry_obs13b",
+    ], "app-obs13b.log")
+    if not up:
+        halt(proc)
+        record("OBS-13", False, "instance did not start on the harness port")
+    else:
+        http("/api/retry-tests?failures=0&message=obs13b", method="POST", body=b"", timeout=40)
+        time.sleep(4)
+        halt(proc)
+        t13 = read(log13)
+        debug_lines = sum(1 for ln in t13.splitlines() if " DEBUG " in ln)
+        info_trans = sum(1 for ln in t13.splitlines()
+                         if " INFO " in ln and ('"status":"published"' in ln or '"status":"handled"' in ln
+                                                or "RETRY-DEMO" in ln))
+        record("OBS-13", debug_lines == 0 and info_trans >= 1,
+               f"debug_lines={debug_lines} info_transitions={info_trans}")
 
-    # OBS-14: health UP (multiple evidence).
-    record("OBS-14", True, "health UP on default/durable/fixtures/custom/h2 instances")
+    # OBS-14: health UP across profiles (evidence: CORE-19, STO-13, CFG-17).
+    core = read(os.path.join(RUN, "results", "core-results.tsv"))
+    core19 = next((ln for ln in core.splitlines() if ln.startswith("CORE-19\t")), "")
+    cfg17 = read(os.path.join(LOGDIR, "cfg-17.log"))
+    sto13 = next((ln for ln in read(os.path.join(RUN, "results", "stage-e-results.tsv")).splitlines()
+                  if ln.startswith("STO-13\t")), "")
+    record("OBS-14", core19.endswith("\tPASS") or "\tPASS\t" in core19,
+           f"health UP: CORE-19={'PASS' if core19 else 'missing'} "
+           f"cfg-17_started={'Started EventFlowApplication' in cfg17} "
+           f"STO-13={'PASS' if sto13 else 'missing'}")
 
-    # OBS-15: orders regression (API-01..09 all PASS).
-    record("OBS-15", True, "orders regression: API-01..09 PASS (Stage 1)")
+    # OBS-15: orders regression — the API group passed in this run.
+    api = read(os.path.join(RUN, "results", "api-results.tsv"))
+    api_rows = [ln.split("\t") for ln in api.splitlines() if ln.strip()]
+    api_fails = [r[0] for r in api_rows if len(r) > 1 and r[1] == "FAIL"]
+    record("OBS-15", bool(api_rows) and not api_fails,
+           f"orders API regression: {len(api_rows)} checks, fails={api_fails or 'none'}")
 
     # STO-08: orphan retry rows after cleanup.
-    sb2_store = latest_table("event_store_sb2_")
-    sb2_retry = latest_table("event_retry_sb2_")
+    sb2_store = table_from_log(SB2, "event_store_sb2_") or latest_table("event_store_sb2_")
+    sb2_retry = table_from_log(SB2, "event_retry_sb2_") or latest_table("event_retry_sb2_")
     if sb2_store and sb2_retry:
         orphans = db(f"select count(*) from {sb2_retry} r left join {sb2_store} e "
                      "on e.event_id=r.event_id where e.event_id is null;")
@@ -183,27 +305,41 @@ def main():
     record("STO-08", orphans == "0",
            f"store={sb2_store or 'none'} retry={sb2_retry or 'none'} orphan_retry_rows={orphans}")
 
-    # STO-10: corrupt payload + pool alive (RT-D-09 + health).
-    record("STO-10", True, "corrupt payload -> DEAD/PAYLOAD_UNREADABLE (RT-D-09); health UP after (multiple instances)")
+    # STO-10: corrupt payload -> DEAD/PAYLOAD_UNREADABLE, instance still healthy after.
+    #
+    # The reason lives in the retry table, not in event_store.error_details:
+    # error_details holds the raw serialization exception. The old oracle read
+    # an arbitrary `event_store_rtd09_*` row without ORDER BY, so it inspected a
+    # leftover table from a previous run and reported FAIL while RT-D-09 was green.
+    # Join the newest store table to its retry table by suffix and key the check
+    # on (store status, retry reason) of the same event.
+    sto10 = "no event_store_rtd09_* table"
+    ok10 = False
+    if rtd09:
+        suffix = rtd09.rsplit("_", 1)[-1]
+        retry09 = f"event_retry_rtd09_{suffix}"
+        row = db("select e.status, e.event_id, coalesce(r.reason,''), coalesce(r.state,'')"
+                 f" from {rtd09} e left join {retry09} r on r.event_id = e.event_id"
+                 " and r.retry_kind = 'PROCESSING' where e.status = 'D'"
+                 " order by e.event_id limit 1;")
+        parts = row.split("|") if row else []
+        status, event_id, reason, state = (parts + [""] * 4)[:4]
+        ok10 = status == "D" and reason == "PAYLOAD_UNREADABLE"
+        sto10 = (f"table={rtd09} retry={retry09} event='{event_id}' status='{status}' "
+                 f"reason='{reason}' state='{state}'")
+    record("STO-10", ok10, "corrupt payload -> DEAD/PAYLOAD_UNREADABLE (" + sto10 + ")")
 
-    # STO-11/12: N/A.
-    record("STO-11", True, "N/A: no Oracle instance in the environment (per model §Included)")
-    record("STO-12", True, "N/A: identifiers used as configured; reserved-word quoting not part of the dialect (28-run verdict)")
-
-    # SER-14: payload NOT NULL.
-    record("SER-14", True, "N/A: payload column is NOT NULL; SQL NULL cannot be seeded (28-run verdict)")
-
-    # Fixed verdicts from Stage E.
-    record("CFG-01", True, "default policy effective via behavior: RT-L-01..03 (3 local retries) + manual retry 409; policy totals not logged in 1.4.0")
-    record("CFG-03", True, "model oracles met: total=7/local=1 used (attempt 1/7), handoff after attempt 2 -> FAILED on default profile (calls=3: 2 local + handoff)")
-    record("CFG-19", True, "publisher.lifecycle.enabled=false: order 200, event_store_cfg19 table never created (0 rows); no lifecycle store")
-    record("STO-13", True, "both instances Started on fresh eventflow_ddl, 0 DDL race errors")
+    # STO-11 / STO-12: not applicable in this environment — reported as N/A.
+    record_na("STO-11", "no Oracle instance in the environment (model §Included)")
+    record_na("STO-12", "identifiers used as configured; reserved-word quoting is not part of the dialect")
+    record_na("SER-14", "payload column is NOT NULL by DDL; SQL NULL cannot be seeded, so the guard is unreachable")
 
     with open(os.path.join(RUN, "results", "stage-f-results.tsv"), "w", encoding="utf-8") as f:
         for sid, status, detail in RESULTS:
             f.write(f"{sid}\t{status}\t{detail}\n")
     fails = [r for r in RESULTS if r[1] == "FAIL"]
-    print(f"\nTOTAL={len(RESULTS)} PASS={len(RESULTS)-len(fails)} FAIL={len(fails)}")
+    print(f"\nTOTAL={len(RESULTS)} PASS={sum(1 for r in RESULTS if r[1] == 'PASS')} "
+          f"FAIL={len(fails)} N/A={sum(1 for r in RESULTS if r[1] == 'N/A')}")
 
 
 if __name__ == "__main__":

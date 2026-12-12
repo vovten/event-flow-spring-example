@@ -46,12 +46,35 @@ to `$EVF_RUN/logs/`.
 | Fixtures core / publication / envelope / keys | `run_core.py`, `run_publication2.py`, `run_env_ser_key.py` |
 | Kafka | `run_kafka.py`, `run_kafka2.py`, `run_kafka_earliest.py`, `run_kaf11_rtl17.py` |
 | Serialization + store | `run_ser_sto_2.py`, `run_dialects.py`, `run_final_checks.py` |
-| Config fail-fast | `run_cfg_failfast.py`, `run_cfg_fixups.py` |
+| Config fail-fast | `run_cfg_failfast.py` |
 | Manual retry flag bridge | `run_manual_retry_bridge.py` |
 | Transactional outbox | `run_outbox.py` |
 | Dispatcher backpressure | `run_dispatcher_backpressure.py` |
 | Kafka backpressure | `run_kafka_backpressure.py` |
-| Full stages (2026-11-29 run) | `run_stage_a.py`, `run_stage_b.py`, `run_stage_b2.py`, `run_stage_cd.py`, `run_stage_e.py`, `run_stage_f.py`, `run_obs_fixups.py` |
+| Full stages (2026-11-29 run) | `run_stage_a.py`, `run_stage_b.py`, `run_stage_b2.py`, `run_stage_cd.py`, `run_stage_e.py`, `run_stage_f.py` |
+| Run tooling | `owners.py` (single-owner manifest), `validate_results.py`, `run_evidence_map.py` |
+
+Retired: `run_obs_fixups.py` (folded into `run_stage_f.py`) and
+`run_cfg_fixups.py` (folded into `run_stage_e.py`). Their bodies had been
+duplicating or fabricating verdicts for IDs already owned elsewhere; copies now
+live under `harness/.retired/` and `owners.RETIRED` fails the static check if
+they reappear next to the live scripts.
+
+## Verdict rules
+
+`validate_results.py --run <run-dir>` enforces four rules:
+
+1. one emitting script per scenario ID (`owners.emit_map()`, derived from a
+   static scan — a hand-maintained map rots);
+2. no duplicate verdict rows for one ID across `results/*.tsv`;
+3. every FAIL carries a row in `results/FAIL-TRIAGE.tsv`
+   (`DEFECT | HARNESS | SCENARIO`), so "red" is never silently carried into a
+   report: `DEFECT` is a real product bug, `HARNESS`/`SCENARIO` means the
+   verdict itself is wrong and must be fixed and re-run;
+4. `*.support.tsv` files are corroboration, not verdicts — excluded from the
+   pass count and coverage, but a supporting row that *disagrees* with the
+   owning verdict is reported.
+
 
 ## Port map (defaults inside the scripts)
 
@@ -100,3 +123,25 @@ to `$EVF_RUN/logs/`.
 - The External event listener is reached through Kafka; after a restarted
   instance a consumer-group rebalance can delay consumption by ~30 s, so waits
   for `ExternalOrderCreatedEvent` log lines need a ≥60 s window.
+
+## Known harness lessons (2026-12-12 run)
+
+- **Oracles must accept every legitimate log shape.** `OBS-01` grepped for
+  `accepted on delivery attempt` / `handled on PROCESSING attempt`; with the
+  `AckWriteBatcher` enabled the ack path logs `acceptance queued for batched`
+  / `success queued for batched` instead, so the oracle went red while every
+  transition was logged. Match the transition *kind* against a set of accepted
+  wordings, not one phrase.
+- **Resolve the run's own tables from its logs.** `STO-10` read
+  `event_store_rtd09_* limit 1` without `ORDER BY` and inspected a leftover
+  table from an earlier run, reporting FAIL while RT-D-09 was green. The DB
+  keeps tables from every run, so `table_from_log(<stage>.log, prefix)` (the
+  instance logs `Creating JdbcEventStore: table=...`) is the only safe source.
+- **The retry reason lives in the retry table, not in `event_store`.**
+  `event_store.error_details` holds the raw exception
+  (`EventSerializationException: Error converting json to object`);
+  `event_retry_*.reason` holds `PAYLOAD_UNREADABLE`. Join on `event_id` before
+  asserting on the reason.
+- **A corroborating run is not a verdict.** `run_rtd10_idemoff.py` repeats
+  RT-D-10 with idempotency off; it now writes `rtd10-idemoff.support.tsv` so
+  the ID keeps a single owner (`run_stage_b2.py`).

@@ -1,3 +1,14 @@
+"""Delivery-retry scenarios: RT-DEL-02 (PERSISTED is not retried) + RT-DEL-03 (delivery cap).
+
+Not owned here (single-owner rule, see harness/owners.py):
+  RT-DEL-01A/01B + RT-DEL-11 -> run_rtdel01_fixture.py
+
+The old RT-DEL-01 phases in this script drove the real broker with
+`retry-delay=500ms` + `max-retries=2`, so the attempts advanced to 3 and one
+event dead-lettered while the oracle expected `DELIVERY|PENDING|PUBLISH_FAILED|1|2`.
+That was a false failure caused by a non-conforming harness, not a defect:
+the model procedure prescribes the queue-full fixture with a long retry delay.
+"""
 import json
 import os
 import signal
@@ -65,51 +76,6 @@ def record(sid, ok, detail):
 
 
 def main():
-    # RT-DEL-01
-    t1 = f"event_store_rdel1_{TS}"
-    r1 = f"event_retry_rdel1_{TS}"
-    args_a = ["--event-flow.dispatcher.enabled=false",
-              "--event-flow.publisher.lifecycle.retry.delivery.max-retries=2",
-              "--event-flow.publisher.lifecycle.retry.delivery.retry-delay=500ms",
-              "--event-flow.publisher.lifecycle.retry.interval=1s",
-              "--event-flow.publisher.lifecycle.retry.ack-timeout=3s"]
-    proc, log = start("rdel1-phase-a.log", t1, r1, args_a, yaml="/tmp/evf-dispatcher-off.yaml")
-    try:
-        codes = []
-        for _ in range(3):
-            code, _ = http("POST", "/api/orders/createOrder?scenario=internal",
-                           json.dumps({"customerName": "d", "product": "p", "quantity": 1, "price": 1.0}))
-            codes.append(code)
-        time.sleep(2)
-        st = db(f"select status,count(*) from {t1} group by status order by status;")
-        rows = db(f"select retry_kind,state,reason,attempt,count(*) from {r1} group by 1,2,3,4 order by 1;")
-        okA = codes == [200, 200, 200] and "F|2" in st and "P|1" in st and "DELIVERY|PENDING|PUBLISH_FAILED|1|2" in rows
-        record("RT-DEL-01A", okA, f"http={codes} statuses='{st}' rows='{rows}'")
-        shutdown = stop(proc)
-        record("RT-DEL-11", shutdown < 5.0, f"shutdown_seconds={shutdown:.2f} rows_preserved='{rows}'")
-    finally:
-        stop(proc)
-
-    # Phase B
-    proc, log = start("rdel1-phase-b.log", t1, r1, [
-        "--event-flow.publisher.lifecycle.retry.delivery.max-retries=2",
-        "--event-flow.publisher.lifecycle.retry.interval=1s",
-        "--event-flow.publisher.lifecycle.retry.ack-timeout=5s",
-    ])
-    try:
-        end = time.time() + 90
-        st = rows = ""
-        while time.time() < end:
-            st = db(f"select status,count(*) from {t1} group by status order by status;")
-            rows = db(f"select count(*) from {r1};")
-            if "H|3" in st and rows == "0":
-                break
-            time.sleep(2)
-        ok = "H|3" in st and rows == "0"
-        record("RT-DEL-01B", ok, f"statuses='{st}' retry_rows={rows}")
-    finally:
-        stop(proc)
-
     # RT-DEL-03
     t3 = f"event_store_rdel3_{TS}"
     r3 = f"event_retry_rdel3_{TS}"

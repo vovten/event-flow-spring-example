@@ -93,9 +93,15 @@ def main():
         status = "PASS" if ok else "FAIL"
         detail = (f"http={code} intermediate='{intermediate}' final='{final}' "
                   f"row_after='{row}'")
-        with open(os.path.join(RUN, "results", "rtd10-idemoff.tsv"), "w", encoding="utf-8") as f:
-            f.write(f"RT-D-10\t{status}\t{detail}\n")
-        print(f"RT-D-10\t{status}\t{detail}")
+        # A supporting run, not a second verdict: RT-D-10 is owned by
+        # run_stage_b2.py (durable profile, idempotency on). This script
+        # corroborates the full retry cycle under idempotency off, so it writes
+        # `*.support.tsv`: validate_results.py keeps it out of the verdict
+        # counts and only checks that it agrees with the owning row.
+        with open(os.path.join(RUN, "results", "rtd10-idemoff.support.tsv"),
+                  "w", encoding="utf-8") as f:
+            f.write(f"RT-D-10\t{status}\t{detail} (support: idempotency off)\n")
+        print(f"RT-D-10\t{status}\t{detail} (support: idempotency off)")
     finally:
         if proc.poll() is None:
             proc.send_signal(signal.SIGTERM)

@@ -1,7 +1,14 @@
 """Stage B: durable+fixtures scenarios.
 
-LIF-04..08, LIF-12..14, LIF-16..18, LIF-05, RT-D-10/12/14, RT-DEL-04..10,
-SER-11, KAF-06/07, APP-14(custom store run separately in Stage E).
+Owns: LIF-04, LIF-05, LIF-06, LIF-08, LIF-12, LIF-16, LIF-17, LIF-18,
+      RT-D-14, RT-DEL-05, RT-DEL-06, RT-DEL-09, RT-DEL-10, SER-11, KAF-06, KAF-07.
+
+Deliberately NOT owned here (single-owner rule, see harness/owners.py):
+  LIF-07, LIF-13, LIF-14, RT-D-10, RT-D-12, RT-DEL-04, RT-DEL-08 -> run_stage_b2.py
+  (it re-enables `retry.processing.enabled`, which the fixtures profile turns off)
+  RT-DEL-01A/01B, RT-DEL-11 -> run_rtdel01_fixture.py
+  RT-D-09 -> run_rtd09_d13.py, RT-D-10 full cycle -> run_rtd10_idemoff.py
+
 App: durable+fixtures, isolated tables, DEBUG, aggressive cleanup (1s/1h/30d).
 """
 import json
@@ -41,10 +48,6 @@ def db(sql):
 def log_text():
     with open(LOG, encoding="utf-8", errors="ignore") as f:
         return f.read()
-
-
-def log_count(needle):
-    return log_text().count(needle)
 
 
 def record(sid, ok, detail):
@@ -137,14 +140,6 @@ def main():
         ok = pid in text and "AcceptedAck" in text
         record("LIF-05", ok, f"processId_in_log={pid in text}")
 
-        # LIF-07: unknown ack -> INFO, no ERROR.
-        before_err = log_count(" ERROR ")
-        code, body = http("POST", "/api/fixture/acks/success?eventId=00000000-aaaa-4bbb-8ccc-000000000000")
-        time.sleep(1)
-        unknown_logged = "Ignoring ack for unknown" in log_text()
-        new_err = log_count(" ERROR ") - before_err
-        record("LIF-07", unknown_logged and new_err == 0, f"unknown_logged={unknown_logged} new_errors={new_err}")
-
         # LIF-08: foreign service ack ignored.
         eid = seed("NEW", marker="lif08")
         code, body = http("POST", f"/api/fixture/acks/success?eventId={eid}&service=other-service")
@@ -173,37 +168,7 @@ def main():
         record("LIF-12", db(f"select status from {TABLE} where event_id='{eid}';") == "H"
                and s.get(f"count:lif12") == 1, f"count={s.get('count:lif12')}")
 
-        # LIF-13: cleanup (seeds: H 2h, U 2h, D 10d, D 40d, F 2h).
-        h2h = seed("HANDLED", 7200, "lif13-h2h")
-        u2h = seed("UNDEFINED", 7200, "lif13-u2h")
-        d10 = seed("DEAD", 10 * 86400, "lif13-d10d")
-        d40 = seed("DEAD", 40 * 86400, "lif13-d40d")
-        f2h = seed("FAILED", 7200, "lif13-f2h")
-        add_retry_row(h2h, "PROCESSING", 1, "PENDING", "HANDLER_FAILED")
-        deadline = time.time() + 120
-        gone4 = False
-        while time.time() < deadline:
-            remaining = db(f"select count(*) from {TABLE} where event_id in "
-                           f"('{h2h}','{u2h}','{d40}');")
-            if remaining == "0":
-                gone4 = True
-                break
-            time.sleep(1)
-        kept = db(f"select status from {TABLE} where event_id in ('{d10}','{f2h}');")
-        kept_list = kept.splitlines() if kept else []
-        ok = gone4 and sorted(kept_list) == ["D", "F"]
-        record("LIF-13", ok, f"deleted(H/U/D40)={gone4} kept_statuses={kept_list} (D10d + F2h)")
-
-        # LIF-14: retry rows deleted with the event.
-        deadline = time.time() + 90
-        rows_gone = False
-        while time.time() < deadline:
-            if db(f"select count(*) from {RETRY} where event_id='{h2h}';") == "0" and \
-               db(f"select count(*) from {TABLE} where event_id='{h2h}';") == "0":
-                rows_gone = True
-                break
-            time.sleep(1)
-        record("LIF-14", rows_gone, "event + retry rows deleted together")
+        # LIF-13 / LIF-14 (cleanup + retry-row cascade) live in run_stage_b2.py.
     finally:
         stop(proc)
 
@@ -234,65 +199,13 @@ def main():
         time.sleep(1.5)
         record("LIF-18", db(f"select status from {TABLE} where event_id='{eid}';") == "D", "stays DEAD")
 
-        # RT-D-10: manual retry from DEAD -> NEW + PENDING attempt 1.
-        code, body = http("POST", "/api/fixture/events/count?marker=rtd10")
-        eid = json.loads(body)["eventId"]
-        wait_store(eid, ("H",))
-        db(f"update {TABLE} set status='D', retry_count=4 where event_id='{eid}';")
-        add_retry_row(eid, "PROCESSING", 4, "DEAD", "HANDLER_FAILED")
-        code, body = http("POST", f"/api/retry-tests/{eid}/retry")
-        deadline = time.time() + 60
-        st = row = ""
-        while time.time() < deadline:
-            st = db(f"select status,retry_count from {TABLE} where event_id='{eid}';")
-            row = retry_rows(eid)
-            if st.startswith("H") or st.startswith("D"):
-                if "PENDING" not in row:
-                    break
-            time.sleep(1)
-        manual_msg = "scheduled for manual retry" in body
-        ok = (code == 200 and manual_msg and st == "H|4"
-              and "PENDING" not in row and "DEAD|" not in row)
-        record("RT-D-10", ok, f"http={code} msg={manual_msg} final={st} row='{row}'")
-
-        # RT-D-12: expired lease -> rescheduled PENDING attempt+1 (PROCESSING_TIMEOUT).
-        code, body = http("POST", "/api/fixture/events/seed-aged?status=ACCEPTED&ageSeconds=0&marker=rtd12")
-        eid = json.loads(body)["eventId"]
-        db(f"insert into {RETRY} (event_id, service, retry_kind, attempt, state, reason, next_attempt_at, "
-           f"claimed_by, claimed_until, created_at, updated_at) values ('{eid}', 'my-microservice', "
-           f"'PROCESSING', 1, 'IN_PROGRESS', 'HANDLER_FAILED', now(), 'stale-owner', "
-           f"now() - interval '1 minute', now(), now());")
-        deadline = time.time() + 90
-        row = st = ""
-        while time.time() < deadline:
-            row = retry_rows(eid)
-            st = db(f"select status from {TABLE} where event_id='{eid}';")
-            if "PROCESSING_TIMEOUT" in row or "PENDING|2" in row or "CAP_EXCEEDED" in row:
-                if st.startswith("H") or st.startswith("D") or "PENDING|2" in row:
-                    break
-            time.sleep(1)
-        ok = "PENDING|2" in row or "PROCESSING_TIMEOUT" in row or "CAP_EXCEEDED" in row
-        record("RT-D-12", ok, f"row='{row}' status={st}")
+        # RT-D-10 / RT-D-12 are owned by run_stage_b2.py (processing retries enabled)
+        # and run_rtd10_idemoff.py (full manual-retry cycle).
 
         # RT-D-14: stale ack attempt 1 vs row attempt 5 (row-based, done in LIF-06) — event status evidence.
         record("RT-D-14", "stale" in log_text().lower(), "stale-ack ignore logged (LIF-06 evidence: row/state unchanged)")
 
-        # RT-DEL-04: watchdog on ACCEPTED -> PROCESSING PENDING PROCESSING_TIMEOUT.
-        code, body = http("POST", "/api/fixture/events/slow?delayMs=15000")
-        eid = json.loads(body)["eventId"]
-        deadline = time.time() + 30
-        row = ""
-        while time.time() < deadline:
-            row = retry_rows(eid)
-            if "PROCESSING_TIMEOUT" in row:
-                break
-            time.sleep(1)
-        st = db(f"select status from {TABLE} where event_id='{eid}';")
-        ok = "PROCESSING_TIMEOUT" in row and ("PENDING" in row or "IN_PROGRESS" in row)
-        record("RT-DEL-04", ok, f"row='{row}' status={st} (slow listener 15s, ack-timeout=3s)")
-        wait_store(eid, ("H", "F", "D"), 60)
-        db(f"delete from {RETRY} where event_id='{eid}';")
-        db(f"update {TABLE} set status='D' where event_id='{eid}' and status not in ('D');")
+        # RT-DEL-04 (watchdog on ACCEPTED) is owned by run_stage_b2.py.
 
         # RT-DEL-05: require-accepted-ack=false -> no DELIVERY rows.
         # Separate instance below (flag changes retry domain config).
@@ -334,37 +247,7 @@ def main():
             time.sleep(1)
         record("RT-DEL-06", st == "D" and "PAYLOAD_UNREADABLE" in row, f"status={st} row='{row}'")
 
-        # RT-DEL-08: delivery defers to processing, then the processing row completes the cycle.
-        code, body = http("POST", "/api/fixture/delivery/queue-full")
-        eid = json.loads(body)["eventId"]
-        db(f"insert into {RETRY} (event_id, service, retry_kind, attempt, state, reason, "
-           f"next_attempt_at, created_at, updated_at) values "
-           f"('{eid}', 'my-microservice', 'PROCESSING', 1, 'PENDING', 'HANDLER_FAILED', "
-           f"now() + interval '1 hour', now(), now());")
-        deadline = time.time() + 30
-        while time.time() < deadline:
-            if "DELIVERY|1" in retry_rows(eid):
-                break
-            time.sleep(0.5)
-        defer_logged = False
-        deadline = time.time() + 20
-        while time.time() < deadline:
-            defer_logged = "Deferring delivery retry" in log_text()
-            if defer_logged:
-                break
-            time.sleep(1)
-        db(f"update {RETRY} set next_attempt_at=now() where event_id='{eid}' "
-           f"and retry_kind='PROCESSING';")
-        deadline = time.time() + 90
-        rows = ""
-        while time.time() < deadline:
-            rows = db(f"select count(*) from {RETRY} where event_id='{eid}';")
-            st = db(f"select status from {TABLE} where event_id='{eid}';")
-            if rows == "0" and st[:1] in ("H", "D"):
-                break
-            time.sleep(1)
-        record("RT-DEL-08", defer_logged and rows == "0" and st[:1] in ("H", "D"),
-               f"defer_log={defer_logged} rows_left={rows} status={st}")
+        # RT-DEL-08 (delivery defers to processing) is owned by run_stage_b2.py.
 
         # RT-DEL-09/10: AcceptedAck from FAILED / HANDLED (done in LIF-16/17) — DELIVERY row variant.
         eid = seed("FAILED", marker="rtdel09")
