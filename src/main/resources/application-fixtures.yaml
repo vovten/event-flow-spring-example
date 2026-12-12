@@ -1,4 +1,4 @@
-# Fixture profile used by docs/test-model scenarios 22/23.
+# Fixture profile used by testing/test-model scenarios 22/23.
 # Isolates the lifecycle tables and enables durable delivery retries so the
 # delivery/watchdog fixture endpoints can exercise the real schedulers.
 event-flow:

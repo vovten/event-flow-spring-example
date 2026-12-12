@@ -1,14 +1,14 @@
 # AGENTS.md
 
 Spring Boot 3.2.3 (Java 17+) example application for the **event-flow** library
-(`io.github.vovten:event-flow-*` 1.4.0, resolved from the local Maven repository).
+(`io.github.vovten:event-flow-*` 2.0.0, resolved from the local Maven repository).
 Demonstrates event-driven architecture: event publishing, channels
 (local-queue / Kafka / broadcast), durable delivery and processing retries.
 
 ## Layout
 
 ```
-pom.xml                     Spring Boot 3.2.3, event-flow-core/spring 1.4.0, H2/MySQL/PostgreSQL/MSSQL drivers
+pom.xml                     Spring Boot 3.2.3, event-flow-core/spring 2.0.0, H2/MySQL/PostgreSQL/MSSQL drivers
 src/main/java/.../example/
   web/                      OrderController (REST /api/orders), RetryTestController (/api/retry-tests)
   fixture/                  FixtureController + test events/listeners — active ONLY with the fixtures profile
@@ -23,14 +23,14 @@ src/main/resources/
   application-fixtures.yaml isolated event_store_pub tables, delivery retry for fixtures
   application-h2.yaml       H2 profile (no external DB)
   test-curl.txt             manual curl commands
-docs/
+docs/                       documentation: reviews/ (tracked); defects/, defect-hunt/, archive/ (local, git-ignored)
+testing/                    executable test assets (see testing/README.md):
   test-model/               event-flow verification test model:
     00-plan.md              strategy, phases, criteria
     03-environment.md       build, run, DB/Kafka access, commands
     scenarios/*.md          scenario procedures (RT-L/RT-D/RT-DEL/LIF/KAF/STO/SER/CFG/OBS/API/APP/CORE/PUB/ENV/KEY)
     harness/                REUSABLE run scripts + etc/ (/tmp fixtures)
     runs/<date>_<name>/     run evidence: REPORT.md, results/*.tsv, logs/, sql/
-  defects/, defect-hunt/, fix-reviews/, fix-verification/, reviews/, archive/, defects-search-plan.md   library review and defect-hunt materials
 load/                       k6 load tests: k6/*.js (smoke/step/baseline), scripts/*.sh, config/
 ```
 
@@ -47,22 +47,22 @@ java -jar target/... --spring.profiles.active=h2                        # no ext
 Infrastructure (docker): `my-postgres` (5432, DB eventflow, vova/secret),
 `mysql-db` (3306, testdb, testuser/testpassword), `ms-sql-server` (1433,
 sa/Str0ngP@ssw0rd), `broker` (Kafka 9092, topic test2). Details and commands in
-`docs/test-model/03-environment.md`.
+`testing/test-model/03-environment.md`.
 
 ## How to run the test cases
 
-Scenarios live in `docs/test-model/scenarios/*.md`; the executor is the harness:
+Scenarios live in `testing/test-model/scenarios/*.md`; the executor is the harness:
 
 ```bash
-export EVF_RUN=docs/test-model/runs/<date>_<name>     # directory for a new run
+export EVF_RUN=testing/test-model/runs/<date>_<name>     # directory for a new run
 mkdir -p "$EVF_RUN"/{logs,results,sql}
-cp docs/test-model/harness/etc/evf-*.yaml /tmp/       # /tmp fixtures (see harness/etc/README.md)
-python3 docs/test-model/harness/run_stage_a.py        # then the further stages — see harness/README.md
+cp testing/test-model/harness/etc/evf-*.yaml /tmp/       # /tmp fixtures (see harness/etc/README.md)
+python3 testing/test-model/harness/run_stage_a.py        # then the further stages — see harness/README.md
 ```
 
 Results go to `$EVF_RUN/results/*.tsv`; when the run is complete, fill in
 `REPORT.md` in the run directory (status template: PASS/FAIL/BLOCKED/N-A —
-`docs/test-model/00-plan.md` §8).
+`testing/test-model/00-plan.md` §8).
 
 ## Gotchas that break runs
 
