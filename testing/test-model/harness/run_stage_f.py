@@ -14,6 +14,7 @@ been removed — see harness/owners.py for the single-owner manifest:
 Status vocabulary: PASS / FAIL / N/A. N/A is never emitted as PASS.
 """
 import glob
+import gzip
 import json
 import os
 import re
@@ -60,10 +61,26 @@ def record_na(sid, detail):
 
 
 def read(path):
-    if not os.path.exists(path):
-        return ""
-    with open(path, encoding="utf-8", errors="ignore") as f:
-        return f.read()
+    """Read a log, including logback's rotated siblings.
+
+    A run that crosses midnight makes logback rotate `x.log` into
+    `x.log.<date>.N.gz`; the startup banner (e.g. maxPayloadLength=500) then
+    lives only in the archive. Orphans used to produce false FAILs -- OBS-06
+    on the 2026-12-12 full run read an active file that had already rotated.
+    Archives are appended oldest-name-first so callers that grep for markers
+    see the whole history.
+    """
+    parts = []
+    if os.path.exists(path):
+        with open(path, encoding="utf-8", errors="ignore") as f:
+            parts.append(f.read())
+    for arch in sorted(glob.glob(path + ".[0-9]*.gz")):
+        try:
+            with gzip.open(arch, "rt", encoding="utf-8", errors="ignore") as f:
+                parts.append(f.read())
+        except (OSError, EOFError):
+            continue
+    return "".join(parts)
 
 
 def latest_table(prefix):
