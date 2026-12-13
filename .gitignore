@@ -3,6 +3,8 @@
 
 # Log file
 *.log
+# logback rotation archives (x.log.2026-12-12.0.gz) — same class as *.log
+*.log.*.gz
 
 # IDE
 .idea/
@@ -35,6 +37,7 @@ testing/load-tests/results/
 
 # Console-capture duplicates of log files
 *.log.console
+*.console*
 
 # convenience symlink to the newest run (not part of evidence)
 testing/test-model/runs/latest*

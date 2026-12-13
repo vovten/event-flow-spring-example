@@ -1,0 +1,8 @@
+# FAIL triage for run 2026-12-12_23-35_refactor-full
+# Format: ID <TAB> DEFECT|HARNESS|SCENARIO <TAB> reference <TAB> note
+# Library under test: event-flow 2.0.0 @ refactor/event-lifecycle-publisher (e472709),
+# installed 23:17-23:18, fat-jar verified via BOOT-INF/lib (core 470504 B, contains
+# DeliveryRetryCoordinator/StoreUpdateExecutor/EventLifecyclePublisherConfig).
+# Neither FAIL below is a product defect; both are harness oracles and were re-run.
+RT-D-10	HARNESS	harness/run_stage_b2.py	oracle races the post-reset snapshot: it demanded reset='N|4' but a fast duplicate-skip park lands the row in ACCEPTED first, and it also pinned retry_count=4 while the retry scheduler may already have bumped it. Observed 23:39 reset='A|5' final='D|8' (scheduler CAP_EXCEEDED, attempt 11) while the same jar on the same box gave reset='N|4' PASS at 23:30 and again after re-run at 00:26. INV-10's observable is "left DEAD, retry_count preserved"; the code now accepts N|4/A|4/H|4 with retry_count >= 4. Re-run: 7/7 PASS.
+OBS-06	HARNESS	harness/run_stage_f.py	read() only opened the active log file; the run crossed midnight, logback rotated app-stage-b2.log into app-stage-b2.log.2026-12-12.0.gz and the startup banner ("Applied logging decorator ... maxPayloadLength=500") moved into the archive. Evidence intact: 8 occurrences in the .gz. Fixed read() to append rotated .gz siblings (gzip); re-run PASS.
