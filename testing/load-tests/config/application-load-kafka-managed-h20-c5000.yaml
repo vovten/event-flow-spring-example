@@ -1,0 +1,78 @@
+# Load profile: Kafka + MANAGED lifecycle WITH delivery/processing acknowledgement.
+# This is the primary scenario: publish -> persist (NEW) -> Kafka -> consumer ->
+# AcceptedAck -> handler -> SuccessAck -> HANDLED. Unlike scenario=default
+# (PERSISTED, status stays UNDEFINED), every event must reach HANDLED here.
+#
+# Endpoint used by k6: POST /api/fixture/events/slow-external?delayMs=0
+# (ExternalSlowEvent is MANAGED + ExternalEventChannel). The handler lives in
+# FixtureListeners, which is @Profile("fixtures") -- hence the profile below.
+#
+# Requested sizing: Hikari 20, local-queue capacity 5000.
+event-flow:
+  publisher:
+    logging:
+      enabled: false
+    channels:
+      - name: internal
+        transports:
+          - name: local-queue
+            capacity: 5000
+      - name: external
+        transports:
+          - name: kafka
+            servers: localhost:9092
+            topics: ${EVF_TOPIC:test2}
+            serialization: myJson
+            key: bean:customKafkaKeyResolver
+      - name: broadcast
+        transports:
+          - name: broadcast-kafka
+            servers: localhost:9092
+            topics: ${EVF_TOPIC:test2}
+    lifecycle:
+      # Delivery acknowledgement is what makes HANDLED reachable over Kafka.
+      retry:
+        interval: 60s
+        new-event-timeout: 30m
+        delivery:
+          enabled: true
+          max-retries: 3
+          retry-delay: 2s
+          require-accepted-ack: true
+  dispatcher:
+    logging:
+      enabled: false
+    transports:
+      - name: local-queue
+        capacity: 5000
+      - name: kafka
+        servers: localhost:9092
+        topics: ${EVF_TOPIC:test2}
+        consumer-group: ${EVF_GROUP:event-flow-load-group}
+
+spring:
+  profiles:
+    active: fixtures
+  datasource:
+    hikari:
+      pool-name: LoadKafkaManagedH20
+      maximum-pool-size: 20
+      minimum-idle: 20
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    metrics:
+      enabled: true
+
+server:
+  tomcat:
+    mbeanregistry:
+      enabled: true
+
+logging:
+  level:
+    io.github.vovten: WARN

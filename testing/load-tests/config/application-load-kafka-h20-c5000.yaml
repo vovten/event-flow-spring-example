@@ -1,0 +1,66 @@
+# Load profile: local-queue + Kafka, Hikari 20, queue capacity 5000.
+#
+# Requested by Vladimir (2026-12-13): "Hikari pool 20 local capacity 5000",
+# plus the Kafka path. `scenario=default` (ExternalOrderCreatedEvent) is PERSISTED:
+# a DB insert inside the business TX, then an async Kafka dispatch, so this
+# measures the DB + broker combination rather than pure in-memory throughput.
+#
+# Topic/group are isolated per run via EVF_TOPIC / EVF_GROUP so repeated runs do
+# not read each other's backlog (a leftover backlog destroys the latency
+# numbers -- it is drained before the run measures anything).
+event-flow:
+  publisher:
+    logging:
+      enabled: false
+    channels:
+      - name: internal
+        transports:
+          - name: local-queue
+            capacity: 5000
+      - name: external
+        transports:
+          - name: kafka
+            servers: localhost:9092
+            topics: ${EVF_TOPIC:test2}
+            serialization: myJson
+            key: bean:customKafkaKeyResolver
+      - name: broadcast
+        transports:
+          - name: broadcast-kafka
+            servers: localhost:9092
+            topics: ${EVF_TOPIC:test2}
+  dispatcher:
+    logging:
+      enabled: false
+    transports:
+      - name: local-queue
+        capacity: 5000
+      - name: kafka
+        servers: localhost:9092
+        topics: ${EVF_TOPIC:test2}
+        consumer-group: ${EVF_GROUP:event-flow-load-group}
+
+spring:
+  datasource:
+    hikari:
+      pool-name: LoadKafkaH20
+      maximum-pool-size: 20
+      minimum-idle: 20
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    metrics:
+      enabled: true
+
+server:
+  tomcat:
+    mbeanregistry:
+      enabled: true
+
+logging:
+  level:
+    io.github.vovten: WARN
