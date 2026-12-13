@@ -47,6 +47,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -64,6 +67,8 @@ import java.util.concurrent.LinkedBlockingDeque;
 @RequestMapping("/api/fixture")
 @Profile("fixtures")
 public class FixtureController {
+
+    private static final Logger log = LoggerFactory.getLogger(FixtureController.class);
 
     private static final List<Class<? extends EventChannel>> INTERNAL_CHANNELS =
             List.of(InternalEventChannel.class);
@@ -225,6 +230,52 @@ public class FixtureController {
                 .publish()
                 .join();
         return Map.of("orderId", orderId, "marker", marker);
+    }
+
+    /**
+     * Fire-and-forget variant of {@link #publishExternal} used to measure the
+     * library ceiling without the Tomcat thread-pool confound.
+     * <p>
+     * The blocking {@code .join()} in the synchronous fixtures makes the HTTP
+     * thread wait for the whole publish path, so a load generator measures the
+     * servlet container (200 threads / publish latency) rather than the
+     * library. Here the publish is started and abandoned, and the response is
+     * returned immediately.
+     *
+     * @param orderId order identifier passed to the event
+     * @param marker  fixture marker stored as event metadata
+     * @return the accepted order id and marker
+     */
+    @PostMapping("/publish/external-async")
+    public Map<String, Object> publishExternalAsync(@RequestParam Long orderId,
+                                                    @RequestParam String marker) {
+        publisher.prepare(new io.github.vovten.eventflow.example.event.ExternalOrderCreatedEvent(orderId))
+                .withMetadata("fixture", marker)
+                .publish()
+                .exceptionally(error -> {
+                    log.warn("async publish failed for order {}", orderId, error);
+                    return null;
+                });
+        return Map.of("orderId", orderId, "marker", marker, "mode", "async");
+    }
+
+    /**
+     * Fire-and-forget variant of {@link #slowExternal} for MANAGED events.
+     *
+     * @param delayMs handler delay in milliseconds
+     * @return the accepted delay
+     * @see #publishExternalAsync(Long, String)
+     */
+    @PostMapping("/events/slow-external-async")
+    public Map<String, Object> slowExternalAsync(@RequestParam(defaultValue = "0") long delayMs) {
+        publisher.prepare(new ExternalSlowEvent(delayMs, "fixture"))
+                .withEventId(UUID.randomUUID())
+                .publish()
+                .exceptionally(error -> {
+                    log.warn("async publish failed for slow event", error);
+                    return null;
+                });
+        return Map.of("delayMs", delayMs, "mode", "async");
     }
 
     @GetMapping("/key")
