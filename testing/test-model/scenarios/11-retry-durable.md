@@ -374,18 +374,19 @@ For a clean `CAP_EXCEEDED`, set `max-attempts=3`, `attempt=4`, expired claim.
 
 ### RT-D-14. Stale ack
 
-**Fixture/ack injection needed.**
-
 Precondition: row attempt=5.
 
-Send `SuccessAck(attempt=1)` or `FailureAck(attempt=1)`.
+Send `FailureAck(attempt=1)`.
 
 **Expectation**
 
-- `AckHandler`: `Ignoring stale ... ack ... attempt 1 < 5`;
+- `AckHandler`: `Ignoring stale PROCESSING ack ... attempt 1 < 5`;
 - status and row do not change.
 
-Without the fixture — `BLOCKED (ack injection)`.
+Why a failure and not a success: success is terminal and monotone, so a late
+`SuccessAck` is applied by design instead of being filtered (F6 level 1, `b223bd6`;
+see LIF-06). Failure is not monotone — an old attempt must not roll the event back —
+so the stale guard belongs on this side and is the half F6 deliberately kept.
 
 ---
 

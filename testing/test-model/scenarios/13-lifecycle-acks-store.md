@@ -196,7 +196,7 @@ The current logs do not print processId, so a fixture/ack interception is needed
 
 ---
 
-### LIF-06. Stale ack
+### LIF-06. Late success ack
 
 Precondition: `event_retry` PROCESSING attempt=5.
 
@@ -204,10 +204,14 @@ Inject `SuccessAck(attempt=1)`.
 
 **Expectation**
 
-- `Ignoring stale PROCESSING ack ... attempt 1 < 5`;
-- status and row do not change.
+- the ack is applied despite the attempt mismatch: status → `HANDLED`;
+- the PROCESSING retry row is consumed;
+- no `Ignoring stale` line for this ack.
 
-Until the fixture — `BLOCKED (ack injection)`.
+Success is terminal and monotone, so a late `SuccessAck` is never stale-filtered
+(F6 level 1, `b223bd6`). Dropping it used to strand an already-handled event until
+the retry budget ran out and dead-lettered work that had in fact succeeded. The stale
+filter still guards the non-terminal acks — see RT-D-14.
 
 ---
 

@@ -50,6 +50,21 @@ def log_text():
         return f.read()
 
 
+def log_tail(offset):
+    """Log content written after `offset` bytes.
+
+    Stale-ack assertions must look at the lines produced by *their own* probe;
+    scanning the whole file picks up unrelated earlier matches.
+    """
+    with open(LOG, encoding="utf-8", errors="ignore") as f:
+        f.seek(offset)
+        return f.read()
+
+
+def log_size():
+    return os.path.getsize(LOG) if os.path.exists(LOG) else 0
+
+
 def record(sid, ok, detail):
     RESULTS.append((sid, "PASS" if ok else "FAIL", detail))
     print(f"{sid}\t{'PASS' if ok else 'FAIL'}\t{detail}")
@@ -147,16 +162,19 @@ def main():
         st = db(f"select status from {TABLE} where event_id='{eid}';")
         record("LIF-08", st == "N", f"status_after_foreign_ack={st}")
 
-        # LIF-06: stale ack (row attempt=5, ack attempt=1).
+        # LIF-06: a late SuccessAck (row attempt=5, ack attempt=1) is applied.
+        # F6 level 1 (b223bd6) removed the stale filter for SuccessAck on purpose:
+        # success is terminal and monotone, so an ack that arrives after the row
+        # advanced must still mark the event HANDLED. Dropping it used to strand
+        # the event until the retry budget ran out and dead-lettered handled work.
         eid = seed("PUBLISHED", marker="lif06")
         add_retry_row(eid, "PROCESSING", 5, "PENDING", "HANDLER_FAILED", delay_s=3600)
         code, body = http("POST", f"/api/fixture/acks/success?eventId={eid}&attempt=1")
         time.sleep(1.5)
         st = db(f"select status from {TABLE} where event_id='{eid}';")
         row = retry_rows(eid)
-        stale_logged = "stale" in log_text().lower()
-        record("LIF-06", st == "P" and row.startswith("PROCESSING|5") and stale_logged,
-               f"status={st} row='{row}' stale_logged={stale_logged}")
+        record("LIF-06", st == "H" and row == "",
+               f"status={st} row='{row}' (late success applied, retry row consumed)")
 
         # LIF-12: repeated publish of eventId does not reset HANDLED (CORE-15 fixture).
         code, body = http("POST", "/api/fixture/events/count?marker=lif12")
@@ -202,8 +220,20 @@ def main():
         # RT-D-10 / RT-D-12 are owned by run_stage_b2.py (processing retries enabled)
         # and run_rtd10_idemoff.py (full manual-retry cycle).
 
-        # RT-D-14: stale ack attempt 1 vs row attempt 5 (row-based, done in LIF-06) — event status evidence.
-        record("RT-D-14", "stale" in log_text().lower(), "stale-ack ignore logged (LIF-06 evidence: row/state unchanged)")
+        # RT-D-14: the stale guard still exists for non-terminal acks.
+        # A FailureAck(attempt=1) against a row at attempt=5 must be ignored:
+        # unlike success, a failure is not monotone, so an old attempt must not
+        # roll the event back. This is the half of the guard F6 kept intact.
+        eid = seed("PUBLISHED", marker="rtd14")
+        add_retry_row(eid, "PROCESSING", 5, "PENDING", "HANDLER_FAILED", delay_s=3600)
+        offset = log_size()
+        http("POST", f"/api/fixture/acks/failure?eventId={eid}&attempt=1&retryable=false")
+        time.sleep(1.5)
+        st = db(f"select status from {TABLE} where event_id='{eid}';")
+        row = retry_rows(eid)
+        stale_logged = "Ignoring stale" in log_tail(offset)
+        record("RT-D-14", st == "P" and row.startswith("PROCESSING|5") and stale_logged,
+               f"status={st} row='{row}' stale_logged={stale_logged}")
 
         # RT-DEL-04 (watchdog on ACCEPTED) is owned by run_stage_b2.py.
 
