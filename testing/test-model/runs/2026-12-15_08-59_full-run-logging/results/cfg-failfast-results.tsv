@@ -1,0 +1,5 @@
+CFG-04	PASS	failed=True needle='local'
+CFG-09	PASS	failed=True needle='store'
+CFG-18	PASS	failed=True needle='EventPublisher'
+LOG-05	PASS	failed=True needle="Invalid log level 'BANANA'"
+LOG-06	PASS	failed=True needle='must not be negative'

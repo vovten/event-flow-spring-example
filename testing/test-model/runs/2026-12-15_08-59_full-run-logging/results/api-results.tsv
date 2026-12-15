@@ -1,0 +1,20 @@
+API-01	PASS	http=200 row=['5aeceb14-63c1-4dbb-87ab-b05a3115e896', 'ExternalOrderCreatedEvent', 'U', '0']
+API-02	PASS	http=200 row=['93c9f091-8d84-4c2b-b130-361fb7087c81', 'ExternalOrderCreatedEvent', 'U', '0']
+API-03	PASS	http=200 row=['b795735f-a941-490c-b332-c211b3a7d880', 'ExternalOrderCreatedEvent', 'U', '0']
+API-04	PASS	http=200 row=['4c0d175e-9fad-494d-b317-87a5400cf22c', 'DomainOrderEvent', 'U', '0']
+API-05	PASS	http=200 row=['31121e5e-b171-4a49-bb5d-be43fdb9bf9e', 'DomainOrderEvent', 'U', '0'] no_processed=True
+API-06	PASS	http=200 row=['50739d97-a13c-4853-8dbe-8bca2a3e0dbc', 'BroadCastOrderCreatedEvent', 'U', '0'] kafka_copies=62
+API-07	PASS	http=200 row=['e7ab5b82-3ff4-476f-9d5a-5be4a0ba7001', 'InternalOrderCreatedEvent', 'H', '0']
+API-08	PASS	http=200 row=['f4830503-c7c8-476b-a890-e7cef8c41b27', 'InternalOrderCreatedEvent', 'H', '0']
+API-09	PASS	http=200 row=['db24baa9-af10-49b4-9283-9c8d9968e701', 'EnvelopeDomainOrderEvent', 'U', '0']
+API-10	PASS	http=400 rows_delta=0 body_msg=True
+API-11	PASS	http=400
+API-12	PASS	http=400
+API-13	PASS	http=500 rows_delta=0
+API-14	PASS	http=200 row=['66efc6c5-ee18-4e18-bdd1-26c57adfb23c', 'ExternalOrderCreatedEvent', 'U', '0']
+API-17	PASS	http=415
+API-18	PASS	http=200
+API-16	PASS	api01 totalAmount present
+API-15	PASS	PASS by code inspection: Order.getTotalAmount = quantity * price
+API-19	PASS	codes=[200] unique_ids=20
+API-22	PASS	http=415

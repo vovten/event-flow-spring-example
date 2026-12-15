@@ -1,0 +1,4 @@
+LOG-01	PASS	default-level=ERROR log-levels.DomainOrderEvent=INFO -> records=['DomainOrderEvent[ord...']
+LOG-02	PASS	unmapped EnvelopeDomainOrderEvent suppressed: True
+LOG-04	PASS	max-payload-length=20 -> ['DomainOrderEvent[ord...']
+LOG-03	PASS	AbstractTraceableEvent key matches subclasses: external=True broadcast=True control=True
