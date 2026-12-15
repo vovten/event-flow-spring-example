@@ -47,6 +47,7 @@ to `$EVF_RUN/logs/`.
 | Kafka | `run_kafka.py`, `run_kafka2.py`, `run_kafka_earliest.py`, `run_kaf11_rtl17.py` |
 | Serialization + store | `run_ser_sto_2.py`, `run_dialects.py`, `run_final_checks.py` |
 | Config fail-fast | `run_cfg_failfast.py` |
+| Structured-logging config | `run_log_levels.py` (LOG-01..04); fail-fast LOG-05/06 live in `run_cfg_failfast.py` |
 | Manual retry flag bridge | `run_manual_retry_bridge.py` |
 | Transactional outbox | `run_outbox.py` |
 | Dispatcher backpressure | `run_dispatcher_backpressure.py` |

@@ -26,6 +26,12 @@
 | OBS-14 | P2 | actuator | health available/meaningful |
 | OBS-15 | P1 | orders regression | all scenarios alive; `domain-legacy` → `UNDEFINED`, without ack |
 | OBS-16 | P1 | idempotent duplicate | no double side effect |
+| LOG-01 | P1 | `default-level` + per-event key | key `INFO` beats `default-level=ERROR`; success logged |
+| LOG-02 | P1 | `default-level` hides unmapped | event without a key is suppressed at `ERROR` |
+| LOG-03 | P2 | hierarchy lookup | a key on a superclass/interface matches subclasses |
+| LOG-04 | P2 | payload truncation | `max-payload-length=20` → 20 chars + `...` |
+| LOG-05 | P2 | fail-fast level | invalid `default-level` aborts startup |
+| LOG-06 | P2 | fail-fast length | negative `max-payload-length` aborts startup |
 
 ---
 
@@ -284,6 +290,38 @@ java -jar target/event-flow-spring-example-0.0.1.jar \
 - WARN — only on expected failures;
 - DEBUG includes details;
 - no `Payload: {...}` at INFO.
+
+---
+
+### LOG-01..LOG-06. Structured-logging configuration
+
+`harness/run_log_levels.py` (LOG-01..04, port 8097) and
+`harness/run_cfg_failfast.py` (LOG-05/06). Both launches disable the dispatcher
+decorator, so every oracle reads `LoggingEventPublisher` records only.
+
+```bash
+# A: a per-event key beats the default level
+java -jar target/event-flow-spring-example-0.0.1.jar --server.port=8097 \
+  --event-flow.publisher.logging.default-level=ERROR \
+  --event-flow.publisher.logging.log-levels.DomainOrderEvent=INFO \
+  --event-flow.publisher.logging.max-payload-length=20 \
+  --event-flow.dispatcher.logging.enabled=false
+
+# B: a key on an ancestor class matches subclasses
+java -jar target/event-flow-spring-example-0.0.1.jar --server.port=8097 \
+  --event-flow.publisher.logging.default-level=ERROR \
+  --event-flow.publisher.logging.log-levels.AbstractTraceableEvent=INFO \
+  --event-flow.dispatcher.logging.enabled=false
+```
+
+**Expectation**
+
+- `default`/`domain`/`broadcast`/`envelope-domain` scenarios keep working (`OBS-15`);
+- a `"status":"published"` record exists only for events the configuration admits;
+- `EnvelopeDomainOrderEvent` (no matching key) stays silent at `default-level=ERROR`;
+- the rendered payload stops at 20 characters plus `...`;
+- `default-level=BANANA` and `max-payload-length=-1` print
+  `APPLICATION FAILED TO START` with the offending value.
 
 ---
 
